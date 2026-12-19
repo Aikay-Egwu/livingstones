@@ -14,6 +14,8 @@ use App\Http\Controllers\Marketing\TeachingController;
 use App\Http\Controllers\Portal\ChildController;
 use App\Http\Controllers\Portal\DashboardController;
 use App\Http\Controllers\Portal\GrowthController;
+use App\Http\Controllers\Portal\SubscriptionController;
+use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,6 +51,9 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])
 Route::get('/newsletter/confirm/{token}', [NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
+// Stripe webhook: public, signature-verified, and exempt from CSRF.
+Route::post('/stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated application
@@ -71,6 +76,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Read-only growth overview for the member.
         Route::get('/growth', [GrowthController::class, 'index'])->name('growth.index');
+
+        // Membership subscriptions via Stripe Checkout.
+        Route::get('/membership', [SubscriptionController::class, 'index'])->name('membership.index');
+        Route::post('/membership/checkout', [SubscriptionController::class, 'checkout'])->name('membership.checkout');
+        Route::get('/membership/success', [SubscriptionController::class, 'success'])->name('membership.success');
     });
 
     // Administration console for staff and administrators.

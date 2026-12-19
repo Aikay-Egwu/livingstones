@@ -35,4 +35,25 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Stripe membership subscriptions
+    |--------------------------------------------------------------------------
+    |
+    | One Stripe Price ID per commitment frequency. The IDs are supplied via
+    | environment variables so real prices can be plugged in per deployment.
+    |
+    */
+
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'prices' => [
+            'monthly' => env('STRIPE_PRICE_MONTHLY'),
+            'quarterly' => env('STRIPE_PRICE_QUARTERLY'),
+            'yearly' => env('STRIPE_PRICE_YEARLY'),
+        ],
+    ],
+
 ];

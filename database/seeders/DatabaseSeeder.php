@@ -7,9 +7,12 @@ use App\Models\Event;
 use App\Models\EventImage;
 use App\Models\GrowthArea;
 use App\Models\GrowthRecord;
+use App\Models\Subscription;
 use App\Models\Teaching;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -50,6 +53,16 @@ class DatabaseSeeder extends Seeder
             'age_group' => '5-8',
         ]);
 
+        // A demo active membership so the portal shows subscription status.
+        Subscription::create([
+            'user_id' => $parent->id,
+            'type' => 'monthly',
+            'stripe_id' => 'sub_demo_'.Str::random(12),
+            'stripe_status' => 'active',
+            'stripe_price' => 'price_demo_monthly',
+            'quantity' => 1,
+        ]);
+
         // Growth areas forming the accountability framework.
         $areaNames = ['Scripture', 'Prayer', 'Worship', 'Service', 'Character'];
         foreach ($areaNames as $index => $name) {
@@ -81,9 +94,34 @@ class DatabaseSeeder extends Seeder
             'is_featured' => true,
         ]);
 
-        // Past events with gallery images.
+        // Past events, each with three real gallery images written to disk.
         Event::factory()->count(5)->create()->each(function (Event $event) {
-            EventImage::factory()->count(3)->for($event)->create();
+            foreach (range(1, 3) as $index) {
+                EventImage::factory()->for($event)->create([
+                    'path' => $this->placeholderImage("{$event->title} · {$index}"),
+                ]);
+            }
         });
+    }
+
+    /**
+     * Generate a simple branded placeholder JPEG and return its public disk path.
+     */
+    private function placeholderImage(string $label): string
+    {
+        $path = 'events/'.Str::uuid().'.jpg';
+        $directory = storage_path('app/public/events');
+        File::ensureDirectoryExists($directory);
+
+        // Draw a navy canvas with the event label so the gallery has real images.
+        $image = imagecreatetruecolor(1200, 800);
+        $navy = (int) imagecolorallocate($image, 0, 49, 94);
+        $white = (int) imagecolorallocate($image, 255, 255, 255);
+        imagefill($image, 0, 0, $navy);
+        imagestring($image, 5, 40, 380, substr($label, 0, 60), $white);
+        imagejpeg($image, storage_path("app/public/{$path}"), 85);
+        imagedestroy($image);
+
+        return $path;
     }
 }

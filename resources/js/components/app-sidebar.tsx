@@ -3,6 +3,7 @@ import {
     BookOpen,
     CalendarDays,
     ClipboardList,
+    CreditCard,
     Gauge,
     HeartHandshake,
     LayoutGrid,
@@ -28,6 +29,7 @@ const memberNavItems: NavItem[] = [
     { title: 'My Family', href: '/portal', icon: LayoutGrid },
     { title: 'My Children', href: '/portal/children', icon: Users },
     { title: 'Growth', href: '/portal/growth', icon: Gauge },
+    { title: 'Membership', href: '/portal/membership', icon: CreditCard },
 ];
 
 /** Administration tools shown only to staff and administrators. */

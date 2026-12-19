@@ -76,6 +76,27 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Membership subscriptions held by this member.
+     *
+     * @return HasMany<Subscription, $this>
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * The member's current live membership, if any.
+     */
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()
+            ->whereIn('stripe_status', ['active', 'trialing'])
+            ->latest()
+            ->first();
+    }
+
+    /**
      * Whether the account holds the administrator role.
      */
     public function isAdmin(): bool
