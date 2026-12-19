@@ -1,0 +1,207 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Living Stones Ministry design system.
+ * Fonts are loaded via <link> in resources/views/app.blade.php.
+ * Palette mirrors the Figma source: navy #00315e, gold #f6941f, mist #f9f9ff.
+ */
+@theme inline {
+    --font-sans: 'Capriola', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Boogaloo', 'Capriola', ui-sans-serif, sans-serif;
+    --font-mono: 'Courier Prime', ui-monospace, SFMono-Regular, monospace;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 4px);
+    --radius-sm: calc(var(--radius) - 8px);
+
+    /* Core surface tokens */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    /* Brand accents used across marketing + portal screens */
+    --color-navy: var(--navy);
+    --color-navy-dark: var(--navy-dark);
+    --color-navy-soft: var(--navy-soft);
+    --color-gold: var(--gold);
+    --color-gold-soft: var(--gold-soft);
+    --color-gold-strong: var(--gold-strong);
+    --color-mist: var(--mist);
+    --color-cloud: var(--cloud);
+    --color-ink: var(--ink);
+    --color-slate-ink: var(--slate-ink);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/*
+ * Light brand palette. Shared by the document root and the `.theme-light`
+ * scope so the public marketing site always renders the light ministry design,
+ * independent of the visitor's system theme.
+ */
+:root,
+.theme-light {
+    --background: #f9f9ff;
+    --foreground: #191c20;
+    --card: #ffffff;
+    --card-foreground: #191c20;
+    --popover: #ffffff;
+    --popover-foreground: #191c20;
+    --primary: #00315e;
+    --primary-foreground: #ffffff;
+    --secondary: #f3f3f9;
+    --secondary-foreground: #00315e;
+    --muted: #f3f3f9;
+    --muted-foreground: #424750;
+    --accent: #ffeee1;
+    --accent-foreground: #532200;
+    --destructive: #ba1a1a;
+    --destructive-foreground: #ffffff;
+    --border: #c2c6d2;
+    --input: #c2c6d2;
+    --ring: #00315e;
+
+    --navy: #00315e;
+    --navy-dark: #002247;
+    --navy-soft: #ebf1ff;
+    --gold: #f6941f;
+    --gold-soft: #ffeee1;
+    --gold-strong: #8c4f00;
+    --mist: #f9f9ff;
+    --cloud: #f3f3f9;
+    --ink: #191c20;
+    --slate-ink: #424750;
+
+    --chart-1: #00315e;
+    --chart-2: #f6941f;
+    --chart-3: #4a90d9;
+    --chart-4: #8c4f00;
+    --chart-5: #87b7fc;
+
+    --radius: 1rem;
+
+    --sidebar: #ffffff;
+    --sidebar-foreground: #191c20;
+    --sidebar-primary: #00315e;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f3f3f9;
+    --sidebar-accent-foreground: #00315e;
+    --sidebar-border: #c2c6d2;
+    --sidebar-ring: #00315e;
+}
+
+/* Marketing scope paints its own light surface and text colour. */
+.theme-light {
+    color-scheme: light;
+    color: var(--foreground);
+    background-color: var(--background);
+}
+
+.dark {
+    --background: #0a1626;
+    --foreground: #eef3fb;
+    --card: #10203a;
+    --card-foreground: #eef3fb;
+    --popover: #10203a;
+    --popover-foreground: #eef3fb;
+    --primary: #87b7fc;
+    --primary-foreground: #06182f;
+    --secondary: #172a47;
+    --secondary-foreground: #eef3fb;
+    --muted: #172a47;
+    --muted-foreground: #a9b8d0;
+    --accent: #3a2405;
+    --accent-foreground: #ffd8a8;
+    --destructive: #ffb4ab;
+    --destructive-foreground: #690005;
+    --border: #263c5c;
+    --input: #263c5c;
+    --ring: #87b7fc;
+
+    --navy: #87b7fc;
+    --navy-dark: #0a1626;
+    --navy-soft: #172a47;
+    --gold: #f6941f;
+    --gold-soft: #3a2405;
+    --gold-strong: #ffd8a8;
+    --mist: #0a1626;
+    --cloud: #10203a;
+    --ink: #eef3fb;
+    --slate-ink: #c2cfe3;
+
+    --chart-1: #87b7fc;
+    --chart-2: #f6941f;
+    --chart-3: #4a90d9;
+    --chart-4: #ffd8a8;
+    --chart-5: #6ea8fe;
+
+    --sidebar: #10203a;
+    --sidebar-foreground: #eef3fb;
+    --sidebar-primary: #87b7fc;
+    --sidebar-primary-foreground: #06182f;
+    --sidebar-accent: #172a47;
+    --sidebar-accent-foreground: #eef3fb;
+    --sidebar-border: #263c5c;
+    --sidebar-ring: #87b7fc;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+
+    /* Display headings use the rounded Boogaloo face from the design */
+    h1,
+    h2,
+    .font-display {
+        @apply font-display font-normal tracking-tight;
+    }
+}
