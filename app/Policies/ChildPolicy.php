@@ -19,26 +19,27 @@ class ChildPolicy
     }
 
     /**
-     * Only the owning parent may create children under their own account.
+     * Parents may create children on their own account; staff and administrators
+     * may create a child under any parent account.
      */
-    public function create(User $user): bool
+    public function create(User $user, ?User $parent = null): bool
     {
-        return true;
+        return $user->canManageContent() || $parent === null || $parent->id === $user->id;
     }
 
     /**
-     * Only the owning parent may modify their child's profile.
+     * The owning parent, or staff and administrators, may modify a child profile.
      */
     public function update(User $user, Child $child): bool
     {
-        return $child->user_id === $user->id;
+        return $user->canManageContent() || $child->user_id === $user->id;
     }
 
     /**
-     * Only the owning parent may remove their child's profile.
+     * The owning parent, or staff and administrators, may remove a child profile.
      */
     public function delete(User $user, Child $child): bool
     {
-        return $child->user_id === $user->id;
+        return $user->canManageContent() || $child->user_id === $user->id;
     }
 }

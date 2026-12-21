@@ -12,6 +12,14 @@ test('guests are redirected from the portal to login', function () {
     $this->get(route('portal.dashboard'))->assertRedirect(route('login'));
 });
 
+test('unverified parents are redirected to email verification', function () {
+    $parent = User::factory()->unverified()->create();
+
+    $this->actingAs($parent)
+        ->get(route('portal.dashboard'))
+        ->assertRedirect(route('verification.notice'));
+});
+
 test('a parent sees only their own children on the dashboard', function () {
     $parent = User::factory()->create();
     Child::factory()->for($parent)->create(['first_name' => 'Ethan']);
@@ -34,12 +42,38 @@ test('a parent can register a child', function () {
         ->post(route('portal.children.store'), [
             'first_name' => 'Amara',
             'last_name' => 'Okafor',
-            'age_group' => '9-12',
+            'date_of_birth' => now()->subYears(10)->toDateString(),
             'whatsapp' => '447700900111',
         ])
         ->assertRedirect();
 
-    expect($parent->children()->where('first_name', 'Amara')->exists())->toBeTrue();
+    $child = $parent->children()->where('first_name', 'Amara')->first();
+
+    expect($child)->not->toBeNull()
+        ->and($child->age_group)->toBe('9-12');
+});
+
+test('registering a child requires a date of birth', function () {
+    $parent = User::factory()->create();
+
+    $this->actingAs($parent)
+        ->post(route('portal.children.store'), [
+            'first_name' => 'Amara',
+            'last_name' => 'Okafor',
+        ])
+        ->assertSessionHasErrors('date_of_birth');
+});
+
+test('registering a child outside the eligible age range is rejected', function () {
+    $parent = User::factory()->create();
+
+    $this->actingAs($parent)
+        ->post(route('portal.children.store'), [
+            'first_name' => 'Amara',
+            'last_name' => 'Okafor',
+            'date_of_birth' => now()->subYears(4)->toDateString(),
+        ])
+        ->assertSessionHasErrors('date_of_birth');
 });
 
 test('a parent can update their own child', function () {
@@ -50,7 +84,7 @@ test('a parent can update their own child', function () {
         ->patch(route('portal.children.update', $child), [
             'first_name' => 'Ethaniel',
             'last_name' => $child->last_name,
-            'age_group' => $child->age_group,
+            'date_of_birth' => $child->date_of_birth->toDateString(),
         ])
         ->assertRedirect();
 
@@ -64,7 +98,7 @@ test('a parent cannot update another parent\'s child', function () {
         ->patch(route('portal.children.update', $child), [
             'first_name' => 'Hacked',
             'last_name' => $child->last_name,
-            'age_group' => $child->age_group,
+            'date_of_birth' => $child->date_of_birth->toDateString(),
         ])
         ->assertForbidden();
 

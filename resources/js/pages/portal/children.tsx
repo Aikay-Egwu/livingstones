@@ -1,7 +1,11 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import ClassPicker, {
+    type ClassOption,
+    suggestClass,
+} from '@/components/class-picker';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -20,7 +24,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ageGroups } from '@/lib/site';
 
 /** A child profile managed from the member portal. */
 type Child = {
@@ -29,6 +32,8 @@ type Child = {
     last_name: string;
     age_group: string;
     date_of_birth: string | null;
+    class_id: number | null;
+    class_name: string | null;
     whatsapp: string | null;
     notes: string | null;
 };
@@ -38,7 +43,7 @@ type ChildForm = {
     first_name: string;
     last_name: string;
     date_of_birth: string;
-    age_group: string;
+    class_id: string;
     whatsapp: string;
     notes: string;
 };
@@ -48,7 +53,7 @@ const emptyChild: ChildForm = {
     first_name: '',
     last_name: '',
     date_of_birth: '',
-    age_group: '',
+    class_id: '',
     whatsapp: '',
     notes: '',
 };
@@ -56,7 +61,13 @@ const emptyChild: ChildForm = {
 /**
  * Register, edit, and remove the children linked to the parent's account.
  */
-export default function PortalChildren({ children }: { children: Child[] }) {
+export default function PortalChildren({
+    children,
+    classes,
+}: {
+    children: Child[];
+    classes: ClassOption[];
+}) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Child | null>(null);
 
@@ -69,7 +80,7 @@ export default function PortalChildren({ children }: { children: Child[] }) {
             first_name: child.first_name,
             last_name: child.last_name,
             date_of_birth: child.date_of_birth ?? '',
-            age_group: child.age_group,
+            class_id: child.class_id ? String(child.class_id) : '',
             whatsapp: child.whatsapp ?? '',
             notes: child.notes ?? '',
         });
@@ -149,6 +160,9 @@ export default function PortalChildren({ children }: { children: Child[] }) {
                                     </CardTitle>
                                     <CardDescription>
                                         Ages {child.age_group}
+                                        {child.class_name
+                                            ? ` · ${child.class_name}`
+                                            : ''}
                                         {child.whatsapp
                                             ? ` · WhatsApp ${child.whatsapp}`
                                             : ''}
@@ -161,6 +175,17 @@ export default function PortalChildren({ children }: { children: Child[] }) {
                                             : 'Date of birth not set'}
                                     </span>
                                     <div className="flex gap-2">
+                                        <Button
+                                            variant="default"
+                                            size="sm"
+                                            asChild
+                                        >
+                                            <Link
+                                                href={`/portal/children/${child.id}`}
+                                            >
+                                                View
+                                            </Link>
+                                        </Button>
                                         <Button
                                             variant="outline"
                                             size="sm"
@@ -225,7 +250,10 @@ export default function PortalChildren({ children }: { children: Child[] }) {
                                     id="last_name"
                                     value={form.data.last_name}
                                     onChange={(e) =>
-                                        form.setData('last_name', e.target.value)
+                                        form.setData(
+                                            'last_name',
+                                            e.target.value,
+                                        )
                                     }
                                     required
                                 />
@@ -237,58 +265,50 @@ export default function PortalChildren({ children }: { children: Child[] }) {
                             </div>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="age_group">Age group *</Label>
-                                <select
-                                    id="age_group"
-                                    value={form.data.age_group}
-                                    onChange={(e) =>
-                                        form.setData('age_group', e.target.value)
-                                    }
-                                    required
-                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                >
-                                    <option value="" disabled>
-                                        Select an age group
-                                    </option>
-                                    {ageGroups.map((group) => (
-                                        <option
-                                            key={group.value}
-                                            value={group.value}
-                                        >
-                                            {group.label}
-                                        </option>
-                                    ))}
-                                </select>
-                                {form.errors.age_group && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.age_group}
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="date_of_birth">
-                                    Date of birth
-                                </Label>
-                                <Input
-                                    id="date_of_birth"
-                                    type="date"
-                                    value={form.data.date_of_birth}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'date_of_birth',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                                {form.errors.date_of_birth && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.date_of_birth}
-                                    </p>
-                                )}
-                            </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="date_of_birth">
+                                Date of birth *
+                            </Label>
+                            <Input
+                                id="date_of_birth"
+                                type="date"
+                                value={form.data.date_of_birth}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    form.setData('date_of_birth', value);
+                                    // Suggest the age-matching class whenever the
+                                    // date of birth changes.
+                                    const suggested = suggestClass(
+                                        classes,
+                                        value,
+                                    );
+                                    form.setData(
+                                        'class_id',
+                                        suggested ? String(suggested.id) : '',
+                                    );
+                                }}
+                                required
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                The age group is assigned automatically.
+                                Children must be 5 to 16 years old.
+                            </p>
+                            {form.errors.date_of_birth && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.date_of_birth}
+                                </p>
+                            )}
                         </div>
+
+                        <ClassPicker
+                            classes={classes}
+                            dateOfBirth={form.data.date_of_birth}
+                            value={form.data.class_id}
+                            onChange={(value) =>
+                                form.setData('class_id', value)
+                            }
+                            error={form.errors.class_id}
+                        />
 
                         <div className="grid gap-2">
                             <Label htmlFor="whatsapp">Child WhatsApp</Label>

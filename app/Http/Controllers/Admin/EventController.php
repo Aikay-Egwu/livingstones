@@ -107,9 +107,31 @@ class EventController extends Controller
             'happened_at' => ['required', 'date'],
         ]);
 
-        $validated['slug'] = $validated['slug'] ?: Str::slug($validated['title']);
+        // Keep the existing slug on edit; otherwise derive a unique one from the title.
+        if ($event !== null) {
+            $validated['slug'] ??= $event->slug;
+        }
+
+        $validated['slug'] ??= $this->uniqueSlug($validated['title']);
 
         return $validated;
+    }
+
+    /**
+     * Build a URL slug from the title that no other event already uses.
+     */
+    private function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title);
+        $slug = $base;
+        $suffix = 2;
+
+        while (Event::query()->where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     /**

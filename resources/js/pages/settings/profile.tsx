@@ -15,12 +15,28 @@ type PageProps = {
     auth: Auth;
 };
 
+type Activity = {
+    action: string;
+    at: string | null;
+};
+
+// Friendly labels for the audit actions shown in the activity list.
+const ACTIVITY_LABELS: Record<string, string> = {
+    'auth.login': 'Signed in',
+    'auth.logout': 'Signed out',
+    created: 'Account created',
+    updated: 'Profile updated',
+    deleted: 'Account deleted',
+};
+
 export default function Profile({
     mustVerifyEmail,
     status,
+    activities,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    activities: Activity[];
 }) {
     const { auth } = usePage<PageProps>().props;
 
@@ -85,6 +101,61 @@ export default function Profile({
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">Phone</Label>
+
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.phone ?? ''}
+                                    name="phone"
+                                    autoComplete="tel"
+                                    placeholder="Phone number"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.phone}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="whatsapp">WhatsApp</Label>
+
+                                <Input
+                                    id="whatsapp"
+                                    type="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.whatsapp ?? ''}
+                                    name="whatsapp"
+                                    placeholder="WhatsApp number"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.whatsapp}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="location">Location</Label>
+
+                                <Input
+                                    id="location"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.location ?? ''}
+                                    name="location"
+                                    autoComplete="address-level2"
+                                    placeholder="City or region"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.location}
+                                />
+                            </div>
+
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
                                     <div>
@@ -121,6 +192,41 @@ export default function Profile({
                         </>
                     )}
                 </Form>
+
+                <div className="space-y-3">
+                    <Heading
+                        variant="small"
+                        title="Recent account activity"
+                        description="Your latest account actions, recorded for security."
+                    />
+
+                    {activities.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            No account activity recorded yet.
+                        </p>
+                    ) : (
+                        <ul className="divide-y rounded-lg border">
+                            {activities.map((activity, index) => (
+                                <li
+                                    key={index}
+                                    className="flex items-center justify-between px-4 py-2 text-sm"
+                                >
+                                    <span>
+                                        {ACTIVITY_LABELS[activity.action] ??
+                                            activity.action}
+                                    </span>
+                                    <span className="text-muted-foreground">
+                                        {activity.at
+                                            ? new Date(
+                                                  activity.at,
+                                              ).toLocaleString()
+                                            : ''}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
             </div>
 
             <DeleteUser />

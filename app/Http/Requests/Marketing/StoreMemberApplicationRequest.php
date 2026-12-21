@@ -2,16 +2,20 @@
 
 namespace App\Http\Requests\Marketing;
 
+use App\Concerns\PasswordValidationRules;
+use App\Concerns\ProfileValidationRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * Validates the public membership application form.
+ * Validates step 1 of the enrolment wizard: the parent's account details.
  */
 class StoreMemberApplicationRequest extends FormRequest
 {
+    use PasswordValidationRules, ProfileValidationRules;
+
     /**
-     * Anyone may submit a membership application.
+     * Anyone may begin an application.
      */
     public function authorize(): bool
     {
@@ -19,23 +23,17 @@ class StoreMemberApplicationRequest extends FormRequest
     }
 
     /**
-     * Required enrolment fields plus the offered age groups and commitments.
+     * Parent name, email, gender, phone, and a password to secure the account.
      *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'child_full_name' => ['required', 'string', 'max:255'],
-            'age_group' => ['required', Rule::in(['5-8', '9-12', '13-16'])],
-            'location' => ['required', 'string', 'max:255'],
-            'submitted_by_name' => ['required', 'string', 'max:255'],
-            'submitter_relationship' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'parent_whatsapp' => ['required', 'string', 'max:32'],
-            'child_whatsapp' => ['required', 'string', 'max:32'],
-            'commitment' => ['required', Rule::in(['monthly', 'quarterly', 'yearly'])],
-            'notes' => ['nullable', 'string', 'max:2000'],
+            ...$this->profileRules(),
+            'gender' => ['required', Rule::in(['male', 'female'])],
+            'phone' => ['required', 'string', 'max:32'],
+            'password' => $this->passwordRules(),
         ];
     }
 }

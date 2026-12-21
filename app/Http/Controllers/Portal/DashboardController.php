@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Child;
+use App\Support\MembershipFees;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,6 +33,7 @@ class DashboardController extends Controller
                     'date_of_birth' => $child->date_of_birth?->toDateString(),
                 ]),
             'growthRecordCount' => $user->growthRecords()->count(),
+            'membership' => MembershipFees::summary($user),
             'account' => [
                 'name' => $user->name,
                 'email' => $user->email,

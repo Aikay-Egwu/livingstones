@@ -3,10 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\Child;
+use App\Models\ClassRoom;
 use App\Models\Event;
 use App\Models\EventImage;
 use App\Models\GrowthArea;
 use App\Models\GrowthRecord;
+use App\Models\Habit;
 use App\Models\Subscription;
 use App\Models\Teaching;
 use App\Models\User;
@@ -41,16 +43,22 @@ class DatabaseSeeder extends Seeder
             'email' => 'parent@example.com',
         ]);
 
+        // Age-based classes; teachings and daily habits are delivered per class.
+        $juniors = ClassRoom::factory()->create(['name' => 'Juniors (5-8)']);
+        $seniors = ClassRoom::factory()->create(['name' => 'Seniors (9-12)']);
+
         Child::factory()->for($parent)->create([
             'first_name' => 'Ethan',
             'last_name' => 'Demo',
             'age_group' => '9-12',
+            'class_id' => $seniors->id,
         ]);
 
         Child::factory()->for($parent)->create([
             'first_name' => 'Amara',
             'last_name' => 'Demo',
             'age_group' => '5-8',
+            'class_id' => $juniors->id,
         ]);
 
         // A demo active membership so the portal shows subscription status.
@@ -84,7 +92,28 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Recent weekly teachings.
+        // The fixed habit categories forming the student accountability tracker.
+        $habitNames = [
+            'Read a portion of the Bible',
+            'Spend time in prayer',
+            'Meditate on a Bible verse or passage',
+            'Show kindness through an action',
+            'Speak a kind word to someone',
+        ];
+        foreach ($habitNames as $index => $name) {
+            Habit::create([
+                'name' => $name,
+                'slug' => Str::slug($name),
+                'sort_order' => $index,
+            ]);
+        }
+
+        // Both demo classes track the same set of daily habit tasks.
+        $habits = Habit::all();
+        $juniors->habits()->attach($habits);
+        $seniors->habits()->attach($habits);
+
+        // Recent weekly teachings, delivered to both demo classes.
         Teaching::factory()->count(8)->create();
         Teaching::factory()->create([
             'title' => 'David and the Five Smooth Stones',
@@ -93,6 +122,10 @@ class DatabaseSeeder extends Seeder
             'scripture' => '1 Samuel 17',
             'is_featured' => true,
         ]);
+
+        $teachings = Teaching::all();
+        $juniors->teachings()->attach($teachings);
+        $seniors->teachings()->attach($teachings);
 
         // Past events, each with three real gallery images written to disk.
         Event::factory()->count(5)->create()->each(function (Event $event) {

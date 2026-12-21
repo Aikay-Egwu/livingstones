@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 
@@ -115,9 +115,12 @@ export default function AdminMembers() {
                                         className="border-b last:border-0"
                                     >
                                         <td className="py-3 pr-4">
-                                            <div className="font-medium">
+                                            <Link
+                                                href={`/admin/members/${member.id}`}
+                                                className="font-medium hover:underline"
+                                            >
                                                 {member.name}
-                                            </div>
+                                            </Link>
                                             <div className="text-xs text-muted-foreground">
                                                 {member.email}
                                             </div>

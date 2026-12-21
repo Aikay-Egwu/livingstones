@@ -14,9 +14,9 @@ export function SiteFooter() {
             <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-4">
                 <div className="flex flex-col gap-4">
                     <img
-                        src="/images/logo.png"
+                        src="/livingstone.jpeg"
                         alt={site.name}
-                        className="h-9 w-auto self-start"
+                        className="h-10 w-auto self-start rounded"
                     />
                     <p className="text-sm leading-relaxed text-slate-ink">
                         {site.purpose}

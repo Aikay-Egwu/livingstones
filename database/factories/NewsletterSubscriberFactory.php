@@ -21,10 +21,13 @@ class NewsletterSubscriberFactory extends Factory
         return [
             'email' => fake()->unique()->safeEmail(),
             'name' => fake()->optional()->name(),
+            'tags' => fake()->randomElements(['prayer', 'events', 'giving', 'youth'], fake()->numberBetween(0, 2)),
+            'source' => fake()->randomElement(['website', 'contact-form', 'import', 'manual']),
             'status' => NewsletterSubscriber::STATUS_PENDING,
             'confirmation_token' => Str::random(40),
             'confirmed_at' => null,
             'unsubscribed_at' => null,
+            'last_sent_at' => null,
         ];
     }
 

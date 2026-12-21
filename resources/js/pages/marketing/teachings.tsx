@@ -1,10 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Search } from 'lucide-react';
 import { useState } from 'react';
 
 import { PageHero } from '@/components/marketing/page-hero';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/search-input';
 import { cn } from '@/lib/utils';
 
 /** A published teaching as returned by the API resource. */
@@ -59,36 +57,13 @@ export default function Teachings({
 
             <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
                 {/* Search and category filter */}
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        applyFilters({ search });
-                    }}
-                    className="flex flex-col gap-4 sm:flex-row sm:items-center"
-                >
-                    <div className="relative flex-1">
-                        <Search
-                            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-ink"
-                            aria-hidden="true"
-                        />
-                        <label htmlFor="teaching-search" className="sr-only">
-                            Search teachings
-                        </label>
-                        <Input
-                            id="teaching-search"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search teachings…"
-                            className="pl-9"
-                        />
-                    </div>
-                    <Button
-                        type="submit"
-                        className="rounded-full bg-navy text-white hover:bg-navy-dark"
-                    >
-                        Search
-                    </Button>
-                </form>
+                <SearchInput
+                    value={search}
+                    onChange={setSearch}
+                    onSubmit={() => applyFilters({ search })}
+                    placeholder="Search teachings…"
+                    className="sm:max-w-md"
+                />
 
                 <div className="mt-6 flex flex-wrap gap-2">
                     <button

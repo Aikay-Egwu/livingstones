@@ -17,12 +17,18 @@ class NewsletterCampaignFactory extends Factory
      */
     public function definition(): array
     {
+        $subject = fake()->sentence(6);
+
         return [
-            'subject' => fake()->sentence(6),
-            'body' => fake()->paragraphs(3, true),
+            'subject' => $subject,
+            'slug' => null,
+            'preview_text' => fake()->sentence(),
+            'body' => '<p>'.fake()->paragraph().'</p>',
             'status' => NewsletterCampaign::STATUS_DRAFT,
+            'segment_id' => null,
             'recipients_count' => 0,
             'sent_at' => null,
+            'scheduled_at' => null,
         ];
     }
 

@@ -18,7 +18,9 @@ class ProfileDeleteRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Re-confirm identity and acknowledge the data-retention policy before deletion.
             'password' => $this->currentPasswordRules(),
+            'confirm_data_retention' => ['required', 'accepted'],
         ];
     }
 }

@@ -16,8 +16,15 @@ export function NewsletterForm({
     variant?: 'default' | 'onDark';
     className?: string;
 }) {
-    const { data, setData, post, processing, errors, recentlySuccessful, reset } =
-        useForm({ email: '' });
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        recentlySuccessful,
+        reset,
+    } = useForm({ email: '' });
 
     function submit(event: React.FormEvent) {
         event.preventDefault();
@@ -46,7 +53,9 @@ export function NewsletterForm({
                 onChange={(event) => setData('email', event.target.value)}
                 placeholder="your@email.co.uk"
                 aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'newsletter-email-error' : undefined}
+                aria-describedby={
+                    errors.email ? 'newsletter-email-error' : undefined
+                }
                 className={cn(
                     'h-11 rounded-full px-4',
                     variant === 'onDark'
@@ -68,7 +77,9 @@ export function NewsletterForm({
                     role="status"
                     className={cn(
                         'text-xs',
-                        variant === 'onDark' ? 'text-white/80' : 'text-gold-strong',
+                        variant === 'onDark'
+                            ? 'text-white/80'
+                            : 'text-gold-strong',
                     )}
                 >
                     Thank you — please check your inbox to confirm your

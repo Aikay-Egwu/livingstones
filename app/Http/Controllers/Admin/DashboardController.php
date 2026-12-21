@@ -33,13 +33,14 @@ class DashboardController extends Controller
                 'events' => Event::query()->count(),
             ],
             'recentApplications' => MemberApplication::query()
+                ->with('user')
                 ->latest()
                 ->limit(5)
                 ->get()
                 ->map(fn (MemberApplication $application) => [
                     'id' => $application->id,
-                    'child_full_name' => $application->child_full_name,
-                    'age_group' => $application->age_group,
+                    'name' => $application->user?->name,
+                    'email' => $application->email ?? $application->user?->email,
                     'status' => $application->status,
                     'created_at' => $application->created_at->toDateString(),
                 ]),

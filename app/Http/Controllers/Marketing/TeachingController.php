@@ -46,10 +46,14 @@ class TeachingController extends Controller
 
     /**
      * A single teaching with related entries from the same category.
+     *
+     * Only the public summary is returned; the full lesson (body, video, and
+     * downloadable resources) is served from the member-only portal route.
      */
     public function show(Teaching $teaching): Response
     {
-        abort_if($teaching->published_at === null, 404);
+        // Drafts and future-scheduled teachings must not be reachable by direct URL.
+        abort_unless($teaching->published_at !== null && $teaching->published_at->lte(now()), 404);
 
         $related = Teaching::query()
             ->published()
@@ -61,11 +65,8 @@ class TeachingController extends Controller
             ->map(fn (Teaching $item) => $this->summary($item));
 
         return Inertia::render('marketing/teaching', [
-            'teaching' => [
-                ...$this->summary($teaching),
-                'body' => $teaching->body,
-                'video_url' => $teaching->video_url,
-            ],
+            // Restricted fields are intentionally omitted to avoid leaking them.
+            'teaching' => $this->summary($teaching),
             'related' => $related,
         ]);
     }

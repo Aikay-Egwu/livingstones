@@ -31,10 +31,10 @@ export function SiteHeader() {
                     aria-label={`${site.name} home`}
                 >
                     <img
-                        src="/images/logo.png"
+                        src="/livingstone.jpeg"
                         alt=""
-                        className="h-9 w-auto"
-                        width={134}
+                        className="h-10 w-auto rounded"
+                        width={40}
                         height={40}
                     />
                 </Link>
@@ -66,6 +66,13 @@ export function SiteHeader() {
                     <SocialLinks className="hidden sm:flex" />
                     <Button
                         asChild
+                        variant="ghost"
+                        className="hidden rounded-full px-4 text-navy hover:bg-cloud sm:inline-flex"
+                    >
+                        <Link href="/login">Log in</Link>
+                    </Button>
+                    <Button
+                        asChild
                         className="hidden rounded-full bg-navy px-5 text-white hover:bg-navy-dark sm:inline-flex"
                     >
                         <Link href="/apply">Become a Member</Link>
@@ -88,9 +95,9 @@ export function SiteHeader() {
                                     Site navigation
                                 </SheetTitle>
                                 <img
-                                    src="/images/logo.png"
+                                    src="/livingstone.jpeg"
                                     alt={site.name}
-                                    className="h-8 w-auto"
+                                    className="h-10 w-auto rounded"
                                 />
                             </SheetHeader>
                             <nav aria-label="Mobile" className="p-4">
@@ -119,7 +126,19 @@ export function SiteHeader() {
                                 </ul>
                                 <Button
                                     asChild
-                                    className="mt-4 w-full rounded-full bg-gold text-navy-dark hover:bg-gold/90"
+                                    variant="outline"
+                                    className="mt-4 w-full rounded-full border-navy text-navy"
+                                >
+                                    <Link
+                                        href="/login"
+                                        onClick={() => setOpen(false)}
+                                    >
+                                        Log in
+                                    </Link>
+                                </Button>
+                                <Button
+                                    asChild
+                                    className="mt-2 w-full rounded-full bg-gold text-navy-dark hover:bg-gold/90"
                                 >
                                     <Link
                                         href="/apply"

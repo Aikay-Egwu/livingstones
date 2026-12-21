@@ -1,0 +1,110 @@
+<?php
+
+use App\Models\Child;
+use App\Models\MemberApplication;
+use App\Models\Setting;
+use App\Models\User;
+use App\Support\MembershipFees;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+
+uses(RefreshDatabase::class);
+
+test('step 1 registers the parent, starts an application, and signs them in', function () {
+    Notification::fake();
+
+    $this->post(route('apply.store'), [
+        'name' => 'Grace Okafor',
+        'email' => 'grace@example.com',
+        'gender' => 'female',
+        'phone' => '447700900000',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertRedirect(route('apply.children'));
+
+    $parent = User::where('email', 'grace@example.com')->first();
+
+    expect($parent)->not->toBeNull()
+        ->and($parent->gender)->toBe('female');
+
+    $this->assertAuthenticatedAs($parent);
+
+    // The application record ties the review workflow to this parent account.
+    expect(MemberApplication::where('user_id', $parent->id)->exists())->toBeTrue();
+
+    // A verification link is emailed as soon as the account exists.
+    Notification::assertSentTo($parent, VerifyEmail::class);
+});
+
+test('step 1 requires a password and valid gender', function () {
+    $this->post(route('apply.store'), [
+        'name' => 'No Password',
+        'email' => 'nopass@example.com',
+        'gender' => 'unknown',
+        'phone' => '447700900000',
+    ])->assertSessionHasErrors(['password', 'gender']);
+});
+
+test('step 2 adds a child and finishes at the confirmation page', function () {
+    $parent = User::factory()->unverified()->create();
+
+    $this->actingAs($parent)
+        ->post(route('apply.children.store'), [
+            'first_name' => 'Amara',
+            'last_name' => 'Okafor',
+            'date_of_birth' => now()->subYears(10)->toDateString(),
+            'action' => 'save',
+        ])
+        ->assertRedirect(route('apply.complete'));
+
+    $child = $parent->children()->where('first_name', 'Amara')->first();
+
+    expect($child)->not->toBeNull()
+        ->and($child->age_group)->toBe('9-12');
+});
+
+test('step 2 can add another child and stay on the page', function () {
+    $parent = User::factory()->unverified()->create();
+
+    $this->actingAs($parent)
+        ->post(route('apply.children.store'), [
+            'first_name' => 'Ethan',
+            'last_name' => 'Okafor',
+            'date_of_birth' => now()->subYears(7)->toDateString(),
+            'action' => 'save_and_add',
+        ])
+        ->assertRedirect();
+
+    expect($parent->children()->count())->toBe(1);
+});
+
+test('the confirmation page shows the fee total based on the child count', function () {
+    Setting::put(Setting::MEMBERSHIP_CHILD_FEE, '5000');
+
+    $parent = User::factory()->create();
+    Child::factory()->for($parent)->count(2)->create();
+
+    $this->actingAs($parent)
+        ->get(route('apply.complete'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('marketing/apply-complete')
+            ->where('summary.children', 2)
+            ->where('summary.total', '100.00')
+            ->where('summary.outstanding', '100.00')
+        );
+});
+
+test('membership fees multiply the per-child fee by the number of children', function () {
+    Setting::put(Setting::MEMBERSHIP_CHILD_FEE, '2500');
+
+    $parent = User::factory()->create();
+    Child::factory()->for($parent)->count(3)->create();
+
+    $summary = MembershipFees::summary($parent);
+
+    expect($summary['children'])->toBe(3)
+        ->and($summary['per_child'])->toBe('25.00')
+        ->and($summary['total'])->toBe('75.00');
+});

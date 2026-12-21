@@ -24,21 +24,19 @@ class ApplicationController extends Controller
         $status = trim($request->string('status')->value());
 
         $applications = MemberApplication::query()
+            ->with('user')
+            ->withCount('children')
             ->when($status, fn ($query) => $query->where('status', $status))
             ->latest()
             ->paginate(15)
             ->withQueryString()
             ->through(fn (MemberApplication $application) => [
                 'id' => $application->id,
-                'child_full_name' => $application->child_full_name,
-                'age_group' => $application->age_group,
-                'location' => $application->location,
-                'submitted_by_name' => $application->submitted_by_name,
-                'submitter_relationship' => $application->submitter_relationship,
-                'email' => $application->email,
-                'parent_whatsapp' => $application->parent_whatsapp,
-                'child_whatsapp' => $application->child_whatsapp,
-                'commitment' => $application->commitment,
+                'name' => $application->user?->name,
+                'email' => $application->email ?? $application->user?->email,
+                'gender' => $application->gender ?? $application->user?->gender,
+                'phone' => $application->user?->phone,
+                'children_count' => $application->children_count,
                 'notes' => $application->notes,
                 'status' => $application->status,
                 'created_at' => $application->created_at->toDateString(),

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use Database\Factories\TeachingFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,17 +23,18 @@ use Illuminate\Support\Carbon;
  * @property string|null $summary
  * @property string|null $body
  * @property string|null $video_url
+ * @property array<int, array{title: string, url: string}>|null $resources
  * @property Carbon|null $published_at
  * @property bool $is_featured
  */
-#[Fillable(['title', 'slug', 'category', 'scripture', 'summary', 'body', 'video_url', 'published_at', 'is_featured'])]
+#[Fillable(['title', 'slug', 'category', 'scripture', 'summary', 'body', 'video_url', 'resources', 'published_at', 'is_featured'])]
 class Teaching extends Model
 {
     /** @use HasFactory<TeachingFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /**
-     * Cast flags and timestamps.
+     * Cast flags, timestamps, and the resource link list.
      *
      * @return array<string, string>
      */
@@ -39,6 +43,7 @@ class Teaching extends Model
         return [
             'published_at' => 'datetime',
             'is_featured' => 'boolean',
+            'resources' => 'array',
         ];
     }
 
@@ -51,5 +56,25 @@ class Teaching extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    /**
+     * Assessments attached to this teaching.
+     *
+     * @return HasMany<Assessment, $this>
+     */
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(Assessment::class);
+    }
+
+    /**
+     * Classes this teaching is delivered to.
+     *
+     * @return BelongsToMany<ClassRoom, $this>
+     */
+    public function classRooms(): BelongsToMany
+    {
+        return $this->belongsToMany(ClassRoom::class, 'class_teaching', 'teaching_id', 'class_id');
     }
 }

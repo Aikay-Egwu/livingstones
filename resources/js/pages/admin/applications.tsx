@@ -11,18 +11,14 @@ import {
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 
-/** A membership application awaiting or undergoing review. */
+/** A parent membership application awaiting or undergoing review. */
 type Application = {
     id: number;
-    child_full_name: string;
-    age_group: string;
-    location: string;
-    submitted_by_name: string;
-    submitter_relationship: string;
+    name: string | null;
     email: string | null;
-    parent_whatsapp: string;
-    child_whatsapp: string;
-    commitment: string;
+    gender: string | null;
+    phone: string | null;
+    children_count: number;
     notes: string | null;
     status: string;
     created_at: string;
@@ -99,11 +95,14 @@ export default function AdminApplications() {
                                 <CardHeader className="flex-row items-start justify-between gap-4">
                                     <div>
                                         <CardTitle>
-                                            {application.child_full_name}
+                                            {application.name ?? 'Unnamed parent'}
                                         </CardTitle>
                                         <p className="text-xs text-muted-foreground">
-                                            Ages {application.age_group} ·{' '}
-                                            {application.created_at}
+                                            {application.children_count} child
+                                            {application.children_count === 1
+                                                ? ''
+                                                : 'ren'}{' '}
+                                            · {application.created_at}
                                         </p>
                                     </div>
                                     <Badge
@@ -124,53 +123,30 @@ export default function AdminApplications() {
                                     <dl className="grid gap-2 text-sm sm:grid-cols-2">
                                         <div>
                                             <dt className="text-muted-foreground">
-                                                Submitted by
+                                                Email
                                             </dt>
-                                            <dd>
-                                                {
-                                                    application.submitted_by_name
-                                                }{' '}
-                                                (
-                                                {
-                                                    application.submitter_relationship
-                                                }
-                                                )
-                                            </dd>
+                                            <dd>{application.email ?? '—'}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-muted-foreground">
-                                                Location
+                                                Phone
                                             </dt>
-                                            <dd>{application.location}</dd>
+                                            <dd>{application.phone ?? '—'}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-muted-foreground">
-                                                Parent WhatsApp
-                                            </dt>
-                                            <dd>{application.parent_whatsapp}</dd>
-                                        </div>
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                Child WhatsApp
-                                            </dt>
-                                            <dd>{application.child_whatsapp}</dd>
-                                        </div>
-                                        <div>
-                                            <dt className="text-muted-foreground">
-                                                Commitment
+                                                Gender
                                             </dt>
                                             <dd className="capitalize">
-                                                {application.commitment}
+                                                {application.gender ?? '—'}
                                             </dd>
                                         </div>
-                                        {application.email && (
-                                            <div>
-                                                <dt className="text-muted-foreground">
-                                                    Email
-                                                </dt>
-                                                <dd>{application.email}</dd>
-                                            </div>
-                                        )}
+                                        <div>
+                                            <dt className="text-muted-foreground">
+                                                Children
+                                            </dt>
+                                            <dd>{application.children_count}</dd>
+                                        </div>
                                     </dl>
 
                                     {application.notes && (

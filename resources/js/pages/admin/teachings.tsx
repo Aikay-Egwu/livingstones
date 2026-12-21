@@ -1,8 +1,10 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
+import RichTextEditor from '@/components/rich-text-editor';
+import { SearchInput } from '@/components/search-input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,6 +14,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -24,6 +27,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Paginated } from '@/types';
 
+/** A downloadable or external resource link attached to a teaching. */
+type TeachingResource = {
+    title: string;
+    url: string;
+};
+
 /** A teaching row in the admin list. */
 type Teaching = {
     id: number;
@@ -34,8 +43,24 @@ type Teaching = {
     summary: string | null;
     body: string | null;
     video_url: string | null;
+    resources: TeachingResource[];
     is_featured: boolean;
     published_at: string | null;
+    is_live: boolean;
+    class_ids: number[];
+    class_names: string[];
+};
+
+/** A staff-managed teaching category. */
+type Category = {
+    id: number;
+    name: string;
+};
+
+/** A class a teaching can be delivered to. */
+type ClassOption = {
+    id: number;
+    name: string;
 };
 
 /** Values captured by the teaching form. */
@@ -46,14 +71,18 @@ type TeachingForm = {
     summary: string;
     body: string;
     video_url: string;
+    resources: TeachingResource[];
     published_at: string;
     is_featured: boolean;
+    class_ids: number[];
 };
 
 /** Props supplied by the admin teaching controller. */
 type PageProps = {
     teachings: Paginated<Teaching>;
-    categories: string[];
+    categories: Category[];
+    classes: ClassOption[];
+    filters: { search: string };
 };
 
 /** Blank teaching form used when creating. */
@@ -64,23 +93,37 @@ const emptyTeaching: TeachingForm = {
     summary: '',
     body: '',
     video_url: '',
+    resources: [],
     published_at: '',
     is_featured: false,
+    class_ids: [],
 };
 
 /** Manage the weekly teachings archive. */
 export default function AdminTeachings() {
-    const { teachings, categories } = usePage<PageProps>().props;
+    const { teachings, categories, classes, filters } =
+        usePage<PageProps>().props;
 
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Teaching | null>(null);
+    const [categoriesOpen, setCategoriesOpen] = useState(false);
+    const [search, setSearch] = useState(filters.search ?? '');
 
     const form = useForm<TeachingForm>(emptyTeaching);
+
+    /** Re-query the list with the current title search. */
+    function searchTeachings() {
+        router.get(
+            '/admin/teachings',
+            search ? { search } : {},
+            { preserveState: true, replace: true, preserveScroll: true },
+        );
+    }
 
     /** Open the dialog primed with a blank teaching. */
     function openCreate() {
         setEditing(null);
-        form.reset();
+        form.setData(emptyTeaching);
         form.clearErrors();
         setOpen(true);
     }
@@ -95,15 +138,57 @@ export default function AdminTeachings() {
             summary: teaching.summary ?? '',
             body: teaching.body ?? '',
             video_url: teaching.video_url ?? '',
+            resources: teaching.resources ?? [],
             published_at: teaching.published_at ?? '',
             is_featured: teaching.is_featured,
+            class_ids: teaching.class_ids,
         });
         setOpen(true);
+    }
+
+    /** Replace one resource row. */
+    function setResource(index: number, patch: Partial<TeachingResource>) {
+        const next = form.data.resources.map((resource, i) =>
+            i === index ? { ...resource, ...patch } : resource,
+        );
+        form.setData('resources', next);
+    }
+
+    /** Append an empty resource row. */
+    function addResource() {
+        form.setData('resources', [
+            ...form.data.resources,
+            { title: '', url: '' },
+        ]);
+    }
+
+    /** Remove a resource row. */
+    function removeResource(index: number) {
+        form.setData(
+            'resources',
+            form.data.resources.filter((_, i) => i !== index),
+        );
+    }
+
+    /** Add or remove a class the teaching is delivered to. */
+    function toggleClass(id: number, checked: boolean) {
+        const next = checked
+            ? [...form.data.class_ids, id]
+            : form.data.class_ids.filter((classId) => classId !== id);
+        form.setData('class_ids', next);
     }
 
     /** Create or update the teaching, closing the dialog on success. */
     function submit(event: React.FormEvent) {
         event.preventDefault();
+
+        // Drop incomplete resource rows before sending.
+        form.transform((data) => ({
+            ...data,
+            resources: data.resources.filter(
+                (resource) => resource.title && resource.url,
+            ),
+        }));
 
         const options = {
             preserveScroll: true,
@@ -128,6 +213,17 @@ export default function AdminTeachings() {
         });
     }
 
+    /** Publish or unpublish a teaching immediately. */
+    function togglePublished(teaching: Teaching) {
+        router.post(
+            `/admin/teachings/${teaching.id}/${
+                teaching.is_live ? 'unpublish' : 'publish'
+            }`,
+            {},
+            { preserveScroll: true },
+        );
+    }
+
     return (
         <>
             <Head title="Teachings" />
@@ -142,13 +238,37 @@ export default function AdminTeachings() {
                             Create and publish weekly teachings.
                         </p>
                     </div>
-                    <Button onClick={openCreate}>
-                        <Plus className="size-4" />
-                        New teaching
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button
+                            variant="outline"
+                            onClick={() => setCategoriesOpen(true)}
+                        >
+                            <Settings2 className="size-4" />
+                            Categories
+                        </Button>
+                        <Button onClick={openCreate}>
+                            <Plus className="size-4" />
+                            New teaching
+                        </Button>
+                    </div>
                 </div>
 
+                <SearchInput
+                    value={search}
+                    onChange={setSearch}
+                    onSubmit={searchTeachings}
+                    placeholder="Search teachings by title…"
+                    className="max-w-md"
+                />
+
                 <div className="space-y-3">
+                    {teachings.data.length === 0 && (
+                        <p className="text-sm text-muted-foreground">
+                            {filters.search
+                                ? 'No teachings match your search.'
+                                : 'No teachings yet.'}
+                        </p>
+                    )}
                     {teachings.data.map((teaching) => (
                         <Card key={teaching.id}>
                             <CardHeader className="flex-row items-start justify-between gap-4">
@@ -160,6 +280,12 @@ export default function AdminTeachings() {
                                             ? ` · ${teaching.scripture}`
                                             : ''}
                                     </CardDescription>
+                                    {teaching.class_names.length > 0 && (
+                                        <CardDescription>
+                                            Classes:{' '}
+                                            {teaching.class_names.join(', ')}
+                                        </CardDescription>
+                                    )}
                                 </div>
                                 <div className="flex items-center gap-2">
                                     {teaching.is_featured && (
@@ -167,14 +293,16 @@ export default function AdminTeachings() {
                                     )}
                                     <Badge
                                         variant={
-                                            teaching.published_at
+                                            teaching.is_live
                                                 ? 'default'
                                                 : 'secondary'
                                         }
                                     >
-                                        {teaching.published_at
+                                        {teaching.is_live
                                             ? 'Published'
-                                            : 'Draft'}
+                                            : teaching.published_at
+                                              ? 'Scheduled'
+                                              : 'Draft'}
                                     </Badge>
                                 </div>
                             </CardHeader>
@@ -184,6 +312,22 @@ export default function AdminTeachings() {
                                         'Not yet published'}
                                 </span>
                                 <div className="flex gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            togglePublished(teaching)
+                                        }
+                                    >
+                                        {teaching.is_live ? (
+                                            <EyeOff className="size-4" />
+                                        ) : (
+                                            <Eye className="size-4" />
+                                        )}
+                                        {teaching.is_live
+                                            ? 'Unpublish'
+                                            : 'Publish'}
+                                    </Button>
                                     <Button
                                         variant="outline"
                                         size="sm"
@@ -243,26 +387,25 @@ export default function AdminTeachings() {
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
                                 <Label htmlFor="category">Category *</Label>
-                                <Input
+                                <select
                                     id="category"
-                                    list="teaching-categories"
                                     value={form.data.category}
                                     onChange={(e) =>
-                                        form.setData(
-                                            'category',
-                                            e.target.value,
-                                        )
+                                        form.setData('category', e.target.value)
                                     }
                                     required
-                                />
-                                <datalist id="teaching-categories">
+                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <option value="">Select a category…</option>
                                     {categories.map((category) => (
                                         <option
-                                            key={category}
-                                            value={category}
-                                        />
+                                            key={category.id}
+                                            value={category.name}
+                                        >
+                                            {category.name}
+                                        </option>
                                     ))}
-                                </datalist>
+                                </select>
                                 {form.errors.category && (
                                     <p className="text-sm text-destructive">
                                         {form.errors.category}
@@ -298,16 +441,17 @@ export default function AdminTeachings() {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="body">Body</Label>
-                            <textarea
+                            <Label htmlFor="body">Content</Label>
+                            <RichTextEditor
                                 id="body"
-                                rows={6}
                                 value={form.data.body}
-                                onChange={(e) =>
-                                    form.setData('body', e.target.value)
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                onChange={(html) => form.setData('body', html)}
                             />
+                            {form.errors.body && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.body}
+                                </p>
+                            )}
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
@@ -348,6 +492,92 @@ export default function AdminTeachings() {
                             </div>
                         </div>
 
+                        {/* Resource links */}
+                        <div className="grid gap-2">
+                            <div className="flex items-center justify-between">
+                                <Label>Resource links</Label>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={addResource}
+                                >
+                                    <Plus className="size-4" />
+                                    Add link
+                                </Button>
+                            </div>
+                            {form.data.resources.length === 0 && (
+                                <p className="text-xs text-muted-foreground">
+                                    Attach notes or downloads for parents.
+                                </p>
+                            )}
+                            {form.data.resources.map((resource, index) => (
+                                <div
+                                    key={index}
+                                    className="flex items-center gap-2"
+                                >
+                                    <Input
+                                        value={resource.title}
+                                        onChange={(e) =>
+                                            setResource(index, {
+                                                title: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Title"
+                                    />
+                                    <Input
+                                        value={resource.url}
+                                        onChange={(e) =>
+                                            setResource(index, {
+                                                url: e.target.value,
+                                            })
+                                        }
+                                        placeholder="https://…"
+                                    />
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => removeResource(index)}
+                                        aria-label="Remove link"
+                                    >
+                                        <X className="size-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Classes the teaching is delivered to */}
+                        <div className="grid gap-2">
+                            <Label>Classes</Label>
+                            {classes.length === 0 && (
+                                <p className="text-xs text-muted-foreground">
+                                    No classes have been created yet.
+                                </p>
+                            )}
+                            <div className="grid gap-2 sm:grid-cols-2">
+                                {classes.map((option) => (
+                                    <label
+                                        key={option.id}
+                                        className="flex items-center gap-2 text-sm"
+                                    >
+                                        <Checkbox
+                                            checked={form.data.class_ids.includes(
+                                                option.id,
+                                            )}
+                                            onCheckedChange={(value) =>
+                                                toggleClass(
+                                                    option.id,
+                                                    value === true,
+                                                )
+                                            }
+                                        />
+                                        {option.name}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
                         <label className="flex items-center gap-2 text-sm">
                             <input
                                 type="checkbox"
@@ -378,7 +608,120 @@ export default function AdminTeachings() {
                     </form>
                 </DialogContent>
             </Dialog>
+
+            {/* Category management dialog */}
+            <CategoryDialog
+                open={categoriesOpen}
+                onOpenChange={setCategoriesOpen}
+                categories={categories}
+            />
         </>
+    );
+}
+
+/** Inline create/rename/delete manager for teaching categories. */
+function CategoryDialog({
+    open,
+    onOpenChange,
+    categories,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    categories: Category[];
+}) {
+    const form = useForm({ name: '' });
+
+    /** Create a category, then clear the field. */
+    function create(event: React.FormEvent) {
+        event.preventDefault();
+        form.post('/admin/teaching-categories', {
+            preserveScroll: true,
+            onSuccess: () => form.reset(),
+        });
+    }
+
+    /** Rename a category inline. */
+    function rename(category: Category, name: string) {
+        router.patch(
+            `/admin/teaching-categories/${category.id}`,
+            { name },
+            { preserveScroll: true },
+        );
+    }
+
+    /** Delete a category after confirmation. */
+    function remove(category: Category) {
+        if (!confirm(`Delete the “${category.name}” category?`)) {
+            return;
+        }
+
+        router.delete(`/admin/teaching-categories/${category.id}`, {
+            preserveScroll: true,
+        });
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Teaching categories</DialogTitle>
+                    <DialogDescription>
+                        Categories group teachings in the public archive.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={create} className="flex gap-2">
+                    <Input
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        placeholder="New category name"
+                    />
+                    <Button type="submit" disabled={form.processing}>
+                        Add
+                    </Button>
+                </form>
+                {form.errors.name && (
+                    <p className="text-sm text-destructive">
+                        {form.errors.name}
+                    </p>
+                )}
+
+                <ul className="divide-y">
+                    {categories.map((category) => (
+                        <li
+                            key={category.id}
+                            className="flex items-center gap-2 py-2"
+                        >
+                            <Input
+                                defaultValue={category.name}
+                                onBlur={(e) => {
+                                    if (
+                                        e.target.value &&
+                                        e.target.value !== category.name
+                                    ) {
+                                        rename(category, e.target.value);
+                                    }
+                                }}
+                            />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => remove(category)}
+                                aria-label={`Delete ${category.name}`}
+                            >
+                                <Trash2 className="size-4 text-destructive" />
+                            </Button>
+                        </li>
+                    ))}
+                    {categories.length === 0 && (
+                        <li className="py-2 text-sm text-muted-foreground">
+                            No categories yet.
+                        </li>
+                    )}
+                </ul>
+            </DialogContent>
+        </Dialog>
     );
 }
 

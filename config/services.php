@@ -49,11 +49,26 @@ return [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'currency' => env('STRIPE_CURRENCY', 'gbp'),
         'prices' => [
             'monthly' => env('STRIPE_PRICE_MONTHLY'),
             'quarterly' => env('STRIPE_PRICE_QUARTERLY'),
             'yearly' => env('STRIPE_PRICE_YEARLY'),
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Membership fees
+    |--------------------------------------------------------------------------
+    |
+    | The per-child membership fee in minor units (e.g. pence). Administrators
+    | can override this at runtime; the value here is only the fallback.
+    |
+    */
+
+    'membership' => [
+        'child_fee_cents' => (int) env('MEMBERSHIP_CHILD_FEE_CENTS', 0),
     ],
 
 ];

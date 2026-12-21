@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Gauge, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, CreditCard, Gauge, UserPlus, Users } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -19,10 +19,22 @@ type ChildSummary = {
     date_of_birth: string | null;
 };
 
+/** Membership fee summary computed from the number of children. */
+type MembershipSummary = {
+    children: number;
+    per_child: string;
+    total: string;
+    paid: string;
+    outstanding: string;
+    currency: string;
+    settled: boolean;
+};
+
 /** Props supplied by the member portal dashboard controller. */
 type PageProps = {
     children: ChildSummary[];
     growthRecordCount: number;
+    membership: MembershipSummary;
     account: {
         name: string;
         email: string;
@@ -34,7 +46,7 @@ type PageProps = {
 
 /** Member portal landing page summarising the signed-in family's account. */
 export default function PortalDashboard() {
-    const { children, growthRecordCount, account } =
+    const { children, growthRecordCount, membership, account } =
         usePage<PageProps>().props;
 
     return (
@@ -83,6 +95,33 @@ export default function PortalDashboard() {
                                 <Link href="/portal/growth">
                                     <Gauge className="size-4" />
                                     View growth
+                                </Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    {/* Membership contributions, based on the number of children */}
+                    <Card className="sm:col-span-2">
+                        <CardHeader>
+                            <CardDescription>
+                                Membership contributions
+                            </CardDescription>
+                            <CardTitle className="text-3xl">
+                                {membership.currency} {membership.total}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                            <p className="text-sm text-muted-foreground">
+                                {membership.children} × {membership.currency}{' '}
+                                {membership.per_child} per child
+                                {membership.settled
+                                    ? ' · up to date'
+                                    : ` · ${membership.currency} ${membership.outstanding} outstanding`}
+                            </p>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/portal/payments">
+                                    <CreditCard className="size-4" />
+                                    Go to payments
                                 </Link>
                             </Button>
                         </CardContent>

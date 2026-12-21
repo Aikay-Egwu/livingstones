@@ -30,4 +30,20 @@ enum Role: string
     {
         return $this !== self::Parent;
     }
+
+    /**
+     * Whether the role is staff-level (used for class management).
+     */
+    public function isStaff(): bool
+    {
+        return $this === self::Staff;
+    }
+
+    /**
+     * Whether the role is administrator-level (used for account management).
+     */
+    public function isAdmin(): bool
+    {
+        return $this === self::Admin;
+    }
 }

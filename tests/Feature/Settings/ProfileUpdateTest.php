@@ -101,6 +101,7 @@ test('user can delete their account', function () {
         ->actingAs($user)
         ->delete(route('profile.destroy'), [
             'password' => 'password',
+            'confirm_data_retention' => true,
         ]);
 
     $response
@@ -119,6 +120,7 @@ test('correct password must be provided to delete account', function () {
         ->from(route('profile.edit'))
         ->delete(route('profile.destroy'), [
             'password' => 'wrong-password',
+            'confirm_data_retention' => true,
         ]);
 
     $response
@@ -126,4 +128,56 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('account deletion requires data-retention confirmation', function () {
+    $user = User::factory()->create();
+
+    $response = $this
+        ->actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), [
+            'password' => 'password',
+        ]);
+
+    $response
+        ->assertSessionHasErrors('confirm_data_retention')
+        ->assertRedirect(route('profile.edit'));
+
+    expect($user->fresh())->not->toBeNull();
+});
+
+test('contact details can be updated', function () {
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => '020 7946 0000',
+            'whatsapp' => '447700900123',
+            'location' => 'Manchester',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $user->refresh();
+
+    expect($user->phone)->toBe('020 7946 0000')
+        ->and($user->whatsapp)->toBe('447700900123')
+        ->and($user->location)->toBe('Manchester');
+});
+
+test('contact details are validated', function () {
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->from(route('profile.edit'))
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'location' => str_repeat('a', 121),
+        ])
+        ->assertSessionHasErrors('location');
 });

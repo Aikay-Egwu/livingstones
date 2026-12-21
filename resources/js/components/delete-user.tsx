@@ -1,10 +1,11 @@
 import { Form } from '@inertiajs/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogClose,
@@ -18,6 +19,8 @@ import { Label } from '@/components/ui/label';
 
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
+    // Gate the destructive action behind an explicit data-retention acknowledgement.
+    const [retentionConfirmed, setRetentionConfirmed] = useState(false);
 
     return (
         <div className="space-y-6">
@@ -49,9 +52,11 @@ export default function DeleteUser() {
                         </DialogTitle>
                         <DialogDescription>
                             Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            and data will also be permanently deleted, except
+                            records we are required to retain (such as payment
+                            and audit history). Please enter your password and
+                            confirm that you understand this to permanently
+                            delete your account.
                         </DialogDescription>
 
                         <Form
@@ -84,13 +89,48 @@ export default function DeleteUser() {
                                         <InputError message={errors.password} />
                                     </div>
 
+                                    <div className="grid gap-2">
+                                        <div className="flex items-start gap-2">
+                                            <Checkbox
+                                                id="confirm_data_retention"
+                                                name="confirm_data_retention"
+                                                checked={retentionConfirmed}
+                                                onCheckedChange={(value) =>
+                                                    setRetentionConfirmed(
+                                                        value === true,
+                                                    )
+                                                }
+                                                className="mt-0.5"
+                                            />
+
+                                            <Label
+                                                htmlFor="confirm_data_retention"
+                                                className="text-sm font-normal"
+                                            >
+                                                I understand that some records
+                                                (such as payment and audit
+                                                history) may be retained after
+                                                deletion.
+                                            </Label>
+                                        </div>
+
+                                        <InputError
+                                            message={
+                                                errors.confirm_data_retention
+                                            }
+                                        />
+                                    </div>
+
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
                                             <Button
                                                 variant="secondary"
-                                                onClick={() =>
-                                                    resetAndClearErrors()
-                                                }
+                                                onClick={() => {
+                                                    resetAndClearErrors();
+                                                    setRetentionConfirmed(
+                                                        false,
+                                                    );
+                                                }}
                                             >
                                                 Cancel
                                             </Button>
@@ -98,7 +138,10 @@ export default function DeleteUser() {
 
                                         <Button
                                             variant="destructive"
-                                            disabled={processing}
+                                            disabled={
+                                                processing ||
+                                                !retentionConfirmed
+                                            }
                                             asChild
                                         >
                                             <button

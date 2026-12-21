@@ -16,8 +16,15 @@ export type User = {
     [key: string]: unknown;
 };
 
+/** The signed-in student (child) exposed through the auth.child prop. */
+export type StudentUser = {
+    id: number;
+    name: string;
+};
+
 export type Auth = {
     user: User;
+    child: StudentUser | null;
 };
 
 export type Passkey = {

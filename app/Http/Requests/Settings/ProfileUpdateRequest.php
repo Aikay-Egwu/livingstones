@@ -28,6 +28,12 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        // Core identity fields plus the optional contact details shown in the portal.
+        return [
+            ...$this->profileRules($this->user()->id),
+            'phone' => ['nullable', 'string', 'max:30'],
+            'whatsapp' => ['nullable', 'string', 'max:30'],
+            'location' => ['nullable', 'string', 'max:120'],
+        ];
     }
 }

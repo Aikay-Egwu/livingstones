@@ -11,6 +11,13 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            can: {
+                manageContent: boolean;
+                manageClasses: boolean;
+                manageAccounts: boolean;
+                manageAdmins: boolean;
+                managePayments: boolean;
+            };
             flash: {
                 success: string | null;
                 error: string | null;

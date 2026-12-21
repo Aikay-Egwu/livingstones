@@ -42,6 +42,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Students (children) sign in with a username and password their parent creates.
+        'child' => [
+            'driver' => 'session',
+            'provider' => 'children',
+        ],
     ],
 
     /*
@@ -65,6 +71,12 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        // The "child" driver is registered in AppServiceProvider and resolves
+        // the Child model directly.
+        'children' => [
+            'driver' => 'child',
         ],
 
         // 'users' => [

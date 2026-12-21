@@ -7,11 +7,11 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-/** A recent membership application summary shown on the dashboard. */
+/** A recent parent application summary shown on the dashboard. */
 type Application = {
     id: number;
-    child_full_name: string;
-    age_group: string;
+    name: string | null;
+    email: string | null;
     status: string;
     created_at: string;
 };
@@ -90,10 +90,12 @@ export default function AdminDashboard() {
                                 >
                                     <div>
                                         <p className="font-medium">
-                                            {application.child_full_name}
+                                            {application.name ??
+                                                application.email ??
+                                                'Unnamed parent'}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
-                                            Ages {application.age_group} ·{' '}
+                                            {application.email ?? '—'} ·{' '}
                                             {application.created_at}
                                         </p>
                                     </div>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Child;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,11 +37,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $student = $request->user('child');
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                // Students sign in through the separate "child" guard.
+                'child' => $student instanceof Child ? [
+                    'id' => $student->id,
+                    'name' => $student->fullName(),
+                ] : null,
+            ],
+            // Authorization flags so the UI can hide controls the user cannot use.
+            'can' => [
+                'manageContent' => $user instanceof User && $user->can('manage-content'),
+                'manageClasses' => $user instanceof User && $user->can('manage-classes'),
+                'manageAccounts' => $user instanceof User && $user->can('manage-accounts'),
+                'manageAdmins' => $user instanceof User && $user->can('manage-admins'),
+                'managePayments' => $user instanceof User && $user->can('manage-payments'),
             ],
             // Flash messages surfaced after form submissions and redirects.
             'flash' => [

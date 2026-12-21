@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\MemberApplication;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,15 +19,9 @@ class MemberApplicationFactory extends Factory
     public function definition(): array
     {
         return [
-            'child_full_name' => fake()->name(),
-            'age_group' => fake()->randomElement(['5-8', '9-12', '13-16']),
-            'location' => fake()->city(),
-            'submitted_by_name' => fake()->name(),
-            'submitter_relationship' => fake()->randomElement(['Parent', 'Guardian', 'Carer']),
+            'user_id' => User::factory(),
             'email' => fake()->safeEmail(),
-            'parent_whatsapp' => fake()->phoneNumber(),
-            'child_whatsapp' => fake()->phoneNumber(),
-            'commitment' => fake()->randomElement(['monthly', 'quarterly', 'yearly']),
+            'gender' => fake()->randomElement(['male', 'female']),
             'notes' => null,
             'status' => MemberApplication::STATUS_PENDING,
         ];

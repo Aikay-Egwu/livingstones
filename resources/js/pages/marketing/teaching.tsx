@@ -1,21 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 
 import { PageHero } from '@/components/marketing/page-hero';
 import type { TeachingSummary } from '@/pages/marketing/teachings';
 
-/** Full teaching record including body content. */
-export type TeachingDetail = TeachingSummary & {
-    body: string;
-    video_url: string | null;
-};
-
-/** Single teaching page with its full body and related entries. */
+/** Single teaching page: public summary plus a prompt for the full lesson. */
 export default function Teaching({
     teaching,
     related,
 }: {
-    teaching: TeachingDetail;
+    teaching: TeachingSummary;
     related: TeachingSummary[];
 }) {
     return (
@@ -41,21 +35,24 @@ export default function Teaching({
                     {teaching.summary}
                 </p>
 
-                {teaching.video_url && (
-                    <a
-                        href={teaching.video_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 inline-block text-sm font-medium text-navy underline"
+                {/* The full lesson is member-only; guests are invited to sign in. */}
+                <div className="mt-8 flex flex-col items-start gap-4 rounded-3xl border-2 border-border bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+                    <div className="flex items-start gap-3">
+                        <Lock className="mt-0.5 size-5 text-gold-strong" />
+                        <div>
+                            <h2 className="text-lg">Full lesson notes</h2>
+                            <p className="text-sm text-slate-ink">
+                                Sign in to read the full notes, watch the video,
+                                and download resources.
+                            </p>
+                        </div>
+                    </div>
+                    <Link
+                        href="/login"
+                        className="inline-flex shrink-0 items-center rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-white hover:bg-navy/90"
                     >
-                        Watch the video teaching
-                    </a>
-                )}
-
-                <div className="mt-8 rounded-3xl border-2 border-border bg-white p-6 sm:p-10">
-                    <p className="leading-relaxed whitespace-pre-line text-ink">
-                        {teaching.body}
-                    </p>
+                        Sign in to continue
+                    </Link>
                 </div>
 
                 {related.length > 0 && (
