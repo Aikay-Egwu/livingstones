@@ -55,133 +55,168 @@ export default function PortalDashboard() {
 
             <div className="flex flex-col gap-6 p-4">
                 {/* Greeting */}
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Welcome back, {account.name.split(' ')[0]}
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Here is a snapshot of your family&apos;s membership.
-                    </p>
-                </div>
+                <DashboardGreeting name={account.name} />
 
                 {/* At-a-glance stats */}
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Card>
-                        <CardHeader>
-                            <CardDescription>Children registered</CardDescription>
-                            <CardTitle className="text-3xl">
-                                {children.length}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <Button asChild variant="outline" size="sm">
-                                <Link href="/portal/children">
-                                    <Users className="size-4" />
-                                    Manage children
-                                </Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
+                    <ChildrenSummaryCard count={children.length} />
 
-                    <Card>
-                        <CardHeader>
-                            <CardDescription>Growth records</CardDescription>
-                            <CardTitle className="text-3xl">
-                                {growthRecordCount}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <Button asChild variant="outline" size="sm">
-                                <Link href="/portal/growth">
-                                    <Gauge className="size-4" />
-                                    View growth
-                                </Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
+                    <GrowthRecordsCard count={growthRecordCount} />
 
                     {/* Membership contributions, based on the number of children */}
-                    <Card className="sm:col-span-2">
-                        <CardHeader>
-                            <CardDescription>
-                                Membership contributions
-                            </CardDescription>
-                            <CardTitle className="text-3xl">
-                                {membership.currency} {membership.total}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <p className="text-sm text-muted-foreground">
-                                {membership.children} × {membership.currency}{' '}
-                                {membership.per_child} per child
-                                {membership.settled
-                                    ? ' · up to date'
-                                    : ` · ${membership.currency} ${membership.outstanding} outstanding`}
-                            </p>
-                            <Button asChild variant="outline" size="sm">
-                                <Link href="/portal/payments">
-                                    <CreditCard className="size-4" />
-                                    Go to payments
-                                </Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
+                    <MembershipContributionsCard membership={membership} />
                 </div>
 
                 {/* Registered children list */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Your children</CardTitle>
-                        <CardDescription>
-                            Each child is registered separately under your
-                            account.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        {children.length === 0 ? (
-                            <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
-                                <p className="text-sm text-muted-foreground">
-                                    You have not registered any children yet.
-                                </p>
-                                <Button asChild size="sm">
-                                    <Link href="/portal/children">
-                                        <UserPlus className="size-4" />
-                                        Register a child
-                                    </Link>
-                                </Button>
-                            </div>
-                        ) : (
-                            children.map((child) => (
-                                <div
-                                    key={child.id}
-                                    className="flex items-center justify-between rounded-lg border p-3"
-                                >
-                                    <div>
-                                        <p className="font-medium">
-                                            {child.first_name} {child.last_name}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            Ages {child.age_group}
-                                            {child.date_of_birth
-                                                ? ` · Born ${child.date_of_birth}`
-                                                : ''}
-                                        </p>
-                                    </div>
-                                    <Button asChild variant="ghost" size="sm">
-                                        <Link
-                                            href="/portal/children"
-                                            aria-label={`Manage ${child.first_name}`}
-                                        >
-                                            <ArrowRight className="size-4" />
-                                        </Link>
-                                    </Button>
-                                </div>
-                            ))
-                        )}
-                    </CardContent>
-                </Card>
+                <ChildrenListCard items={children} />
             </div>
         </>
+    );
+}
+
+/** Page heading greeting the signed-in parent by first name. */
+function DashboardGreeting({ name }: { name: string }) {
+    return (
+        <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+                Welcome back, {name.split(' ')[0]}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+                Here is a snapshot of your family&apos;s membership.
+            </p>
+        </div>
+    );
+}
+
+/** Stat card for the number of registered children, with a manage link. */
+function ChildrenSummaryCard({ count }: { count: number }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardDescription>Children registered</CardDescription>
+                <CardTitle className="text-3xl">{count}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/portal/children">
+                        <Users className="size-4" />
+                        Manage children
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Stat card for the growth record count, with a view link. */
+function GrowthRecordsCard({ count }: { count: number }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardDescription>Growth records</CardDescription>
+                <CardTitle className="text-3xl">{count}</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/portal/growth">
+                        <Gauge className="size-4" />
+                        View growth
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Summary card for the family's membership contributions and balance. */
+function MembershipContributionsCard({
+    membership,
+}: {
+    membership: MembershipSummary;
+}) {
+    return (
+        <Card className="sm:col-span-2">
+            <CardHeader>
+                <CardDescription>
+                    Membership contributions
+                </CardDescription>
+                <CardTitle className="text-3xl">
+                    {membership.currency} {membership.total}
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                    {membership.children} × {membership.currency}{' '}
+                    {membership.per_child} per child
+                    {membership.settled
+                        ? ' · up to date'
+                        : ` · ${membership.currency} ${membership.outstanding} outstanding`}
+                </p>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/portal/payments">
+                        <CreditCard className="size-4" />
+                        Go to payments
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Lists the children registered under the account, with an empty state. */
+function ChildrenListCard({ items }: { items: ChildSummary[] }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Your children</CardTitle>
+                <CardDescription>
+                    Each child is registered separately under your
+                    account.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+                {items.length === 0 ? (
+                    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6">
+                        <p className="text-sm text-muted-foreground">
+                            You have not registered any children yet.
+                        </p>
+                        <Button asChild size="sm">
+                            <Link href="/portal/children">
+                                <UserPlus className="size-4" />
+                                Register a child
+                            </Link>
+                        </Button>
+                    </div>
+                ) : (
+                    items.map((child) => (
+                        <div
+                            key={child.id}
+                            className="flex items-center justify-between rounded-lg border p-3"
+                        >
+                            <div>
+                                <p className="font-medium">
+                                    {child.first_name} {child.last_name}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Ages {child.age_group}
+                                    {child.date_of_birth
+                                        ? ` · Born ${child.date_of_birth}`
+                                        : ''}
+                                </p>
+                            </div>
+                            <Button asChild variant="ghost" size="sm">
+                                <Link
+                                    href="/portal/children"
+                                    aria-label={`Manage ${child.first_name}`}
+                                >
+                                    <ArrowRight className="size-4" />
+                                </Link>
+                            </Button>
+                        </div>
+                    ))
+                )}
+            </CardContent>
+        </Card>
     );
 }
 

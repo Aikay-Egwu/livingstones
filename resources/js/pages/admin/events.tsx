@@ -49,6 +49,36 @@ type EventForm = {
 /** Props supplied by the admin event controller. */
 type PageProps = { events: Paginated<Event> };
 
+/** Inertia form controller returned by `useForm` for the event form. */
+type EventFormController = ReturnType<typeof useForm<EventForm>>;
+
+/** Props for the page header with the create action. */
+type EventHeaderProps = { onCreate: () => void };
+
+/** Props for a single event card in the list. */
+type EventCardProps = {
+    event: Event;
+    onEdit: (event: Event) => void;
+    onRemove: (event: Event) => void;
+};
+
+/** Props for the create / edit event dialog shell. */
+type EventDialogProps = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    editing: Event | null;
+    form: EventFormController;
+    onSubmit: (event: React.FormEvent) => void;
+};
+
+/** Props for the event form fields and footer. */
+type EventDialogFormProps = {
+    form: EventFormController;
+    editing: Event | null;
+    onSubmit: (event: React.FormEvent) => void;
+    onCancel: () => void;
+};
+
 /** Blank event form used when creating. */
 const emptyEvent: EventForm = {
     title: '',
@@ -119,77 +149,16 @@ export default function AdminEvents() {
             <Head title="Events" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Events
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Curate the past events gallery.
-                        </p>
-                    </div>
-                    <Button onClick={openCreate}>
-                        <Plus className="size-4" />
-                        New event
-                    </Button>
-                </div>
+                <EventHeader onCreate={openCreate} />
 
                 <div className="space-y-4">
                     {events.data.map((event) => (
-                        <Card key={event.id}>
-                            <CardHeader className="flex-row items-start justify-between gap-4">
-                                <div>
-                                    <CardTitle>{event.title}</CardTitle>
-                                    <CardDescription>
-                                        {event.happened_at}
-                                        {event.location
-                                            ? ` · ${event.location}`
-                                            : ''}
-                                    </CardDescription>
-                                </div>
-                                <div className="flex gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => openEdit(event)}
-                                    >
-                                        <Pencil className="size-4" />
-                                        Edit
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => remove(event)}
-                                        aria-label={`Delete ${event.title}`}
-                                    >
-                                        <Trash2 className="size-4 text-destructive" />
-                                    </Button>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                {event.description && (
-                                    <p className="mb-4 text-sm text-muted-foreground">
-                                        {event.description}
-                                    </p>
-                                )}
-                                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                                    {event.images.map((image) => (
-                                        <img
-                                            key={image.id}
-                                            src={image.url}
-                                            alt={image.caption ?? event.title}
-                                            className="aspect-square w-full rounded-lg object-cover"
-                                            loading="lazy"
-                                        />
-                                    ))}
-                                    {event.images.length === 0 && (
-                                        <p className="col-span-full text-sm text-muted-foreground">
-                                            No images uploaded.
-                                        </p>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <EventCard
+                            key={event.id}
+                            event={event}
+                            onEdit={openEdit}
+                            onRemove={remove}
+                        />
                     ))}
                 </div>
 
@@ -197,143 +166,259 @@ export default function AdminEvents() {
             </div>
 
             {/* Create / edit event dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing ? 'Edit event' : 'New event'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            Upload gallery images to showcase this event.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="event-title">Title *</Label>
-                            <Input
-                                id="event-title"
-                                value={form.data.title}
-                                onChange={(e) =>
-                                    form.setData('title', e.target.value)
-                                }
-                                required
-                            />
-                            {form.errors.title && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.title}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="happened_at">Date *</Label>
-                                <Input
-                                    id="happened_at"
-                                    type="date"
-                                    value={form.data.happened_at}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'happened_at',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                {form.errors.happened_at && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.happened_at}
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="location">Location</Label>
-                                <Input
-                                    id="location"
-                                    value={form.data.location}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'location',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="description">Description</Label>
-                            <textarea
-                                id="description"
-                                rows={3}
-                                value={form.data.description}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'description',
-                                        e.target.value,
-                                    )
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            />
-                        </div>
-
-                        {editing && editing.images.length > 0 && (
-                            <div className="grid gap-2">
-                                <Label>Existing images</Label>
-                                <div className="grid grid-cols-4 gap-2">
-                                    {editing.images.map((image) => (
-                                        <img
-                                            key={image.id}
-                                            src={image.url}
-                                            alt=""
-                                            className="aspect-square w-full rounded-lg object-cover"
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="images">
-                                <ImagePlus className="inline size-4" /> Add
-                                images
-                            </Label>
-                            <Input
-                                id="images"
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                onChange={(e) =>
-                                    form.setData(
-                                        'images',
-                                        Array.from(e.target.files ?? []),
-                                    )
-                                }
-                            />
-                            {form.errors['images.0'] && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors['images.0']}
-                                </p>
-                            )}
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                {editing ? 'Save changes' : 'Create event'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <EventDialog
+                open={open}
+                onOpenChange={setOpen}
+                editing={editing}
+                form={form}
+                onSubmit={submit}
+            />
         </>
+    );
+}
+
+/** Page header with the create-event action. */
+function EventHeader({ onCreate }: EventHeaderProps) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    Events
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Curate the past events gallery.
+                </p>
+            </div>
+            <Button onClick={onCreate}>
+                <Plus className="size-4" />
+                New event
+            </Button>
+        </div>
+    );
+}
+
+/** A single event card with its details and gallery images. */
+function EventCard({ event, onEdit, onRemove }: EventCardProps) {
+    return (
+        <Card>
+            <CardHeader className="flex-row items-start justify-between gap-4">
+                <div>
+                    <CardTitle>{event.title}</CardTitle>
+                    <CardDescription>
+                        {event.happened_at}
+                        {event.location
+                            ? ` · ${event.location}`
+                            : ''}
+                    </CardDescription>
+                </div>
+                <div className="flex gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onEdit(event)}
+                    >
+                        <Pencil className="size-4" />
+                        Edit
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onRemove(event)}
+                        aria-label={`Delete ${event.title}`}
+                    >
+                        <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                </div>
+            </CardHeader>
+            <CardContent>
+                {event.description && (
+                    <p className="mb-4 text-sm text-muted-foreground">
+                        {event.description}
+                    </p>
+                )}
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {event.images.map((image) => (
+                        <img
+                            key={image.id}
+                            src={image.url}
+                            alt={image.caption ?? event.title}
+                            className="aspect-square w-full rounded-lg object-cover"
+                            loading="lazy"
+                        />
+                    ))}
+                    {event.images.length === 0 && (
+                        <p className="col-span-full text-sm text-muted-foreground">
+                            No images uploaded.
+                        </p>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Create / edit event dialog shell hosting the event form. */
+function EventDialog({
+    open,
+    onOpenChange,
+    editing,
+    form,
+    onSubmit,
+}: EventDialogProps) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>
+                        {editing ? 'Edit event' : 'New event'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Upload gallery images to showcase this event.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <EventDialogForm
+                    form={form}
+                    editing={editing}
+                    onSubmit={onSubmit}
+                    onCancel={() => onOpenChange(false)}
+                />
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/** Event form fields and the create / save footer. */
+function EventDialogForm({
+    form,
+    editing,
+    onSubmit,
+    onCancel,
+}: EventDialogFormProps) {
+    return (
+        <form onSubmit={onSubmit} className="space-y-4">
+            <div className="grid gap-2">
+                <Label htmlFor="event-title">Title *</Label>
+                <Input
+                    id="event-title"
+                    value={form.data.title}
+                    onChange={(e) =>
+                        form.setData('title', e.target.value)
+                    }
+                    required
+                />
+                {form.errors.title && (
+                    <p className="text-sm text-destructive">
+                        {form.errors.title}
+                    </p>
+                )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                    <Label htmlFor="happened_at">Date *</Label>
+                    <Input
+                        id="happened_at"
+                        type="date"
+                        value={form.data.happened_at}
+                        onChange={(e) =>
+                            form.setData(
+                                'happened_at',
+                                e.target.value,
+                            )
+                        }
+                        required
+                    />
+                    {form.errors.happened_at && (
+                        <p className="text-sm text-destructive">
+                            {form.errors.happened_at}
+                        </p>
+                    )}
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                        id="location"
+                        value={form.data.location}
+                        onChange={(e) =>
+                            form.setData(
+                                'location',
+                                e.target.value,
+                            )
+                        }
+                    />
+                </div>
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="description">Description</Label>
+                <textarea
+                    id="description"
+                    rows={3}
+                    value={form.data.description}
+                    onChange={(e) =>
+                        form.setData(
+                            'description',
+                            e.target.value,
+                        )
+                    }
+                    className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+            </div>
+
+            {editing && editing.images.length > 0 && (
+                <div className="grid gap-2">
+                    <Label>Existing images</Label>
+                    <div className="grid grid-cols-4 gap-2">
+                        {editing.images.map((image) => (
+                            <img
+                                key={image.id}
+                                src={image.url}
+                                alt=""
+                                className="aspect-square w-full rounded-lg object-cover"
+                            />
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <div className="grid gap-2">
+                <Label htmlFor="images">
+                    <ImagePlus className="inline size-4" /> Add
+                    images
+                </Label>
+                <Input
+                    id="images"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) =>
+                        form.setData(
+                            'images',
+                            Array.from(e.target.files ?? []),
+                        )
+                    }
+                />
+                {form.errors['images.0'] && (
+                    <p className="text-sm text-destructive">
+                        {form.errors['images.0']}
+                    </p>
+                )}
+            </div>
+
+            <DialogFooter>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={onCancel}
+                >
+                    Cancel
+                </Button>
+                <Button type="submit" disabled={form.processing}>
+                    {editing ? 'Save changes' : 'Create event'}
+                </Button>
+            </DialogFooter>
+        </form>
     );
 }
 

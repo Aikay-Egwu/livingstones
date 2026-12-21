@@ -404,190 +404,281 @@ function SubscribersCard({
             </CardHeader>
             <CardContent className="space-y-4">
                 {/* Filters */}
-                <div className="grid gap-3 sm:grid-cols-3">
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            apply({ search });
-                        }}
-                        className="flex gap-2"
-                    >
-                        <Input
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Search email or name…"
-                        />
-                        <Button type="submit" variant="outline">
-                            Search
-                        </Button>
-                    </form>
-                    <select
-                        value={filters.status ?? ''}
-                        onChange={(e) =>
-                            apply({ status: e.target.value || null })
-                        }
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                    >
-                        <option value="">All statuses</option>
-                        {STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                                {status}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        value={filters.segment ?? ''}
-                        onChange={(e) =>
-                            apply({
-                                segment: e.target.value
-                                    ? Number(e.target.value)
-                                    : null,
-                            })
-                        }
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                    >
-                        <option value="">All subscribers</option>
-                        {segments.map((segment) => (
-                            <option key={segment.id} value={segment.id}>
-                                {segment.name}
-                            </option>
-                        ))}
-                    </select>
-                </div>
+                <SubscriberFilters
+                    search={search}
+                    onSearchChange={setSearch}
+                    onSearch={() => apply({ search })}
+                    status={filters.status}
+                    segment={filters.segment}
+                    segments={segments}
+                    onStatusChange={(status) => apply({ status })}
+                    onSegmentChange={(segment) => apply({ segment })}
+                />
 
                 {/* Import + add */}
                 <div className="grid gap-4 lg:grid-cols-2">
-                    <form onSubmit={addSubscriber} className="space-y-2">
-                        <Label htmlFor="sub-email">Add subscriber</Label>
-                        <Input
-                            id="sub-email"
-                            type="email"
-                            value={addForm.data.email}
-                            onChange={(e) =>
-                                addForm.setData('email', e.target.value)
-                            }
-                            placeholder="email@example.com"
-                            required
-                        />
-                        {addForm.errors.email && (
-                            <p className="text-xs text-destructive">
-                                {addForm.errors.email}
-                            </p>
-                        )}
-                        <Input
-                            value={addForm.data.name}
-                            onChange={(e) =>
-                                addForm.setData('name', e.target.value)
-                            }
-                            placeholder="Name (optional)"
-                        />
-                        <Button type="submit" disabled={addForm.processing}>
-                            Add
-                        </Button>
-                    </form>
+                    <AddSubscriberForm
+                        email={addForm.data.email}
+                        name={addForm.data.name}
+                        emailError={addForm.errors.email}
+                        processing={addForm.processing}
+                        onEmailChange={(value) =>
+                            addForm.setData('email', value)
+                        }
+                        onNameChange={(value) => addForm.setData('name', value)}
+                        onSubmit={addSubscriber}
+                    />
 
                     <ImportForm />
                 </div>
 
                 {/* Table */}
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b text-left text-muted-foreground">
-                                <th className="py-2 pr-4 font-medium">Email</th>
-                                <th className="py-2 pr-4 font-medium">
-                                    Status
-                                </th>
-                                <th className="py-2 pr-4 font-medium">Tags</th>
-                                <th className="py-2 font-medium">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {subscribers.data.map((subscriber) =>
-                                editingId === subscriber.id ? (
-                                    <SubscriberEditRow
-                                        key={subscriber.id}
-                                        subscriber={subscriber}
-                                        onDone={() => setEditingId(null)}
-                                    />
-                                ) : (
-                                    <tr
-                                        key={subscriber.id}
-                                        className="border-b last:border-0"
-                                    >
-                                        <td className="py-3 pr-4">
-                                            <p>{subscriber.email}</p>
-                                            {subscriber.name && (
-                                                <p className="text-xs text-muted-foreground">
-                                                    {subscriber.name}
-                                                </p>
-                                            )}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            <Badge
-                                                variant={
-                                                    subscriber.status ===
-                                                    'confirmed'
-                                                        ? 'default'
-                                                        : 'secondary'
-                                                }
-                                                className="capitalize"
-                                            >
-                                                {subscriber.status}
-                                            </Badge>
-                                        </td>
-                                        <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                            {subscriber.tags.join(', ') || '—'}
-                                        </td>
-                                        <td className="flex flex-wrap gap-1 py-3">
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() =>
-                                                    setEditingId(subscriber.id)
-                                                }
-                                            >
-                                                Edit
-                                            </Button>
-                                            <a
-                                                className="inline-flex h-8 items-center rounded-md px-2 text-xs text-muted-foreground hover:text-foreground"
-                                                href={`/admin/newsletter/subscribers/${subscriber.id}/export`}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                            >
-                                                GDPR export
-                                            </a>
-                                            <Button
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() => {
-                                                    if (
-                                                        confirm(
-                                                            `Erase all data for ${subscriber.email}?`,
-                                                        )
-                                                    ) {
-                                                        router.delete(
-                                                            `/admin/newsletter/subscribers/${subscriber.id}/erase`,
-                                                            {
-                                                                preserveScroll: true,
-                                                            },
-                                                        );
-                                                    }
-                                                }}
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ),
-                            )}
-                        </tbody>
-                    </table>
-                </div>
+                <SubscriberTable
+                    subscribers={subscribers.data}
+                    editingId={editingId}
+                    onEdit={setEditingId}
+                    onDone={() => setEditingId(null)}
+                />
 
                 <Pagination paginator={subscribers} />
             </CardContent>
         </Card>
+    );
+}
+
+/** Props for the subscriber filter bar. */
+type SubscriberFiltersProps = {
+    search: string;
+    onSearchChange: (value: string) => void;
+    onSearch: () => void;
+    status: string | null;
+    segment: number | null;
+    segments: Segment[];
+    onStatusChange: (status: string | null) => void;
+    onSegmentChange: (segment: number | null) => void;
+};
+
+/** Free-text search plus status and segment dropdowns for the list. */
+function SubscriberFilters({
+    search,
+    onSearchChange,
+    onSearch,
+    status,
+    segment,
+    segments,
+    onStatusChange,
+    onSegmentChange,
+}: SubscriberFiltersProps) {
+    return (
+        <div className="grid gap-3 sm:grid-cols-3">
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    onSearch();
+                }}
+                className="flex gap-2"
+            >
+                <Input
+                    value={search}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                    placeholder="Search email or name…"
+                />
+                <Button type="submit" variant="outline">
+                    Search
+                </Button>
+            </form>
+            <select
+                value={status ?? ''}
+                onChange={(e) => onStatusChange(e.target.value || null)}
+                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+            >
+                <option value="">All statuses</option>
+                {STATUSES.map((option) => (
+                    <option key={option} value={option}>
+                        {option}
+                    </option>
+                ))}
+            </select>
+            <select
+                value={segment ?? ''}
+                onChange={(e) =>
+                    onSegmentChange(e.target.value ? Number(e.target.value) : null)
+                }
+                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+            >
+                <option value="">All subscribers</option>
+                {segments.map((option) => (
+                    <option key={option.id} value={option.id}>
+                        {option.name}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+}
+
+/** Props for the manual add-subscriber form. */
+type AddSubscriberFormProps = {
+    email: string;
+    name: string;
+    emailError?: string;
+    processing: boolean;
+    onEmailChange: (value: string) => void;
+    onNameChange: (value: string) => void;
+    onSubmit: (event: React.FormEvent) => void;
+};
+
+/** Create a single subscriber manually. */
+function AddSubscriberForm({
+    email,
+    name,
+    emailError,
+    processing,
+    onEmailChange,
+    onNameChange,
+    onSubmit,
+}: AddSubscriberFormProps) {
+    return (
+        <form onSubmit={onSubmit} className="space-y-2">
+            <Label htmlFor="sub-email">Add subscriber</Label>
+            <Input
+                id="sub-email"
+                type="email"
+                value={email}
+                onChange={(e) => onEmailChange(e.target.value)}
+                placeholder="email@example.com"
+                required
+            />
+            {emailError && (
+                <p className="text-xs text-destructive">{emailError}</p>
+            )}
+            <Input
+                value={name}
+                onChange={(e) => onNameChange(e.target.value)}
+                placeholder="Name (optional)"
+            />
+            <Button type="submit" disabled={processing}>
+                Add
+            </Button>
+        </form>
+    );
+}
+
+/** Props for the subscriber table. */
+type SubscriberTableProps = {
+    subscribers: Subscriber[];
+    editingId: number | null;
+    onEdit: (id: number) => void;
+    onDone: () => void;
+};
+
+/** Subscriber list that swaps a row for its inline edit form. */
+function SubscriberTable({
+    subscribers,
+    editingId,
+    onEdit,
+    onDone,
+}: SubscriberTableProps) {
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+                <thead>
+                    <tr className="border-b text-left text-muted-foreground">
+                        <th className="py-2 pr-4 font-medium">Email</th>
+                        <th className="py-2 pr-4 font-medium">Status</th>
+                        <th className="py-2 pr-4 font-medium">Tags</th>
+                        <th className="py-2 font-medium">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {subscribers.map((subscriber) =>
+                        editingId === subscriber.id ? (
+                            <SubscriberEditRow
+                                key={subscriber.id}
+                                subscriber={subscriber}
+                                onDone={onDone}
+                            />
+                        ) : (
+                            <SubscriberRow
+                                key={subscriber.id}
+                                subscriber={subscriber}
+                                onEdit={() => onEdit(subscriber.id)}
+                            />
+                        ),
+                    )}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+/** Props for a read-only subscriber row. */
+type SubscriberRowProps = {
+    subscriber: Subscriber;
+    onEdit: () => void;
+};
+
+/** A read-only subscriber row with edit and GDPR actions. */
+function SubscriberRow({ subscriber, onEdit }: SubscriberRowProps) {
+    return (
+        <tr className="border-b last:border-0">
+            <td className="py-3 pr-4">
+                <p>{subscriber.email}</p>
+                {subscriber.name && (
+                    <p className="text-xs text-muted-foreground">
+                        {subscriber.name}
+                    </p>
+                )}
+            </td>
+            <td className="py-3 pr-4">
+                <Badge
+                    variant={
+                        subscriber.status === 'confirmed'
+                            ? 'default'
+                            : 'secondary'
+                    }
+                    className="capitalize"
+                >
+                    {subscriber.status}
+                </Badge>
+            </td>
+            <td className="py-3 pr-4 text-xs text-muted-foreground">
+                {subscriber.tags.join(', ') || '—'}
+            </td>
+            <td className="flex flex-wrap gap-1 py-3">
+                <Button size="sm" variant="ghost" onClick={onEdit}>
+                    Edit
+                </Button>
+                <a
+                    className="inline-flex h-8 items-center rounded-md px-2 text-xs text-muted-foreground hover:text-foreground"
+                    href={`/admin/newsletter/subscribers/${subscriber.id}/export`}
+                    target="_blank"
+                    rel="noreferrer"
+                >
+                    GDPR export
+                </a>
+                <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                        if (
+                            confirm(
+                                `Erase all data for ${subscriber.email}?`,
+                            )
+                        ) {
+                            router.delete(
+                                `/admin/newsletter/subscribers/${subscriber.id}/erase`,
+                                {
+                                    preserveScroll: true,
+                                },
+                            );
+                        }
+                    }}
+                >
+                    <Trash2 className="size-4" />
+                </Button>
+            </td>
+        </tr>
     );
 }
 

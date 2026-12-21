@@ -50,150 +50,227 @@ export function HabitTrackerBoard({
     editableDay?: number | null;
     onToggle?: (habitId: number, day: number) => void;
 }) {
+    return (
+        <div className="flex flex-col gap-4">
+            <Card>
+                <TrackerCardHeader tracker={tracker} />
+                <CardContent>
+                    {/* Horizontal scroll keeps the 31 columns usable on small screens. */}
+                    <HabitGrid
+                        tracker={tracker}
+                        readOnly={readOnly}
+                        editableDay={editableDay}
+                        onToggle={onToggle}
+                    />
+                </CardContent>
+            </Card>
+
+            <ProgressPanel tracker={tracker} />
+        </div>
+    );
+}
+
+/** Summary header for the tracker card: month label and recorded mark count. */
+function TrackerCardHeader({ tracker }: { tracker: TrackerData }) {
+    return (
+        <CardHeader>
+            <CardTitle>{tracker.month_label}</CardTitle>
+            <CardDescription>
+                {tracker.child_name} · {tracker.total_marks} mark
+                {tracker.total_marks === 1 ? '' : 's'} recorded
+            </CardDescription>
+        </CardHeader>
+    );
+}
+
+/** Scrollable habit × day grid: header row, habit rows, and per-habit totals. */
+function HabitGrid({
+    tracker,
+    readOnly,
+    editableDay,
+    onToggle,
+}: {
+    tracker: TrackerData;
+    readOnly: boolean;
+    editableDay?: number | null;
+    onToggle?: (habitId: number, day: number) => void;
+}) {
     const days = Array.from({ length: tracker.days }, (_, index) => index + 1);
     // When a day is supplied, every other day is locked to the student.
     const restrictToDay = editableDay !== undefined;
 
     return (
-        <div className="flex flex-col gap-4">
-            <Card>
-                <CardHeader>
-                    <CardTitle>{tracker.month_label}</CardTitle>
-                    <CardDescription>
-                        {tracker.child_name} · {tracker.total_marks} mark
-                        {tracker.total_marks === 1 ? '' : 's'} recorded
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {/* Horizontal scroll keeps the 31 columns usable on small screens. */}
-                    <div className="overflow-x-auto">
-                        <table className="border-separate border-spacing-0.5">
-                            <thead>
-                                <tr>
-                                    <th className="sticky left-0 z-10 bg-card pr-3 text-left text-xs font-medium text-muted-foreground">
-                                        Habit
-                                    </th>
-                                    {days.map((day) => (
-                                        <th
-                                            key={day}
-                                            scope="col"
-                                            className="w-6 text-center text-[10px] font-normal text-muted-foreground"
-                                        >
-                                            {day}
-                                        </th>
-                                    ))}
-                                    <th className="pl-3 text-xs font-medium text-muted-foreground">
-                                        Done
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {tracker.habits.map((habit) => (
-                                    <tr key={habit.id}>
-                                        <th
-                                            scope="row"
-                                            className="sticky left-0 z-10 min-w-44 bg-card pr-3 text-left text-sm font-medium"
-                                        >
-                                            {habit.name}
-                                        </th>
-                                        {days.map((day) => {
-                                            const marked =
-                                                habit.marked.includes(day);
-                                            // Students may only tick today's column.
-                                            const dayLocked =
-                                                restrictToDay &&
-                                                day !== editableDay;
-                                            const disabled =
-                                                readOnly || dayLocked;
+        <div className="overflow-x-auto">
+            <table className="border-separate border-spacing-0.5">
+                <thead>
+                    <tr>
+                        <th className="sticky left-0 z-10 bg-card pr-3 text-left text-xs font-medium text-muted-foreground">
+                            Habit
+                        </th>
+                        {days.map((day) => (
+                            <th
+                                key={day}
+                                scope="col"
+                                className="w-6 text-center text-[10px] font-normal text-muted-foreground"
+                            >
+                                {day}
+                            </th>
+                        ))}
+                        <th className="pl-3 text-xs font-medium text-muted-foreground">
+                            Done
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {tracker.habits.map((habit) => (
+                        <HabitRow
+                            key={habit.id}
+                            habit={habit}
+                            days={days}
+                            readOnly={readOnly}
+                            restrictToDay={restrictToDay}
+                            editableDay={editableDay}
+                            onToggle={onToggle}
+                        />
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
 
-                                            return (
-                                                <td
-                                                    key={day}
-                                                    className="p-0 text-center"
-                                                >
-                                                    <button
-                                                        type="button"
-                                                        disabled={disabled}
-                                                        aria-pressed={marked}
-                                                        aria-label={`${habit.name} on day ${day}`}
-                                                        onClick={() =>
-                                                            onToggle?.(
-                                                                habit.id,
-                                                                day,
-                                                            )
-                                                        }
-                                                        className={cn(
-                                                            'mx-auto flex size-5 items-center justify-center rounded-full border transition-colors',
-                                                            marked
-                                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                                : 'border-muted-foreground/30 hover:border-primary',
-                                                            disabled &&
-                                                                'cursor-default',
-                                                            dayLocked && 'opacity-40',
-                                                        )}
-                                                    >
-                                                        {marked && (
-                                                            <Check
-                                                                className="size-3"
-                                                                aria-hidden="true"
-                                                            />
-                                                        )}
-                                                    </button>
-                                                </td>
-                                            );
-                                        })}
-                                        <td className="pl-3 text-right text-sm text-muted-foreground">
-                                            {habit.percent}%
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+/** One habit row: the sticky habit name, its day cells, and its completion percentage. */
+function HabitRow({
+    habit,
+    days,
+    readOnly,
+    restrictToDay,
+    editableDay,
+    onToggle,
+}: {
+    habit: TrackerHabit;
+    days: number[];
+    readOnly: boolean;
+    restrictToDay: boolean;
+    editableDay?: number | null;
+    onToggle?: (habitId: number, day: number) => void;
+}) {
+    return (
+        <tr>
+            <th
+                scope="row"
+                className="sticky left-0 z-10 min-w-44 bg-card pr-3 text-left text-sm font-medium"
+            >
+                {habit.name}
+            </th>
+            {days.map((day) => (
+                <HabitDayCell
+                    key={day}
+                    habitId={habit.id}
+                    habitName={habit.name}
+                    day={day}
+                    marked={habit.marked.includes(day)}
+                    readOnly={readOnly}
+                    restrictToDay={restrictToDay}
+                    editableDay={editableDay}
+                    onToggle={onToggle}
+                />
+            ))}
+            <td className="pl-3 text-right text-sm text-muted-foreground">
+                {habit.percent}%
+            </td>
+        </tr>
+    );
+}
+
+/** A single day cell: the toggle circle, disabled when read-only or on a locked day. */
+function HabitDayCell({
+    habitId,
+    habitName,
+    day,
+    marked,
+    readOnly,
+    restrictToDay,
+    editableDay,
+    onToggle,
+}: {
+    habitId: number;
+    habitName: string;
+    day: number;
+    marked: boolean;
+    readOnly: boolean;
+    restrictToDay: boolean;
+    editableDay?: number | null;
+    onToggle?: (habitId: number, day: number) => void;
+}) {
+    // Students may only tick today's column.
+    const dayLocked = restrictToDay && day !== editableDay;
+    const disabled = readOnly || dayLocked;
+
+    return (
+        <td className="p-0 text-center">
+            <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={marked}
+                aria-label={`${habitName} on day ${day}`}
+                onClick={() => onToggle?.(habitId, day)}
+                className={cn(
+                    'mx-auto flex size-5 items-center justify-center rounded-full border transition-colors',
+                    marked
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-muted-foreground/30 hover:border-primary',
+                    disabled && 'cursor-default',
+                    dayLocked && 'opacity-40',
+                )}
+            >
+                {marked && <Check className="size-3" aria-hidden="true" />}
+            </button>
+        </td>
+    );
+}
+
+/** Progress card: overall completion plus a completion bar for each habit. */
+function ProgressPanel({ tracker }: { tracker: TrackerData }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">Progress</CardTitle>
+                <CardDescription>
+                    Completion across every habit this month.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+                <div className="space-y-1">
+                    <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Overall</span>
+                        <span className="font-medium">
+                            {tracker.overall_percent}%
+                        </span>
                     </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-base">Progress</CardTitle>
-                    <CardDescription>
-                        Completion across every habit this month.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="space-y-1">
+                    <ProgressBar
+                        value={tracker.overall_percent}
+                        label="Overall completion"
+                    />
+                </div>
+                {tracker.habits.map((habit) => (
+                    <div key={habit.id} className="space-y-1">
                         <div className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">
-                                Overall
+                                {habit.name}
                             </span>
                             <span className="font-medium">
-                                {tracker.overall_percent}%
+                                {habit.percent}%
                             </span>
                         </div>
                         <ProgressBar
-                            value={tracker.overall_percent}
-                            label="Overall completion"
+                            value={habit.percent}
+                            label={`${habit.name} completion`}
                         />
                     </div>
-                    {tracker.habits.map((habit) => (
-                        <div key={habit.id} className="space-y-1">
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="text-muted-foreground">
-                                    {habit.name}
-                                </span>
-                                <span className="font-medium">
-                                    {habit.percent}%
-                                </span>
-                            </div>
-                            <ProgressBar
-                                value={habit.percent}
-                                label={`${habit.name} completion`}
-                            />
-                        </div>
-                    ))}
-                </CardContent>
-            </Card>
-        </div>
+                ))}
+            </CardContent>
+        </Card>
     );
 }
 

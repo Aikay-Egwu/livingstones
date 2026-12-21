@@ -100,177 +100,258 @@ export default function AdminPayments() {
             <Head title="Payments" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Payments
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Settled contributions across classes and children.
-                        </p>
-                    </div>
-                    <Button asChild variant="outline">
-                        <a href={exportUrl}>
-                            <Download className="size-4" />
-                            Export CSV
-                        </a>
-                    </Button>
-                </div>
+                <PaymentsHeader exportUrl={exportUrl} />
 
                 {/* Filters */}
-                <Card>
-                    <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
-                        <div className="grid gap-2">
-                            <Label htmlFor="from">From</Label>
-                            <Input
-                                id="from"
-                                type="date"
-                                value={filters.from ?? ''}
-                                onChange={(e) =>
-                                    apply({ from: e.target.value || null })
-                                }
-                            />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="to">To</Label>
-                            <Input
-                                id="to"
-                                type="date"
-                                value={filters.to ?? ''}
-                                onChange={(e) =>
-                                    apply({ to: e.target.value || null })
-                                }
-                            />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="class_id">Class</Label>
-                            <select
-                                id="class_id"
-                                value={filters.class_id ?? ''}
-                                onChange={(e) =>
-                                    apply({
-                                        class_id: e.target.value
-                                            ? Number(e.target.value)
-                                            : null,
-                                    })
-                                }
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                                <option value="">All classes</option>
-                                {classes.map((classRoom) => (
-                                    <option
-                                        key={classRoom.id}
-                                        value={classRoom.id}
-                                    >
-                                        {classRoom.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </CardContent>
-                </Card>
+                <PaymentFilters
+                    filters={filters}
+                    classes={classes}
+                    onApply={apply}
+                />
 
                 {/* Per-child membership fee */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Membership fee</CardTitle>
-                        <CardDescription>
-                            What each family is charged per child. The total is
-                            this amount multiplied by the number of children.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form
-                            onSubmit={saveFee}
-                            className="flex flex-wrap items-end gap-3"
-                        >
-                            <div className="grid gap-2">
-                                <Label htmlFor="fee">
-                                    Fee per child ({currency})
-                                </Label>
-                                <Input
-                                    id="fee"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    value={feeValue}
-                                    onChange={(e) =>
-                                        setFeeValue(e.target.value)
-                                    }
-                                    className="w-40"
-                                    required
-                                />
-                            </div>
-                            <Button type="submit">
-                                <Save className="size-4" />
-                                Save fee
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                <FeeCard
+                    currency={currency}
+                    feeValue={feeValue}
+                    onFeeChange={setFeeValue}
+                    onSubmit={saveFee}
+                />
 
                 {/* Summary */}
-                <Card>
-                    <CardHeader>
-                        <CardDescription>Total settled</CardDescription>
-                        <CardTitle className="text-3xl">
-                            {money(summary.total, summary.currency)}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-sm text-muted-foreground">
-                            {summary.count} payment
-                            {summary.count === 1 ? '' : 's'}
-                        </p>
-                    </CardContent>
-                </Card>
+                <SummaryCard summary={summary} />
 
                 {/* Breakdowns */}
-                <div className="grid gap-4 lg:grid-cols-3">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>By month</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <BreakdownTable
-                                heading="Month"
-                                rows={byMonth}
-                                currency={summary.currency}
-                                labelKey="month"
-                            />
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>By class</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <BreakdownTable
-                                heading="Class"
-                                rows={byClass}
-                                currency={summary.currency}
-                                labelKey="class"
-                            />
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>By child</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <BreakdownTable
-                                heading="Child"
-                                rows={byChild}
-                                currency={summary.currency}
-                                labelKey="child"
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
+                <BreakdownsSection
+                    byMonth={byMonth}
+                    byClass={byClass}
+                    byChild={byChild}
+                    currency={summary.currency}
+                />
             </div>
         </>
+    );
+}
+
+/** Page header with the CSV export action for the current filters. */
+function PaymentsHeader({ exportUrl }: { exportUrl: string }) {
+    return (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    Payments
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Settled contributions across classes and children.
+                </p>
+            </div>
+            <Button asChild variant="outline">
+                <a href={exportUrl}>
+                    <Download className="size-4" />
+                    Export CSV
+                </a>
+            </Button>
+        </div>
+    );
+}
+
+/** Date and class filter controls that reload the report. */
+function PaymentFilters({
+    filters,
+    classes,
+    onApply,
+}: {
+    filters: Filters;
+    classes: ClassRoom[];
+    onApply: (next: Partial<Filters>) => void;
+}) {
+    return (
+        <Card>
+            <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
+                <div className="grid gap-2">
+                    <Label htmlFor="from">From</Label>
+                    <Input
+                        id="from"
+                        type="date"
+                        value={filters.from ?? ''}
+                        onChange={(e) =>
+                            onApply({ from: e.target.value || null })
+                        }
+                    />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="to">To</Label>
+                    <Input
+                        id="to"
+                        type="date"
+                        value={filters.to ?? ''}
+                        onChange={(e) =>
+                            onApply({ to: e.target.value || null })
+                        }
+                    />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="class_id">Class</Label>
+                    <select
+                        id="class_id"
+                        value={filters.class_id ?? ''}
+                        onChange={(e) =>
+                            onApply({
+                                class_id: e.target.value
+                                    ? Number(e.target.value)
+                                    : null,
+                            })
+                        }
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <option value="">All classes</option>
+                        {classes.map((classRoom) => (
+                            <option
+                                key={classRoom.id}
+                                value={classRoom.id}
+                            >
+                                {classRoom.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Per-child membership fee editor; the total is this fee times each child. */
+function FeeCard({
+    currency,
+    feeValue,
+    onFeeChange,
+    onSubmit,
+}: {
+    currency: string;
+    feeValue: string;
+    onFeeChange: (value: string) => void;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Membership fee</CardTitle>
+                <CardDescription>
+                    What each family is charged per child. The total is
+                    this amount multiplied by the number of children.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form
+                    onSubmit={onSubmit}
+                    className="flex flex-wrap items-end gap-3"
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor="fee">
+                            Fee per child ({currency})
+                        </Label>
+                        <Input
+                            id="fee"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={feeValue}
+                            onChange={(e) =>
+                                onFeeChange(e.target.value)
+                            }
+                            className="w-40"
+                            required
+                        />
+                    </div>
+                    <Button type="submit">
+                        <Save className="size-4" />
+                        Save fee
+                    </Button>
+                </form>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Total settled amount and the number of payments. */
+function SummaryCard({
+    summary,
+}: {
+    summary: { total: number; count: number; currency: string };
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardDescription>Total settled</CardDescription>
+                <CardTitle className="text-3xl">
+                    {money(summary.total, summary.currency)}
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-sm text-muted-foreground">
+                    {summary.count} payment
+                    {summary.count === 1 ? '' : 's'}
+                </p>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Three grouped breakdown cards: by month, by class, and by child. */
+function BreakdownsSection({
+    byMonth,
+    byClass,
+    byChild,
+    currency,
+}: {
+    byMonth: Row[];
+    byClass: Row[];
+    byChild: Row[];
+    currency: string;
+}) {
+    return (
+        <div className="grid gap-4 lg:grid-cols-3">
+            <Card>
+                <CardHeader>
+                    <CardTitle>By month</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <BreakdownTable
+                        heading="Month"
+                        rows={byMonth}
+                        currency={currency}
+                        labelKey="month"
+                    />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>By class</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <BreakdownTable
+                        heading="Class"
+                        rows={byClass}
+                        currency={currency}
+                        labelKey="class"
+                    />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>By child</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <BreakdownTable
+                        heading="Child"
+                        rows={byChild}
+                        currency={currency}
+                        labelKey="child"
+                    />
+                </CardContent>
+            </Card>
+        </div>
     );
 }
 

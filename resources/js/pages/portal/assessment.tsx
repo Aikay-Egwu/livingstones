@@ -45,6 +45,12 @@ type AnswerValue = {
 /** Form payload: answers keyed by question id. */
 type FormData = { answers: Record<string, AnswerValue> };
 
+/** Looks up a nested validation error by its key. */
+type ErrorLookup = (key: string) => string | undefined;
+
+/** Merges a partial change into one question's answer. */
+type AnswerChange = (id: number, patch: Partial<AnswerValue>) => void;
+
 /** Blank answer map for every question. */
 function initialAnswers(questions: Question[]): Record<string, AnswerValue> {
     return Object.fromEntries(
@@ -97,173 +103,258 @@ export default function PortalAssessment({
             <Head title={`Assessment · ${assessment.title}`} />
 
             <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
-                <div>
-                    <Button asChild variant="ghost" size="sm">
-                        <Link href="/portal/assessments">
-                            <ArrowLeft className="size-4" />
-                            Back to assessments
-                        </Link>
-                    </Button>
-                </div>
+                <BackLink />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{assessment.title}</CardTitle>
-                        <CardDescription>
-                            For {child.name}
-                            {assessment.due_at
-                                ? ` · Due ${assessment.due_at}`
-                                : ''}
-                        </CardDescription>
-                    </CardHeader>
-                    {assessment.instructions && (
-                        <CardContent className="text-sm text-muted-foreground">
-                            {assessment.instructions}
-                        </CardContent>
-                    )}
-                </Card>
+                <AssessmentHeader child={child} assessment={assessment} />
 
                 <form onSubmit={submit} className="flex flex-col gap-4">
-                    {assessment.questions.map((question, index) => {
-                        const answer = form.data.answers[String(question.id)];
+                    {assessment.questions.map((question, index) => (
+                        <QuestionCard
+                            key={question.id}
+                            question={question}
+                            index={index}
+                            answer={form.data.answers[String(question.id)]}
+                            onChange={setAnswer}
+                            errorFor={errorFor}
+                        />
+                    ))}
 
-                        return (
-                            <Card key={question.id}>
-                                <CardHeader>
-                                    <CardTitle className="text-base">
-                                        {index + 1}. {question.prompt}
-                                    </CardTitle>
-                                    <CardDescription>
-                                        {question.points} point
-                                        {question.points === 1 ? '' : 's'}
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-2">
-                                    {question.type === 'multiple_choice' && (
-                                        <div className="space-y-2">
-                                            {question.choices.map(
-                                                (choice, choiceIndex) => (
-                                                    <label
-                                                        key={choiceIndex}
-                                                        className="flex items-center gap-2 text-sm"
-                                                    >
-                                                        <input
-                                                            type="radio"
-                                                            name={`question-${question.id}`}
-                                                            value={choiceIndex}
-                                                            checked={
-                                                                answer.selected_option ===
-                                                                choiceIndex
-                                                            }
-                                                            onChange={() =>
-                                                                setAnswer(
-                                                                    question.id,
-                                                                    {
-                                                                        selected_option:
-                                                                            choiceIndex,
-                                                                    },
-                                                                )
-                                                            }
-                                                        />
-                                                        {choice}
-                                                    </label>
-                                                ),
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {question.type === 'short_answer' && (
-                                        <textarea
-                                            rows={3}
-                                            value={answer.answer_text}
-                                            onChange={(e) =>
-                                                setAnswer(question.id, {
-                                                    answer_text: e.target.value,
-                                                })
-                                            }
-                                            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        />
-                                    )}
-
-                                    {question.type === 'file_upload' && (
-                                        <div className="grid gap-2">
-                                            <Label
-                                                htmlFor={`file-${question.id}`}
-                                                className="flex items-center gap-2 text-sm text-muted-foreground"
-                                            >
-                                                <Upload className="size-4" />
-                                                {question.accepted_types
-                                                    ? `Accepted: ${question.accepted_types}`
-                                                    : 'Upload a file'}
-                                                {question.max_file_kb
-                                                    ? ` · Max ${Math.round(question.max_file_kb / 1024)} MB`
-                                                    : ''}
-                                            </Label>
-                                            <Input
-                                                id={`file-${question.id}`}
-                                                type="file"
-                                                accept={question.accepted_types
-                                                    ?.split(',')
-                                                    .map(
-                                                        (type) =>
-                                                            `.${type.trim()}`,
-                                                    )
-                                                    .join(',')}
-                                                onChange={(e) =>
-                                                    setAnswer(question.id, {
-                                                        file:
-                                                            e.target
-                                                                .files?.[0] ??
-                                                            null,
-                                                    })
-                                                }
-                                            />
-                                        </div>
-                                    )}
-
-                                    {errorFor(
-                                        `answers.${question.id}.selected_option`,
-                                    ) && (
-                                        <p className="text-sm text-destructive">
-                                            {errorFor(
-                                                `answers.${question.id}.selected_option`,
-                                            )}
-                                        </p>
-                                    )}
-                                    {errorFor(
-                                        `answers.${question.id}.answer_text`,
-                                    ) && (
-                                        <p className="text-sm text-destructive">
-                                            {errorFor(
-                                                `answers.${question.id}.answer_text`,
-                                            )}
-                                        </p>
-                                    )}
-                                    {errorFor(
-                                        `answers.${question.id}.file`,
-                                    ) && (
-                                        <p className="text-sm text-destructive">
-                                            {errorFor(
-                                                `answers.${question.id}.file`,
-                                            )}
-                                        </p>
-                                    )}
-                                </CardContent>
-                            </Card>
-                        );
-                    })}
-
-                    {errorFor('answers') && (
-                        <p className="text-sm text-destructive">
-                            {errorFor('answers')}
-                        </p>
-                    )}
-
-                    <Button type="submit" disabled={form.processing}>
-                        Submit assessment
-                    </Button>
+                    <SubmitBar
+                        error={errorFor('answers')}
+                        processing={form.processing}
+                    />
                 </form>
             </div>
+        </>
+    );
+}
+
+/** Back navigation to the parent's assessment list. */
+function BackLink() {
+    return (
+        <div>
+            <Button asChild variant="ghost" size="sm">
+                <Link href="/portal/assessments">
+                    <ArrowLeft className="size-4" />
+                    Back to assessments
+                </Link>
+            </Button>
+        </div>
+    );
+}
+
+/** Assessment title, child/due summary, and optional instructions. */
+function AssessmentHeader({
+    child,
+    assessment,
+}: {
+    child: Child;
+    assessment: Assessment;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{assessment.title}</CardTitle>
+                <CardDescription>
+                    For {child.name}
+                    {assessment.due_at ? ` · Due ${assessment.due_at}` : ''}
+                </CardDescription>
+            </CardHeader>
+            {assessment.instructions && (
+                <CardContent className="text-sm text-muted-foreground">
+                    {assessment.instructions}
+                </CardContent>
+            )}
+        </Card>
+    );
+}
+
+/** One question: numbered prompt, points, its answer input, and errors. */
+function QuestionCard({
+    question,
+    index,
+    answer,
+    onChange,
+    errorFor,
+}: {
+    question: Question;
+    index: number;
+    answer: AnswerValue;
+    onChange: AnswerChange;
+    errorFor: ErrorLookup;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">
+                    {index + 1}. {question.prompt}
+                </CardTitle>
+                <CardDescription>
+                    {question.points} point
+                    {question.points === 1 ? '' : 's'}
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+                {question.type === 'multiple_choice' && (
+                    <ChoiceInput
+                        question={question}
+                        answer={answer}
+                        onChange={onChange}
+                    />
+                )}
+                {question.type === 'short_answer' && (
+                    <ShortAnswerInput
+                        question={question}
+                        answer={answer}
+                        onChange={onChange}
+                    />
+                )}
+                {question.type === 'file_upload' && (
+                    <FileUploadInput question={question} onChange={onChange} />
+                )}
+                <AnswerErrors question={question} errorFor={errorFor} />
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Radio choices for a multiple-choice question. */
+function ChoiceInput({
+    question,
+    answer,
+    onChange,
+}: {
+    question: Question;
+    answer: AnswerValue;
+    onChange: AnswerChange;
+}) {
+    return (
+        <div className="space-y-2">
+            {question.choices.map((choice, choiceIndex) => (
+                <label
+                    key={choiceIndex}
+                    className="flex items-center gap-2 text-sm"
+                >
+                    <input
+                        type="radio"
+                        name={`question-${question.id}`}
+                        value={choiceIndex}
+                        checked={answer.selected_option === choiceIndex}
+                        onChange={() =>
+                            onChange(question.id, {
+                                selected_option: choiceIndex,
+                            })
+                        }
+                    />
+                    {choice}
+                </label>
+            ))}
+        </div>
+    );
+}
+
+/** Free-text answer box. */
+function ShortAnswerInput({
+    question,
+    answer,
+    onChange,
+}: {
+    question: Question;
+    answer: AnswerValue;
+    onChange: AnswerChange;
+}) {
+    return (
+        <textarea
+            rows={3}
+            value={answer.answer_text}
+            onChange={(e) =>
+                onChange(question.id, { answer_text: e.target.value })
+            }
+            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+    );
+}
+
+/** File picker for a file-upload question. */
+function FileUploadInput({
+    question,
+    onChange,
+}: {
+    question: Question;
+    onChange: AnswerChange;
+}) {
+    return (
+        <div className="grid gap-2">
+            <Label
+                htmlFor={`file-${question.id}`}
+                className="flex items-center gap-2 text-sm text-muted-foreground"
+            >
+                <Upload className="size-4" />
+                {question.accepted_types
+                    ? `Accepted: ${question.accepted_types}`
+                    : 'Upload a file'}
+                {question.max_file_kb
+                    ? ` · Max ${Math.round(question.max_file_kb / 1024)} MB`
+                    : ''}
+            </Label>
+            <Input
+                id={`file-${question.id}`}
+                type="file"
+                accept={question.accepted_types
+                    ?.split(',')
+                    .map((type) => `.${type.trim()}`)
+                    .join(',')}
+                onChange={(e) =>
+                    onChange(question.id, { file: e.target.files?.[0] ?? null })
+                }
+            />
+        </div>
+    );
+}
+
+/** Inline validation messages for one question. */
+function AnswerErrors({
+    question,
+    errorFor,
+}: {
+    question: Question;
+    errorFor: ErrorLookup;
+}) {
+    return (
+        <>
+            {errorFor(`answers.${question.id}.selected_option`) && (
+                <p className="text-sm text-destructive">
+                    {errorFor(`answers.${question.id}.selected_option`)}
+                </p>
+            )}
+            {errorFor(`answers.${question.id}.answer_text`) && (
+                <p className="text-sm text-destructive">
+                    {errorFor(`answers.${question.id}.answer_text`)}
+                </p>
+            )}
+            {errorFor(`answers.${question.id}.file`) && (
+                <p className="text-sm text-destructive">
+                    {errorFor(`answers.${question.id}.file`)}
+                </p>
+            )}
+        </>
+    );
+}
+
+/** Form-level validation error and the submit button. */
+function SubmitBar({
+    error,
+    processing,
+}: {
+    error?: string;
+    processing: boolean;
+}) {
+    return (
+        <>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" disabled={processing}>
+                Submit assessment
+            </Button>
         </>
     );
 }

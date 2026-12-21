@@ -229,29 +229,10 @@ export default function AdminTeachings() {
             <Head title="Teachings" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Teachings
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Create and publish weekly teachings.
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
-                        <Button
-                            variant="outline"
-                            onClick={() => setCategoriesOpen(true)}
-                        >
-                            <Settings2 className="size-4" />
-                            Categories
-                        </Button>
-                        <Button onClick={openCreate}>
-                            <Plus className="size-4" />
-                            New teaching
-                        </Button>
-                    </div>
-                </div>
+                <TeachingsHeader
+                    onManageCategories={() => setCategoriesOpen(true)}
+                    onCreate={openCreate}
+                />
 
                 <SearchInput
                     value={search}
@@ -261,353 +242,31 @@ export default function AdminTeachings() {
                     className="max-w-md"
                 />
 
-                <div className="space-y-3">
-                    {teachings.data.length === 0 && (
-                        <p className="text-sm text-muted-foreground">
-                            {filters.search
-                                ? 'No teachings match your search.'
-                                : 'No teachings yet.'}
-                        </p>
-                    )}
-                    {teachings.data.map((teaching) => (
-                        <Card key={teaching.id}>
-                            <CardHeader className="flex-row items-start justify-between gap-4">
-                                <div>
-                                    <CardTitle>{teaching.title}</CardTitle>
-                                    <CardDescription>
-                                        {teaching.category}
-                                        {teaching.scripture
-                                            ? ` · ${teaching.scripture}`
-                                            : ''}
-                                    </CardDescription>
-                                    {teaching.class_names.length > 0 && (
-                                        <CardDescription>
-                                            Classes:{' '}
-                                            {teaching.class_names.join(', ')}
-                                        </CardDescription>
-                                    )}
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    {teaching.is_featured && (
-                                        <Badge>Featured</Badge>
-                                    )}
-                                    <Badge
-                                        variant={
-                                            teaching.is_live
-                                                ? 'default'
-                                                : 'secondary'
-                                        }
-                                    >
-                                        {teaching.is_live
-                                            ? 'Published'
-                                            : teaching.published_at
-                                              ? 'Scheduled'
-                                              : 'Draft'}
-                                    </Badge>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="flex items-center justify-between gap-2">
-                                <span className="text-xs text-muted-foreground">
-                                    {teaching.published_at ??
-                                        'Not yet published'}
-                                </span>
-                                <div className="flex gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() =>
-                                            togglePublished(teaching)
-                                        }
-                                    >
-                                        {teaching.is_live ? (
-                                            <EyeOff className="size-4" />
-                                        ) : (
-                                            <Eye className="size-4" />
-                                        )}
-                                        {teaching.is_live
-                                            ? 'Unpublish'
-                                            : 'Publish'}
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => openEdit(teaching)}
-                                    >
-                                        <Pencil className="size-4" />
-                                        Edit
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => remove(teaching)}
-                                        aria-label={`Delete ${teaching.title}`}
-                                    >
-                                        <Trash2 className="size-4 text-destructive" />
-                                    </Button>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
+                <TeachingsList
+                    teachings={teachings.data}
+                    hasSearch={Boolean(filters.search)}
+                    onTogglePublished={togglePublished}
+                    onEdit={openEdit}
+                    onRemove={remove}
+                />
 
                 <Pagination paginator={teachings} />
             </div>
 
             {/* Create / edit teaching dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing ? 'Edit teaching' : 'New teaching'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            Set a publish date to make it visible on the public
-                            site.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="title">Title *</Label>
-                            <Input
-                                id="title"
-                                value={form.data.title}
-                                onChange={(e) =>
-                                    form.setData('title', e.target.value)
-                                }
-                                required
-                            />
-                            {form.errors.title && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.title}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="category">Category *</Label>
-                                <select
-                                    id="category"
-                                    value={form.data.category}
-                                    onChange={(e) =>
-                                        form.setData('category', e.target.value)
-                                    }
-                                    required
-                                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                >
-                                    <option value="">Select a category…</option>
-                                    {categories.map((category) => (
-                                        <option
-                                            key={category.id}
-                                            value={category.name}
-                                        >
-                                            {category.name}
-                                        </option>
-                                    ))}
-                                </select>
-                                {form.errors.category && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.category}
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="scripture">Scripture</Label>
-                                <Input
-                                    id="scripture"
-                                    value={form.data.scripture}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'scripture',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="summary">Summary</Label>
-                            <textarea
-                                id="summary"
-                                rows={2}
-                                value={form.data.summary}
-                                onChange={(e) =>
-                                    form.setData('summary', e.target.value)
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="body">Content</Label>
-                            <RichTextEditor
-                                id="body"
-                                value={form.data.body}
-                                onChange={(html) => form.setData('body', html)}
-                            />
-                            {form.errors.body && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.body}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="video_url">Video URL</Label>
-                                <Input
-                                    id="video_url"
-                                    type="url"
-                                    value={form.data.video_url}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'video_url',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                                {form.errors.video_url && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.video_url}
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="published_at">
-                                    Publish date
-                                </Label>
-                                <Input
-                                    id="published_at"
-                                    type="date"
-                                    value={form.data.published_at}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'published_at',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        {/* Resource links */}
-                        <div className="grid gap-2">
-                            <div className="flex items-center justify-between">
-                                <Label>Resource links</Label>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={addResource}
-                                >
-                                    <Plus className="size-4" />
-                                    Add link
-                                </Button>
-                            </div>
-                            {form.data.resources.length === 0 && (
-                                <p className="text-xs text-muted-foreground">
-                                    Attach notes or downloads for parents.
-                                </p>
-                            )}
-                            {form.data.resources.map((resource, index) => (
-                                <div
-                                    key={index}
-                                    className="flex items-center gap-2"
-                                >
-                                    <Input
-                                        value={resource.title}
-                                        onChange={(e) =>
-                                            setResource(index, {
-                                                title: e.target.value,
-                                            })
-                                        }
-                                        placeholder="Title"
-                                    />
-                                    <Input
-                                        value={resource.url}
-                                        onChange={(e) =>
-                                            setResource(index, {
-                                                url: e.target.value,
-                                            })
-                                        }
-                                        placeholder="https://…"
-                                    />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => removeResource(index)}
-                                        aria-label="Remove link"
-                                    >
-                                        <X className="size-4" />
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Classes the teaching is delivered to */}
-                        <div className="grid gap-2">
-                            <Label>Classes</Label>
-                            {classes.length === 0 && (
-                                <p className="text-xs text-muted-foreground">
-                                    No classes have been created yet.
-                                </p>
-                            )}
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                {classes.map((option) => (
-                                    <label
-                                        key={option.id}
-                                        className="flex items-center gap-2 text-sm"
-                                    >
-                                        <Checkbox
-                                            checked={form.data.class_ids.includes(
-                                                option.id,
-                                            )}
-                                            onCheckedChange={(value) =>
-                                                toggleClass(
-                                                    option.id,
-                                                    value === true,
-                                                )
-                                            }
-                                        />
-                                        {option.name}
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-
-                        <label className="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
-                                checked={form.data.is_featured}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'is_featured',
-                                        e.target.checked,
-                                    )
-                                }
-                                className="size-4 accent-[#00315e]"
-                            />
-                            Feature this teaching on the home page
-                        </label>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                {editing ? 'Save changes' : 'Create teaching'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <TeachingFormDialog
+                open={open}
+                onOpenChange={setOpen}
+                editing={editing}
+                categories={categories}
+                classes={classes}
+                form={form}
+                onSetResource={setResource}
+                onAddResource={addResource}
+                onRemoveResource={removeResource}
+                onToggleClass={toggleClass}
+                onSubmit={submit}
+            />
 
             {/* Category management dialog */}
             <CategoryDialog
@@ -616,6 +275,575 @@ export default function AdminTeachings() {
                 categories={categories}
             />
         </>
+    );
+}
+
+/** Props for the page heading with the categories and create actions. */
+type TeachingsHeaderProps = {
+    onManageCategories: () => void;
+    onCreate: () => void;
+};
+
+/** Page heading with the categories and new-teaching actions. */
+function TeachingsHeader({
+    onManageCategories,
+    onCreate,
+}: TeachingsHeaderProps) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    Teachings
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Create and publish weekly teachings.
+                </p>
+            </div>
+            <div className="flex gap-2">
+                <Button variant="outline" onClick={onManageCategories}>
+                    <Settings2 className="size-4" />
+                    Categories
+                </Button>
+                <Button onClick={onCreate}>
+                    <Plus className="size-4" />
+                    New teaching
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+/** Props for the teaching list. */
+type TeachingsListProps = {
+    teachings: Teaching[];
+    hasSearch: boolean;
+    onTogglePublished: (teaching: Teaching) => void;
+    onEdit: (teaching: Teaching) => void;
+    onRemove: (teaching: Teaching) => void;
+};
+
+/** Teaching list: an empty state plus a card per teaching. */
+function TeachingsList({
+    teachings,
+    hasSearch,
+    onTogglePublished,
+    onEdit,
+    onRemove,
+}: TeachingsListProps) {
+    return (
+        <div className="space-y-3">
+            {teachings.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                    {hasSearch
+                        ? 'No teachings match your search.'
+                        : 'No teachings yet.'}
+                </p>
+            )}
+            {teachings.map((teaching) => (
+                <TeachingCard
+                    key={teaching.id}
+                    teaching={teaching}
+                    onTogglePublished={onTogglePublished}
+                    onEdit={onEdit}
+                    onRemove={onRemove}
+                />
+            ))}
+        </div>
+    );
+}
+
+/** Props for a single teaching card. */
+type TeachingCardProps = {
+    teaching: Teaching;
+    onTogglePublished: (teaching: Teaching) => void;
+    onEdit: (teaching: Teaching) => void;
+    onRemove: (teaching: Teaching) => void;
+};
+
+/** A single teaching card with metadata, status badges, and row actions. */
+function TeachingCard({
+    teaching,
+    onTogglePublished,
+    onEdit,
+    onRemove,
+}: TeachingCardProps) {
+    return (
+        <Card>
+            <CardHeader className="flex-row items-start justify-between gap-4">
+                <div>
+                    <CardTitle>{teaching.title}</CardTitle>
+                    <CardDescription>
+                        {teaching.category}
+                        {teaching.scripture
+                            ? ` · ${teaching.scripture}`
+                            : ''}
+                    </CardDescription>
+                    {teaching.class_names.length > 0 && (
+                        <CardDescription>
+                            Classes:{' '}
+                            {teaching.class_names.join(', ')}
+                        </CardDescription>
+                    )}
+                </div>
+                <div className="flex items-center gap-2">
+                    {teaching.is_featured && (
+                        <Badge>Featured</Badge>
+                    )}
+                    <Badge
+                        variant={
+                            teaching.is_live
+                                ? 'default'
+                                : 'secondary'
+                        }
+                    >
+                        {teaching.is_live
+                            ? 'Published'
+                            : teaching.published_at
+                              ? 'Scheduled'
+                              : 'Draft'}
+                    </Badge>
+                </div>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">
+                    {teaching.published_at ?? 'Not yet published'}
+                </span>
+                <div className="flex gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onTogglePublished(teaching)}
+                    >
+                        {teaching.is_live ? (
+                            <EyeOff className="size-4" />
+                        ) : (
+                            <Eye className="size-4" />
+                        )}
+                        {teaching.is_live ? 'Unpublish' : 'Publish'}
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onEdit(teaching)}
+                    >
+                        <Pencil className="size-4" />
+                        Edit
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onRemove(teaching)}
+                        aria-label={`Delete ${teaching.title}`}
+                    >
+                        <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Props for the editable resource links field. */
+type ResourceLinksFieldProps = {
+    resources: TeachingResource[];
+    onAdd: () => void;
+    onRemove: (index: number) => void;
+    onChange: (index: number, patch: Partial<TeachingResource>) => void;
+};
+
+/** Editable list of resource link rows for the teaching form. */
+function ResourceLinksField({
+    resources,
+    onAdd,
+    onRemove,
+    onChange,
+}: ResourceLinksFieldProps) {
+    return (
+        <div className="grid gap-2">
+            {/* Resource links */}
+            <div className="flex items-center justify-between">
+                <Label>Resource links</Label>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={onAdd}
+                >
+                    <Plus className="size-4" />
+                    Add link
+                </Button>
+            </div>
+            {resources.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                    Attach notes or downloads for parents.
+                </p>
+            )}
+            {resources.map((resource, index) => (
+                <div
+                    key={index}
+                    className="flex items-center gap-2"
+                >
+                    <Input
+                        value={resource.title}
+                        onChange={(e) =>
+                            onChange(index, {
+                                title: e.target.value,
+                            })
+                        }
+                        placeholder="Title"
+                    />
+                    <Input
+                        value={resource.url}
+                        onChange={(e) =>
+                            onChange(index, {
+                                url: e.target.value,
+                            })
+                        }
+                        placeholder="https://…"
+                    />
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onRemove(index)}
+                        aria-label="Remove link"
+                    >
+                        <X className="size-4" />
+                    </Button>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+/** Props for the teaching class picker. */
+type ClassPickerProps = {
+    classes: ClassOption[];
+    selectedIds: number[];
+    onToggle: (id: number, checked: boolean) => void;
+};
+
+/** Checkbox grid to pick the classes a teaching is delivered to. */
+function ClassPicker({ classes, selectedIds, onToggle }: ClassPickerProps) {
+    return (
+        <div className="grid gap-2">
+            {/* Classes the teaching is delivered to */}
+            <Label>Classes</Label>
+            {classes.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                    No classes have been created yet.
+                </p>
+            )}
+            <div className="grid gap-2 sm:grid-cols-2">
+                {classes.map((option) => (
+                    <label
+                        key={option.id}
+                        className="flex items-center gap-2 text-sm"
+                    >
+                        <Checkbox
+                            checked={selectedIds.includes(option.id)}
+                            onCheckedChange={(value) =>
+                                onToggle(option.id, value === true)
+                            }
+                        />
+                        {option.name}
+                    </label>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** Inertia form controller for the teaching form. */
+type TeachingFormController = ReturnType<typeof useForm<TeachingForm>>;
+
+/** Shared form bindings passed to the teaching form field groups. */
+type TeachingFieldProps = {
+    data: TeachingFormController['data'];
+    errors: TeachingFormController['errors'];
+    setData: TeachingFormController['setData'];
+};
+
+/** Props for the teaching basic info field group. */
+type TeachingBasicFieldsProps = TeachingFieldProps & {
+    categories: Category[];
+};
+
+/** Title, category, scripture, and summary inputs for the teaching form. */
+function TeachingBasicFields({
+    data,
+    errors,
+    setData,
+    categories,
+}: TeachingBasicFieldsProps) {
+    return (
+        <>
+            <div className="grid gap-2">
+                <Label htmlFor="title">Title *</Label>
+                <Input
+                    id="title"
+                    value={data.title}
+                    onChange={(e) => setData('title', e.target.value)}
+                    required
+                />
+                {errors.title && (
+                    <p className="text-sm text-destructive">
+                        {errors.title}
+                    </p>
+                )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                    <Label htmlFor="category">Category *</Label>
+                    <select
+                        id="category"
+                        value={data.category}
+                        onChange={(e) =>
+                            setData('category', e.target.value)
+                        }
+                        required
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <option value="">Select a category…</option>
+                        {categories.map((category) => (
+                            <option
+                                key={category.id}
+                                value={category.name}
+                            >
+                                {category.name}
+                            </option>
+                        ))}
+                    </select>
+                    {errors.category && (
+                        <p className="text-sm text-destructive">
+                            {errors.category}
+                        </p>
+                    )}
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="scripture">Scripture</Label>
+                    <Input
+                        id="scripture"
+                        value={data.scripture}
+                        onChange={(e) =>
+                            setData('scripture', e.target.value)
+                        }
+                    />
+                </div>
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="summary">Summary</Label>
+                <textarea
+                    id="summary"
+                    rows={2}
+                    value={data.summary}
+                    onChange={(e) => setData('summary', e.target.value)}
+                    className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+            </div>
+        </>
+    );
+}
+
+/** Content body editor for the teaching form. */
+function TeachingContentField({ data, errors, setData }: TeachingFieldProps) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor="body">Content</Label>
+            <RichTextEditor
+                id="body"
+                value={data.body}
+                onChange={(html) => setData('body', html)}
+            />
+            {errors.body && (
+                <p className="text-sm text-destructive">
+                    {errors.body}
+                </p>
+            )}
+        </div>
+    );
+}
+
+/** Video URL and publish date inputs for the teaching form. */
+function TeachingMediaFields({ data, errors, setData }: TeachingFieldProps) {
+    return (
+        <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+                <Label htmlFor="video_url">Video URL</Label>
+                <Input
+                    id="video_url"
+                    type="url"
+                    value={data.video_url}
+                    onChange={(e) =>
+                        setData('video_url', e.target.value)
+                    }
+                />
+                {errors.video_url && (
+                    <p className="text-sm text-destructive">
+                        {errors.video_url}
+                    </p>
+                )}
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="published_at">Publish date</Label>
+                <Input
+                    id="published_at"
+                    type="date"
+                    value={data.published_at}
+                    onChange={(e) =>
+                        setData('published_at', e.target.value)
+                    }
+                />
+            </div>
+        </div>
+    );
+}
+
+/** Props for the teaching featured toggle. */
+type TeachingFeaturedToggleProps = {
+    data: TeachingFieldProps['data'];
+    setData: TeachingFieldProps['setData'];
+};
+
+/** Featured-on-home checkbox for the teaching form. */
+function TeachingFeaturedToggle({
+    data,
+    setData,
+}: TeachingFeaturedToggleProps) {
+    return (
+        <label className="flex items-center gap-2 text-sm">
+            <input
+                type="checkbox"
+                checked={data.is_featured}
+                onChange={(e) =>
+                    setData('is_featured', e.target.checked)
+                }
+                className="size-4 accent-[#00315e]"
+            />
+            Feature this teaching on the home page
+        </label>
+    );
+}
+
+/** Props for the teaching dialog footer actions. */
+type TeachingFormFooterProps = {
+    editing: Teaching | null;
+    processing: boolean;
+    onOpenChange: (open: boolean) => void;
+};
+
+/** Cancel and submit actions for the teaching dialog. */
+function TeachingFormFooter({
+    editing,
+    processing,
+    onOpenChange,
+}: TeachingFormFooterProps) {
+    return (
+        <DialogFooter>
+            <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+            >
+                Cancel
+            </Button>
+            <Button type="submit" disabled={processing}>
+                {editing ? 'Save changes' : 'Create teaching'}
+            </Button>
+        </DialogFooter>
+    );
+}
+
+/** Props for the create/edit teaching dialog. */
+type TeachingFormDialogProps = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    editing: Teaching | null;
+    categories: Category[];
+    classes: ClassOption[];
+    form: TeachingFormController;
+    onSetResource: (index: number, patch: Partial<TeachingResource>) => void;
+    onAddResource: () => void;
+    onRemoveResource: (index: number) => void;
+    onToggleClass: (id: number, checked: boolean) => void;
+    onSubmit: (event: React.FormEvent) => void;
+};
+
+/** Create/edit teaching dialog wrapping the full teaching form. */
+function TeachingFormDialog({
+    open,
+    onOpenChange,
+    editing,
+    categories,
+    classes,
+    form,
+    onSetResource,
+    onAddResource,
+    onRemoveResource,
+    onToggleClass,
+    onSubmit,
+}: TeachingFormDialogProps) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>
+                        {editing ? 'Edit teaching' : 'New teaching'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Set a publish date to make it visible on the public
+                        site.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <TeachingBasicFields
+                        data={form.data}
+                        errors={form.errors}
+                        setData={form.setData}
+                        categories={categories}
+                    />
+
+                    <TeachingContentField
+                        data={form.data}
+                        errors={form.errors}
+                        setData={form.setData}
+                    />
+
+                    <TeachingMediaFields
+                        data={form.data}
+                        errors={form.errors}
+                        setData={form.setData}
+                    />
+
+                    <ResourceLinksField
+                        resources={form.data.resources}
+                        onAdd={onAddResource}
+                        onRemove={onRemoveResource}
+                        onChange={onSetResource}
+                    />
+
+                    <ClassPicker
+                        classes={classes}
+                        selectedIds={form.data.class_ids}
+                        onToggle={onToggleClass}
+                    />
+
+                    <TeachingFeaturedToggle
+                        data={form.data}
+                        setData={form.setData}
+                    />
+
+                    <TeachingFormFooter
+                        editing={editing}
+                        processing={form.processing}
+                        onOpenChange={onOpenChange}
+                    />
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

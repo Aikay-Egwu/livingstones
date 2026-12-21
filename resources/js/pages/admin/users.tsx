@@ -102,21 +102,7 @@ export default function AdminUsers() {
             <Head title="Team" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Team
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Invite staff and administrators, and manage their
-                            access.
-                        </p>
-                    </div>
-                    <Button onClick={() => setOpen(true)}>
-                        <UserPlus className="size-4" />
-                        Invite member
-                    </Button>
-                </div>
+                <UsersHeader onInvite={() => setOpen(true)} />
 
                 {(errors.member || errors.role) && (
                     <p className="text-sm text-destructive">
@@ -124,222 +110,306 @@ export default function AdminUsers() {
                     </p>
                 )}
 
-                <div className="flex max-w-xs flex-col gap-2">
-                    <Label htmlFor="role-filter">Filter by role</Label>
-                    <Select
-                        value={filters.role || 'all'}
-                        onValueChange={filterByRole}
-                    >
-                        <SelectTrigger id="role-filter">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All roles</SelectItem>
-                            {roles.map((role) => (
-                                <SelectItem key={role.value} value={role.value}>
-                                    {role.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
+                <RoleFilter
+                    value={filters.role || 'all'}
+                    roles={roles}
+                    onChange={filterByRole}
+                />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{teams.total} team members</CardTitle>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b text-left text-muted-foreground">
-                                    <th className="py-2 pr-4 font-medium">
-                                        Name
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Role
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Invited
-                                    </th>
-                                    <th className="py-2 font-medium">
-                                        <span className="sr-only">Actions</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {teams.data.map((member) => (
-                                    <tr
-                                        key={member.id}
-                                        className="border-b last:border-0"
-                                    >
-                                        <td className="py-3 pr-4">
-                                            <div className="font-medium">
-                                                {member.name}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {member.email}
-                                            </div>
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            <Select
-                                                value={member.role}
-                                                onValueChange={(value) =>
-                                                    changeRole(member, value)
-                                                }
-                                            >
-                                                <SelectTrigger
-                                                    className="w-36"
-                                                    aria-label={`Role for ${member.name}`}
-                                                >
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {roles.map((role) => (
-                                                        <SelectItem
-                                                            key={role.value}
-                                                            value={role.value}
-                                                        >
-                                                            {role.label}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {member.invited_at ? (
-                                                <Badge variant="secondary">
-                                                    {member.invited_at.slice(
-                                                        0,
-                                                        10,
-                                                    )}
-                                                </Badge>
-                                            ) : (
-                                                '—'
-                                            )}
-                                        </td>
-                                        <td className="py-3 text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => remove(member)}
-                                                aria-label={`Remove ${member.name}`}
-                                            >
-                                                <Trash2 className="size-4 text-destructive" />
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {teams.data.length === 0 && (
-                                    <tr>
-                                        <td
-                                            colSpan={4}
-                                            className="py-6 text-center text-muted-foreground"
-                                        >
-                                            No team members yet.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </CardContent>
-                </Card>
+                <TeamTable
+                    teams={teams}
+                    roles={roles}
+                    onChangeRole={changeRole}
+                    onRemove={remove}
+                />
 
                 <Pagination paginator={teams} />
             </div>
 
             {/* Invite dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Invite a team member</DialogTitle>
-                        <DialogDescription>
-                            They will receive an email with a link to set their
-                            own password.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="invite-name">Name *</Label>
-                            <Input
-                                id="invite-name"
-                                value={form.data.name}
-                                onChange={(e) =>
-                                    form.setData('name', e.target.value)
-                                }
-                                required
-                            />
-                            {form.errors.name && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.name}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="invite-email">Email *</Label>
-                            <Input
-                                id="invite-email"
-                                type="email"
-                                value={form.data.email}
-                                onChange={(e) =>
-                                    form.setData('email', e.target.value)
-                                }
-                                required
-                            />
-                            {form.errors.email && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.email}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="invite-role">Role *</Label>
-                            <Select
-                                value={form.data.role}
-                                onValueChange={(value) =>
-                                    form.setData('role', value as TeamRole)
-                                }
-                            >
-                                <SelectTrigger id="invite-role">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {roles.map((role) => (
-                                        <SelectItem
-                                            key={role.value}
-                                            value={role.value}
-                                        >
-                                            {role.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            {form.errors.role && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.role}
-                                </p>
-                            )}
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                <Plus className="size-4" />
-                                Send invitation
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <InviteDialog
+                open={open}
+                roles={roles}
+                form={form}
+                onOpenChange={setOpen}
+                onSubmit={submit}
+            />
         </>
+    );
+}
+
+/** Page heading and the "Invite member" action. */
+function UsersHeader({ onInvite }: { onInvite: () => void }) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    Team
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Invite staff and administrators, and manage their
+                    access.
+                </p>
+            </div>
+            <Button onClick={onInvite}>
+                <UserPlus className="size-4" />
+                Invite member
+            </Button>
+        </div>
+    );
+}
+
+/** Role filter that re-queries the list on change. */
+function RoleFilter({
+    value,
+    roles,
+    onChange,
+}: {
+    value: string;
+    roles: RoleOption[];
+    onChange: (role: string) => void;
+}) {
+    return (
+        <div className="flex max-w-xs flex-col gap-2">
+            <Label htmlFor="role-filter">Filter by role</Label>
+            <Select value={value} onValueChange={onChange}>
+                <SelectTrigger id="role-filter">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">All roles</SelectItem>
+                    {roles.map((role) => (
+                        <SelectItem key={role.value} value={role.value}>
+                            {role.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </div>
+    );
+}
+
+/** Team member table with inline role selection and removal. */
+function TeamTable({
+    teams,
+    roles,
+    onChangeRole,
+    onRemove,
+}: {
+    teams: Paginated<Team>;
+    roles: RoleOption[];
+    onChangeRole: (member: Team, role: string) => void;
+    onRemove: (member: Team) => void;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{teams.total} team members</CardTitle>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b text-left text-muted-foreground">
+                            <th className="py-2 pr-4 font-medium">
+                                Name
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                Role
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                Invited
+                            </th>
+                            <th className="py-2 font-medium">
+                                <span className="sr-only">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {teams.data.map((member) => (
+                            <tr
+                                key={member.id}
+                                className="border-b last:border-0"
+                            >
+                                <td className="py-3 pr-4">
+                                    <div className="font-medium">
+                                        {member.name}
+                                    </div>
+                                    <div className="text-xs text-muted-foreground">
+                                        {member.email}
+                                    </div>
+                                </td>
+                                <td className="py-3 pr-4">
+                                    <Select
+                                        value={member.role}
+                                        onValueChange={(value) =>
+                                            onChangeRole(member, value)
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className="w-36"
+                                            aria-label={`Role for ${member.name}`}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {roles.map((role) => (
+                                                <SelectItem
+                                                    key={role.value}
+                                                    value={role.value}
+                                                >
+                                                    {role.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </td>
+                                <td className="py-3 pr-4">
+                                    {member.invited_at ? (
+                                        <Badge variant="secondary">
+                                            {member.invited_at.slice(
+                                                0,
+                                                10,
+                                            )}
+                                        </Badge>
+                                    ) : (
+                                        '—'
+                                    )}
+                                </td>
+                                <td className="py-3 text-right">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onRemove(member)}
+                                        aria-label={`Remove ${member.name}`}
+                                    >
+                                        <Trash2 className="size-4 text-destructive" />
+                                    </Button>
+                                </td>
+                            </tr>
+                        ))}
+                        {teams.data.length === 0 && (
+                            <tr>
+                                <td
+                                    colSpan={4}
+                                    className="py-6 text-center text-muted-foreground"
+                                >
+                                    No team members yet.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Invite dialog capturing name, email, and role. */
+function InviteDialog({
+    open,
+    roles,
+    form,
+    onOpenChange,
+    onSubmit,
+}: {
+    open: boolean;
+    roles: RoleOption[];
+    form: ReturnType<typeof useForm<InviteForm>>;
+    onOpenChange: (open: boolean) => void;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Invite a team member</DialogTitle>
+                    <DialogDescription>
+                        They will receive an email with a link to set their
+                        own password.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="invite-name">Name *</Label>
+                        <Input
+                            id="invite-name"
+                            value={form.data.name}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
+                            required
+                        />
+                        {form.errors.name && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.name}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="invite-email">Email *</Label>
+                        <Input
+                            id="invite-email"
+                            type="email"
+                            value={form.data.email}
+                            onChange={(e) =>
+                                form.setData('email', e.target.value)
+                            }
+                            required
+                        />
+                        {form.errors.email && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.email}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="invite-role">Role *</Label>
+                        <Select
+                            value={form.data.role}
+                            onValueChange={(value) =>
+                                form.setData('role', value as TeamRole)
+                            }
+                        >
+                            <SelectTrigger id="invite-role">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {roles.map((role) => (
+                                    <SelectItem
+                                        key={role.value}
+                                        value={role.value}
+                                    >
+                                        {role.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {form.errors.role && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.role}
+                            </p>
+                        )}
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            <Plus className="size-4" />
+                            Send invitation
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

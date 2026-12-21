@@ -42,6 +42,98 @@ export default function PortalMembership({
     subscription,
     configured,
 }: PageProps) {
+    return (
+        <>
+            <Head title="Membership" />
+
+            <div className="flex flex-col gap-6 p-4">
+                <MembershipHeader />
+
+                {/* Current membership status */}
+                <CurrentMembershipCard subscription={subscription} />
+
+                {/* Start a subscription */}
+                <CommitmentFormCard
+                    commitments={commitments}
+                    configured={configured}
+                />
+            </div>
+        </>
+    );
+}
+
+/** Page heading introducing the membership settings. */
+function MembershipHeader() {
+    return (
+        <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+                Membership
+            </h1>
+            <p className="text-sm text-muted-foreground">
+                Manage your family&apos;s giving commitment.
+            </p>
+        </div>
+    );
+}
+
+/** Card showing the member's current subscription, or an empty state. */
+function CurrentMembershipCard({
+    subscription,
+}: {
+    subscription: PageProps['subscription'];
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardDescription>Current membership</CardDescription>
+                <CardTitle className="flex items-center gap-2">
+                    {subscription ? (
+                        <>
+                            <BadgeCheck className="size-5 text-primary" />
+                            {subscription.type} commitment
+                        </>
+                    ) : (
+                        'No active membership'
+                    )}
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                {subscription ? (
+                    <div className="flex items-center gap-2 text-sm">
+                        <Badge
+                            variant={
+                                subscription.status === 'active'
+                                    ? 'default'
+                                    : 'secondary'
+                            }
+                        >
+                            {subscription.status}
+                        </Badge>
+                        {subscription.ends_at && (
+                            <span className="text-muted-foreground">
+                                Ends {subscription.ends_at}
+                            </span>
+                        )}
+                    </div>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        Choose a commitment below to set up your
+                        membership.
+                    </p>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Card that lets the member pick a commitment and start Stripe Checkout. */
+function CommitmentFormCard({
+    commitments,
+    configured,
+}: {
+    commitments: { value: Commitment; label: string }[];
+    configured: boolean;
+}) {
     const form = useForm<{ commitment: Commitment }>({
         commitment: commitments[0]?.value ?? 'monthly',
     });
@@ -53,121 +145,63 @@ export default function PortalMembership({
     };
 
     return (
-        <>
-            <Head title="Membership" />
-
-            <div className="flex flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Membership
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Manage your family&apos;s giving commitment.
-                    </p>
-                </div>
-
-                {/* Current membership status */}
-                <Card>
-                    <CardHeader>
-                        <CardDescription>Current membership</CardDescription>
-                        <CardTitle className="flex items-center gap-2">
-                            {subscription ? (
-                                <>
-                                    <BadgeCheck className="size-5 text-primary" />
-                                    {subscription.type} commitment
-                                </>
-                            ) : (
-                                'No active membership'
-                            )}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {subscription ? (
-                            <div className="flex items-center gap-2 text-sm">
-                                <Badge
-                                    variant={
-                                        subscription.status === 'active'
-                                            ? 'default'
-                                            : 'secondary'
-                                    }
-                                >
-                                    {subscription.status}
-                                </Badge>
-                                {subscription.ends_at && (
-                                    <span className="text-muted-foreground">
-                                        Ends {subscription.ends_at}
-                                    </span>
-                                )}
-                            </div>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Choose a commitment below to set up your
-                                membership.
-                            </p>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {/* Start a subscription */}
-                <Card>
-                    <CardHeader>
-                        <CardDescription>Set up or change</CardDescription>
-                        <CardTitle>Choose a commitment</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {configured ? (
-                            <form
-                                onSubmit={startCheckout}
-                                className="flex flex-col gap-4 sm:max-w-sm"
+        <Card>
+            <CardHeader>
+                <CardDescription>Set up or change</CardDescription>
+                <CardTitle>Choose a commitment</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {configured ? (
+                    <form
+                        onSubmit={startCheckout}
+                        className="flex flex-col gap-4 sm:max-w-sm"
+                    >
+                        <div className="grid gap-2">
+                            <Label htmlFor="commitment">
+                                Commitment frequency
+                            </Label>
+                            <Select
+                                value={form.data.commitment}
+                                onValueChange={(value) =>
+                                    form.setData(
+                                        'commitment',
+                                        value as Commitment,
+                                    )
+                                }
                             >
-                                <div className="grid gap-2">
-                                    <Label htmlFor="commitment">
-                                        Commitment frequency
-                                    </Label>
-                                    <Select
-                                        value={form.data.commitment}
-                                        onValueChange={(value) =>
-                                            form.setData(
-                                                'commitment',
-                                                value as Commitment,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger id="commitment">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {commitments.map((item) => (
-                                                <SelectItem
-                                                    key={item.value}
-                                                    value={item.value}
-                                                >
-                                                    {item.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                                <SelectTrigger id="commitment">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {commitments.map((item) => (
+                                        <SelectItem
+                                            key={item.value}
+                                            value={item.value}
+                                        >
+                                            {item.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                                <Button
-                                    type="submit"
-                                    disabled={form.processing}
-                                >
-                                    <CreditCard className="size-4" />
-                                    Continue to payment
-                                </Button>
-                            </form>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Card payments are not enabled yet. Please
-                                contact us and we will help you set up your
-                                commitment.
-                            </p>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
-        </>
+                        <Button
+                            type="submit"
+                            disabled={form.processing}
+                        >
+                            <CreditCard className="size-4" />
+                            Continue to payment
+                        </Button>
+                    </form>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        Card payments are not enabled yet. Please
+                        contact us and we will help you set up your
+                        commitment.
+                    </p>
+                )}
+            </CardContent>
+        </Card>
     );
 }
 

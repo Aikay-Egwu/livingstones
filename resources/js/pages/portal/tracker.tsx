@@ -91,6 +91,15 @@ export default function PortalTracker({
         );
     }
 
+    /** Open the upload dialog primed with the current month. */
+    function openUpload() {
+        if (tracker) {
+            form.setData('month', tracker.month);
+        }
+
+        setUploadOpen(true);
+    }
+
     /** Upload the tracker photo for the selected month. */
     function submitUpload(event: React.FormEvent) {
         event.preventDefault();
@@ -113,28 +122,7 @@ export default function PortalTracker({
             <Head title="Habit Tracker" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Habit Tracker
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Mark each habit your child completes and upload
-                            their monthly tracker.
-                        </p>
-                    </div>
-                    {tracker && (
-                        <Button
-                            onClick={() => {
-                                form.setData('month', tracker.month);
-                                setUploadOpen(true);
-                            }}
-                        >
-                            <Upload className="size-4" />
-                            Upload tracker
-                        </Button>
-                    )}
-                </div>
+                <TrackerHeader tracker={tracker} onUpload={openUpload} />
 
                 {children.length === 0 ? (
                     <Card>
@@ -144,60 +132,12 @@ export default function PortalTracker({
                     </Card>
                 ) : (
                     <>
-                        <div className="flex flex-wrap items-center gap-3">
-                            <Select
-                                value={
-                                    selectedChildId
-                                        ? String(selectedChildId)
-                                        : undefined
-                                }
-                                onValueChange={(value) =>
-                                    visit({ child: Number(value) })
-                                }
-                            >
-                                <SelectTrigger className="w-56">
-                                    <SelectValue placeholder="Select a child" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {children.map((child) => (
-                                        <SelectItem
-                                            key={child.id}
-                                            value={String(child.id)}
-                                        >
-                                            {child.name}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-
-                            {tracker && (
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        aria-label="Previous month"
-                                        onClick={() =>
-                                            visit({ month: tracker.prev_month })
-                                        }
-                                    >
-                                        <ChevronLeft className="size-4" />
-                                    </Button>
-                                    <span className="min-w-36 text-center text-sm font-medium">
-                                        {tracker.month_label}
-                                    </span>
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        aria-label="Next month"
-                                        onClick={() =>
-                                            visit({ month: tracker.next_month })
-                                        }
-                                    >
-                                        <ChevronRight className="size-4" />
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
+                        <TrackerControls
+                            children={children}
+                            selectedChildId={selectedChildId}
+                            tracker={tracker}
+                            onVisit={visit}
+                        />
 
                         {tracker && (
                             <HabitTrackerBoard
@@ -209,94 +149,230 @@ export default function PortalTracker({
                 )}
 
                 {submissions.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">
-                                Tracker photos
-                            </CardTitle>
-                            <CardDescription>
-                                Your uploaded monthly tracker photos.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex flex-col gap-2">
-                            {submissions.map((submission) => (
-                                <div
-                                    key={submission.id}
-                                    className="flex items-center justify-between gap-2 rounded-md border p-3"
-                                >
-                                    <span className="flex items-center gap-2 text-sm">
-                                        <ImageIcon className="size-4 text-muted-foreground" />
-                                        {submission.month}
-                                        {submission.submitted_at
-                                            ? ` · ${submission.submitted_at}`
-                                            : ''}
-                                    </span>
-                                    <Button variant="outline" size="sm" asChild>
-                                        <a
-                                            href={submission.photo_url}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            View
-                                        </a>
-                                    </Button>
-                                </div>
-                            ))}
-                        </CardContent>
-                    </Card>
+                    <SubmissionsCard submissions={submissions} />
                 )}
             </div>
 
             {/* Tracker photo upload dialog */}
-            <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Upload tracker photo</DialogTitle>
-                        <DialogDescription>
-                            Attach a photo of the completed tracker for{' '}
-                            {tracker?.month_label}.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submitUpload} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="photo">
-                                Photo (JPG, PNG or WebP, max 5 MB)
-                            </Label>
-                            <Input
-                                id="photo"
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                onChange={(event) =>
-                                    form.setData(
-                                        'photo',
-                                        event.target.files?.[0] ?? null,
-                                    )
-                                }
-                                required
-                            />
-                            {form.errors.photo && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.photo}
-                                </p>
-                            )}
-                        </div>
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setUploadOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                Upload
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <UploadDialog
+                open={uploadOpen}
+                onOpenChange={setUploadOpen}
+                tracker={tracker}
+                photoError={form.errors.photo}
+                processing={form.processing}
+                onPhotoChange={(photo) => form.setData('photo', photo)}
+                onSubmit={submitUpload}
+            />
         </>
+    );
+}
+
+/** Page heading with the upload trigger shown once a tracker exists. */
+function TrackerHeader({
+    tracker,
+    onUpload,
+}: {
+    tracker: TrackerData | null;
+    onUpload: () => void;
+}) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    Habit Tracker
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Mark each habit your child completes and upload
+                    their monthly tracker.
+                </p>
+            </div>
+            {tracker && (
+                <Button onClick={onUpload}>
+                    <Upload className="size-4" />
+                    Upload tracker
+                </Button>
+            )}
+        </div>
+    );
+}
+
+/** Child selector and month navigation controls for the tracker. */
+function TrackerControls({
+    children,
+    selectedChildId,
+    tracker,
+    onVisit,
+}: {
+    children: ChildOption[];
+    selectedChildId: number | null;
+    tracker: TrackerData | null;
+    onVisit: (params: { child?: number; month?: string }) => void;
+}) {
+    return (
+        <div className="flex flex-wrap items-center gap-3">
+            <Select
+                value={
+                    selectedChildId
+                        ? String(selectedChildId)
+                        : undefined
+                }
+                onValueChange={(value) =>
+                    onVisit({ child: Number(value) })
+                }
+            >
+                <SelectTrigger className="w-56">
+                    <SelectValue placeholder="Select a child" />
+                </SelectTrigger>
+                <SelectContent>
+                    {children.map((child) => (
+                        <SelectItem
+                            key={child.id}
+                            value={String(child.id)}
+                        >
+                            {child.name}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+
+            {tracker && (
+                <div className="flex items-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label="Previous month"
+                        onClick={() =>
+                            onVisit({ month: tracker.prev_month })
+                        }
+                    >
+                        <ChevronLeft className="size-4" />
+                    </Button>
+                    <span className="min-w-36 text-center text-sm font-medium">
+                        {tracker.month_label}
+                    </span>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label="Next month"
+                        onClick={() =>
+                            onVisit({ month: tracker.next_month })
+                        }
+                    >
+                        <ChevronRight className="size-4" />
+                    </Button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** List of the parent's uploaded monthly tracker photos. */
+function SubmissionsCard({ submissions }: { submissions: Submission[] }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">
+                    Tracker photos
+                </CardTitle>
+                <CardDescription>
+                    Your uploaded monthly tracker photos.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+                {submissions.map((submission) => (
+                    <div
+                        key={submission.id}
+                        className="flex items-center justify-between gap-2 rounded-md border p-3"
+                    >
+                        <span className="flex items-center gap-2 text-sm">
+                            <ImageIcon className="size-4 text-muted-foreground" />
+                            {submission.month}
+                            {submission.submitted_at
+                                ? ` · ${submission.submitted_at}`
+                                : ''}
+                        </span>
+                        <Button variant="outline" size="sm" asChild>
+                            <a
+                                href={submission.photo_url}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                View
+                            </a>
+                        </Button>
+                    </div>
+                ))}
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Dialog form for uploading the monthly tracker photo. */
+function UploadDialog({
+    open,
+    onOpenChange,
+    tracker,
+    photoError,
+    processing,
+    onPhotoChange,
+    onSubmit,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    tracker: TrackerData | null;
+    photoError: string | undefined;
+    processing: boolean;
+    onPhotoChange: (photo: File | null) => void;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Upload tracker photo</DialogTitle>
+                    <DialogDescription>
+                        Attach a photo of the completed tracker for{' '}
+                        {tracker?.month_label}.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="photo">
+                            Photo (JPG, PNG or WebP, max 5 MB)
+                        </Label>
+                        <Input
+                            id="photo"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(event) =>
+                                onPhotoChange(
+                                    event.target.files?.[0] ?? null,
+                                )
+                            }
+                            required
+                        />
+                        {photoError && (
+                            <p className="text-sm text-destructive">
+                                {photoError}
+                            </p>
+                        )}
+                    </div>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            Upload
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

@@ -128,233 +128,24 @@ export default function PortalChildren({
             <Head title="My Children" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            My Children
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Register and manage each child under your account.
-                        </p>
-                    </div>
-                    <Button onClick={openCreate}>
-                        <Plus className="size-4" />
-                        Add child
-                    </Button>
-                </div>
+                <ChildrenHeader onAdd={openCreate} />
 
-                {children.length === 0 ? (
-                    <Card>
-                        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                            No children registered yet. Click “Add child” to get
-                            started.
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        {children.map((child) => (
-                            <Card key={child.id}>
-                                <CardHeader>
-                                    <CardTitle>
-                                        {child.first_name} {child.last_name}
-                                    </CardTitle>
-                                    <CardDescription>
-                                        Ages {child.age_group}
-                                        {child.class_name
-                                            ? ` · ${child.class_name}`
-                                            : ''}
-                                        {child.whatsapp
-                                            ? ` · WhatsApp ${child.whatsapp}`
-                                            : ''}
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex items-center justify-between gap-2">
-                                    <span className="text-xs text-muted-foreground">
-                                        {child.date_of_birth
-                                            ? `Born ${child.date_of_birth}`
-                                            : 'Date of birth not set'}
-                                    </span>
-                                    <div className="flex gap-2">
-                                        <Button
-                                            variant="default"
-                                            size="sm"
-                                            asChild
-                                        >
-                                            <Link
-                                                href={`/portal/children/${child.id}`}
-                                            >
-                                                View
-                                            </Link>
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => openEdit(child)}
-                                        >
-                                            <Pencil className="size-4" />
-                                            Edit
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => remove(child)}
-                                            aria-label={`Remove ${child.first_name}`}
-                                        >
-                                            <Trash2 className="size-4 text-destructive" />
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                )}
+                <ChildrenList
+                    children={children}
+                    onEdit={openEdit}
+                    onRemove={remove}
+                />
             </div>
 
             {/* Create / edit child dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing ? 'Edit child' : 'Add a child'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            Details help our team care for your child
-                            appropriately.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="first_name">First name *</Label>
-                                <Input
-                                    id="first_name"
-                                    value={form.data.first_name}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'first_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                {form.errors.first_name && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.first_name}
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="last_name">Last name *</Label>
-                                <Input
-                                    id="last_name"
-                                    value={form.data.last_name}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'last_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                {form.errors.last_name && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.last_name}
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="date_of_birth">
-                                Date of birth *
-                            </Label>
-                            <Input
-                                id="date_of_birth"
-                                type="date"
-                                value={form.data.date_of_birth}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    form.setData('date_of_birth', value);
-                                    // Suggest the age-matching class whenever the
-                                    // date of birth changes.
-                                    const suggested = suggestClass(
-                                        classes,
-                                        value,
-                                    );
-                                    form.setData(
-                                        'class_id',
-                                        suggested ? String(suggested.id) : '',
-                                    );
-                                }}
-                                required
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                The age group is assigned automatically.
-                                Children must be 5 to 16 years old.
-                            </p>
-                            {form.errors.date_of_birth && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.date_of_birth}
-                                </p>
-                            )}
-                        </div>
-
-                        <ClassPicker
-                            classes={classes}
-                            dateOfBirth={form.data.date_of_birth}
-                            value={form.data.class_id}
-                            onChange={(value) =>
-                                form.setData('class_id', value)
-                            }
-                            error={form.errors.class_id}
-                        />
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="whatsapp">Child WhatsApp</Label>
-                            <Input
-                                id="whatsapp"
-                                type="tel"
-                                value={form.data.whatsapp}
-                                onChange={(e) =>
-                                    form.setData('whatsapp', e.target.value)
-                                }
-                            />
-                            {form.errors.whatsapp && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.whatsapp}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="notes">Notes</Label>
-                            <textarea
-                                id="notes"
-                                rows={3}
-                                value={form.data.notes}
-                                onChange={(e) =>
-                                    form.setData('notes', e.target.value)
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            />
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                {editing ? 'Save changes' : 'Add child'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <ChildFormDialog
+                open={open}
+                onOpenChange={setOpen}
+                editing={editing}
+                classes={classes}
+                form={form}
+                onSubmit={submit}
+            />
         </>
     );
 }
@@ -362,3 +153,262 @@ export default function PortalChildren({
 PortalChildren.layout = {
     breadcrumbs: [{ title: 'My Children', href: '/portal/children' }],
 };
+
+/** Page heading, description, and the “Add child” action button. */
+function ChildrenHeader({ onAdd }: { onAdd: () => void }) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    My Children
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Register and manage each child under your account.
+                </p>
+            </div>
+            <Button onClick={onAdd}>
+                <Plus className="size-4" />
+                Add child
+            </Button>
+        </div>
+    );
+}
+
+/** Empty-state card or the responsive grid of child cards. */
+function ChildrenList({
+    children,
+    onEdit,
+    onRemove,
+}: {
+    children: Child[];
+    onEdit: (child: Child) => void;
+    onRemove: (child: Child) => void;
+}) {
+    if (children.length === 0) {
+        return (
+            <Card>
+                <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                    No children registered yet. Click “Add child” to get
+                    started.
+                </CardContent>
+            </Card>
+        );
+    }
+
+    return (
+        <div className="grid gap-4 md:grid-cols-2">
+            {children.map((child) => (
+                <ChildCard
+                    key={child.id}
+                    child={child}
+                    onEdit={onEdit}
+                    onRemove={onRemove}
+                />
+            ))}
+        </div>
+    );
+}
+
+/** A single child card with view, edit, and remove actions. */
+function ChildCard({
+    child,
+    onEdit,
+    onRemove,
+}: {
+    child: Child;
+    onEdit: (child: Child) => void;
+    onRemove: (child: Child) => void;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>
+                    {child.first_name} {child.last_name}
+                </CardTitle>
+                <CardDescription>
+                    Ages {child.age_group}
+                    {child.class_name ? ` · ${child.class_name}` : ''}
+                    {child.whatsapp ? ` · WhatsApp ${child.whatsapp}` : ''}
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">
+                    {child.date_of_birth
+                        ? `Born ${child.date_of_birth}`
+                        : 'Date of birth not set'}
+                </span>
+                <div className="flex gap-2">
+                    <Button variant="default" size="sm" asChild>
+                        <Link href={`/portal/children/${child.id}`}>View</Link>
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onEdit(child)}
+                    >
+                        <Pencil className="size-4" />
+                        Edit
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onRemove(child)}
+                        aria-label={`Remove ${child.first_name}`}
+                    >
+                        <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Create / edit dialog wrapping the child profile form. */
+function ChildFormDialog({
+    open,
+    onOpenChange,
+    editing,
+    classes,
+    form,
+    onSubmit,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    editing: Child | null;
+    classes: ClassOption[];
+    form: ReturnType<typeof useForm<ChildForm>>;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        {editing ? 'Edit child' : 'Add a child'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Details help our team care for your child appropriately.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label htmlFor="first_name">First name *</Label>
+                            <Input
+                                id="first_name"
+                                value={form.data.first_name}
+                                onChange={(e) =>
+                                    form.setData('first_name', e.target.value)
+                                }
+                                required
+                            />
+                            {form.errors.first_name && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.first_name}
+                                </p>
+                            )}
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="last_name">Last name *</Label>
+                            <Input
+                                id="last_name"
+                                value={form.data.last_name}
+                                onChange={(e) =>
+                                    form.setData('last_name', e.target.value)
+                                }
+                                required
+                            />
+                            {form.errors.last_name && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.last_name}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="date_of_birth">Date of birth *</Label>
+                        <Input
+                            id="date_of_birth"
+                            type="date"
+                            value={form.data.date_of_birth}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                form.setData('date_of_birth', value);
+                                // Suggest the age-matching class whenever the
+                                // date of birth changes.
+                                const suggested = suggestClass(classes, value);
+                                form.setData(
+                                    'class_id',
+                                    suggested ? String(suggested.id) : '',
+                                );
+                            }}
+                            required
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            The age group is assigned automatically. Children
+                            must be 5 to 16 years old.
+                        </p>
+                        {form.errors.date_of_birth && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.date_of_birth}
+                            </p>
+                        )}
+                    </div>
+
+                    <ClassPicker
+                        classes={classes}
+                        dateOfBirth={form.data.date_of_birth}
+                        value={form.data.class_id}
+                        onChange={(value) => form.setData('class_id', value)}
+                        error={form.errors.class_id}
+                    />
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="whatsapp">Child WhatsApp</Label>
+                        <Input
+                            id="whatsapp"
+                            type="tel"
+                            value={form.data.whatsapp}
+                            onChange={(e) =>
+                                form.setData('whatsapp', e.target.value)
+                            }
+                        />
+                        {form.errors.whatsapp && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.whatsapp}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="notes">Notes</Label>
+                        <textarea
+                            id="notes"
+                            rows={3}
+                            value={form.data.notes}
+                            onChange={(e) =>
+                                form.setData('notes', e.target.value)
+                            }
+                            className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {editing ? 'Save changes' : 'Add child'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

@@ -46,115 +46,13 @@ export default function Events({
 
             <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
                 {/* Year filter */}
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        onClick={() => filterByYear('')}
-                        className={cn(
-                            'rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-colors',
-                            filters.year === ''
-                                ? 'border-navy bg-navy text-white'
-                                : 'border-border bg-white text-slate-ink hover:border-navy',
-                        )}
-                    >
-                        All years
-                    </button>
-                    {years.map((year) => (
-                        <button
-                            key={year}
-                            type="button"
-                            onClick={() => filterByYear(String(year))}
-                            className={cn(
-                                'rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-colors',
-                                filters.year === String(year)
-                                    ? 'border-navy bg-navy text-white'
-                                    : 'border-border bg-white text-slate-ink hover:border-navy',
-                            )}
-                        >
-                            {year}
-                        </button>
-                    ))}
-                </div>
+                <YearFilter
+                    years={years}
+                    activeYear={filters.year}
+                    onSelectYear={filterByYear}
+                />
 
-                {events.length === 0 ? (
-                    <p
-                        role="status"
-                        className="mt-12 rounded-3xl border-2 border-border bg-white p-10 text-center text-slate-ink"
-                    >
-                        No events to show for this period yet. Check back soon.
-                    </p>
-                ) : (
-                    <div className="mt-10 space-y-12">
-                        {events.map((event) => (
-                            <article
-                                key={event.id}
-                                className="overflow-hidden rounded-3xl border-2 border-border bg-white"
-                            >
-                                <div className="grid gap-6 p-6 sm:p-8">
-                                    <div>
-                                        <h2 className="text-2xl">
-                                            {event.title}
-                                        </h2>
-                                        <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-ink">
-                                            <span className="flex items-center gap-2">
-                                                <CalendarDays
-                                                    className="size-4 text-gold"
-                                                    aria-hidden="true"
-                                                />
-                                                <time
-                                                    dateTime={event.happened_at}
-                                                >
-                                                    {new Date(
-                                                        event.happened_at,
-                                                    ).toLocaleDateString(
-                                                        'en-GB',
-                                                        {
-                                                            day: 'numeric',
-                                                            month: 'long',
-                                                            year: 'numeric',
-                                                        },
-                                                    )}
-                                                </time>
-                                            </span>
-                                            {event.location && (
-                                                <span className="flex items-center gap-2">
-                                                    <MapPin
-                                                        className="size-4 text-gold"
-                                                        aria-hidden="true"
-                                                    />
-                                                    {event.location}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <p className="mt-4 leading-relaxed text-slate-ink">
-                                            {event.description}
-                                        </p>
-                                    </div>
-
-                                    {event.images.length > 0 && (
-                                        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                                            {event.images.map((image) => (
-                                                <li key={image.id}>
-                                                    <img
-                                                        src={image.url}
-                                                        alt={
-                                                            image.caption ??
-                                                            `${event.title} photo`
-                                                        }
-                                                        loading="lazy"
-                                                        className="aspect-[4/3] w-full rounded-2xl border border-border object-cover"
-                                                        width={400}
-                                                        height={300}
-                                                    />
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                            </article>
-                        ))}
-                    </div>
-                )}
+                <EventsList events={events} />
 
                 <div className="mt-12 text-center">
                     <Link
@@ -166,5 +64,139 @@ export default function Events({
                 </div>
             </section>
         </>
+    );
+}
+
+/** "All years" plus per-year chip filter bar for the events gallery. */
+function YearFilter({
+    years,
+    activeYear,
+    onSelectYear,
+}: {
+    years: number[];
+    activeYear: string;
+    onSelectYear: (year: string) => void;
+}) {
+    return (
+        <div className="flex flex-wrap gap-2">
+            <button
+                type="button"
+                onClick={() => onSelectYear('')}
+                className={cn(
+                    'rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-colors',
+                    activeYear === ''
+                        ? 'border-navy bg-navy text-white'
+                        : 'border-border bg-white text-slate-ink hover:border-navy',
+                )}
+            >
+                All years
+            </button>
+            {years.map((year) => (
+                <button
+                    key={year}
+                    type="button"
+                    onClick={() => onSelectYear(String(year))}
+                    className={cn(
+                        'rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-colors',
+                        activeYear === String(year)
+                            ? 'border-navy bg-navy text-white'
+                            : 'border-border bg-white text-slate-ink hover:border-navy',
+                    )}
+                >
+                    {year}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+/** Single past event with its date, location, description and image gallery. */
+function EventCard({ event }: { event: EventWithImages }) {
+    return (
+        <article className="overflow-hidden rounded-3xl border-2 border-border bg-white">
+            <div className="grid gap-6 p-6 sm:p-8">
+                <div>
+                    <h2 className="text-2xl">
+                        {event.title}
+                    </h2>
+                    <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-ink">
+                        <span className="flex items-center gap-2">
+                            <CalendarDays
+                                className="size-4 text-gold"
+                                aria-hidden="true"
+                            />
+                            <time
+                                dateTime={event.happened_at}
+                            >
+                                {new Date(
+                                    event.happened_at,
+                                ).toLocaleDateString(
+                                    'en-GB',
+                                    {
+                                        day: 'numeric',
+                                        month: 'long',
+                                        year: 'numeric',
+                                    },
+                                )}
+                            </time>
+                        </span>
+                        {event.location && (
+                            <span className="flex items-center gap-2">
+                                <MapPin
+                                    className="size-4 text-gold"
+                                    aria-hidden="true"
+                                />
+                                {event.location}
+                            </span>
+                        )}
+                    </div>
+                    <p className="mt-4 leading-relaxed text-slate-ink">
+                        {event.description}
+                    </p>
+                </div>
+
+                {event.images.length > 0 && (
+                    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                        {event.images.map((image) => (
+                            <li key={image.id}>
+                                <img
+                                    src={image.url}
+                                    alt={
+                                        image.caption ??
+                                        `${event.title} photo`
+                                    }
+                                    loading="lazy"
+                                    className="aspect-[4/3] w-full rounded-2xl border border-border object-cover"
+                                    width={400}
+                                    height={300}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </article>
+    );
+}
+
+/** Gallery of event articles, or an empty state when none match the filter. */
+function EventsList({ events }: { events: EventWithImages[] }) {
+    if (events.length === 0) {
+        return (
+            <p
+                role="status"
+                className="mt-12 rounded-3xl border-2 border-border bg-white p-10 text-center text-slate-ink"
+            >
+                No events to show for this period yet. Check back soon.
+            </p>
+        );
+    }
+
+    return (
+        <div className="mt-10 space-y-12">
+            {events.map((event) => (
+                <EventCard key={event.id} event={event} />
+            ))}
+        </div>
     );
 }

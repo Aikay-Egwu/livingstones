@@ -1,4 +1,10 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import {
+    Head,
+    Link,
+    router,
+    useForm,
+    type InertiaForm,
+} from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRightLeft,
@@ -89,6 +95,22 @@ type ChildForm = {
     class_id: string;
     whatsapp: string;
     notes: string;
+};
+
+/** Values captured by the move-class form. */
+type MoveForm = {
+    class_id: string;
+};
+
+/** Values captured by the suspend form. */
+type SuspendForm = {
+    reason: string;
+    duration_days: string;
+};
+
+/** Values captured by the close-account form. */
+type CloseForm = {
+    reason: string;
 };
 
 const emptyChild: ChildForm = {
@@ -260,568 +282,767 @@ export default function AdminMemberDetail({
             <Head title={member.name} />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-col gap-2">
-                    <Link
-                        href="/admin/members"
-                        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-                    >
-                        <ArrowLeft className="size-4" />
-                        Back to members
-                    </Link>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h1 className="text-2xl font-semibold tracking-tight">
-                                {member.name}
-                            </h1>
-                            <p className="text-sm text-muted-foreground">
-                                {member.email}
-                                {member.location ? ` · ${member.location}` : ''}
-                                {member.whatsapp
-                                    ? ` · WhatsApp ${member.whatsapp}`
-                                    : ''}
-                            </p>
-                        </div>
-                        <Button onClick={openCreate}>
-                            <Plus className="size-4" />
-                            Add child
-                        </Button>
-                    </div>
-                </div>
+                <MemberDetailHeader member={member} onAddChild={openCreate} />
 
                 <div className="grid gap-6 lg:grid-cols-3">
-                    <div className="space-y-4 lg:col-span-2">
-                        <h2 className="text-lg font-medium">
-                            Children ({children.length})
-                        </h2>
-
-                        {children.length === 0 ? (
-                            <Card>
-                                <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                                    No children registered for this member.
-                                </CardContent>
-                            </Card>
-                        ) : (
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                {children.map((child) => (
-                                    <Card key={child.id}>
-                                        <CardHeader>
-                                            <CardTitle>
-                                                {child.first_name}{' '}
-                                                {child.last_name}
-                                            </CardTitle>
-                                            <CardDescription>
-                                                Ages {child.age_group}
-                                                {child.class_name
-                                                    ? ` · ${child.class_name}`
-                                                    : ''}
-                                                {child.date_of_birth
-                                                    ? ` · Born ${child.date_of_birth}`
-                                                    : ''}
-                                            </CardDescription>
-                                        </CardHeader>
-                                        <CardContent className="flex justify-end gap-2">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => openEdit(child)}
-                                            >
-                                                <Pencil className="size-4" />
-                                                Edit
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => openMove(child)}
-                                            >
-                                                <ArrowRightLeft className="size-4" />
-                                                Move
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => remove(child)}
-                                                aria-label={`Remove ${child.first_name}`}
-                                            >
-                                                <Trash2 className="size-4 text-destructive" />
-                                            </Button>
-                                        </CardContent>
-                                    </Card>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    <ChildrenSection
+                        children={children}
+                        onEdit={openEdit}
+                        onMove={openMove}
+                        onRemove={remove}
+                    />
 
                     <div className="space-y-4">
-                        {(member.can_moderate ||
-                            member.is_suspended ||
-                            member.is_deactivated) && (
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="text-base">
-                                        Account status
-                                    </CardTitle>
-                                    <CardDescription>
-                                        {member.is_deactivated
-                                            ? 'This account is closed.'
-                                            : member.is_suspended
-                                              ? `Suspended until ${member.suspended_until ?? '—'}.`
-                                              : 'This account is active.'}
-                                    </CardDescription>
-                                </CardHeader>
-                                {member.can_moderate && (
-                                    <CardContent className="flex flex-wrap gap-2">
-                                        {!member.is_suspended &&
-                                            !member.is_deactivated && (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        setModerating('suspend')
-                                                    }
-                                                >
-                                                    <Ban className="size-4" />
-                                                    Suspend
-                                                </Button>
-                                            )}
-                                        {!member.is_deactivated && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() =>
-                                                    setModerating('close')
-                                                }
-                                            >
-                                                <ShieldX className="size-4 text-destructive" />
-                                                Close account
-                                            </Button>
-                                        )}
-                                        {(member.is_suspended ||
-                                            member.is_deactivated) && (
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={reinstate}
-                                            >
-                                                <RotateCcw className="size-4" />
-                                                Reinstate
-                                            </Button>
-                                        )}
-                                    </CardContent>
-                                )}
-                            </Card>
-                        )}
-
-                        {moderationHistory.length > 0 && (
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="text-base">
-                                        Moderation history
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-0">
-                                    <ul className="divide-y">
-                                        {moderationHistory.map((entry) => (
-                                            <li
-                                                key={entry.id}
-                                                className="space-y-1 p-3 text-sm"
-                                            >
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-medium">
-                                                        {entry.action_label}
-                                                    </span>
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {entry.at}
-                                                    </span>
-                                                </div>
-                                                {entry.reason && (
-                                                    <p className="text-xs text-muted-foreground">
-                                                        {entry.reason}
-                                                    </p>
-                                                )}
-                                                <p className="text-xs text-muted-foreground">
-                                                    {entry.actor}
-                                                    {entry.ends_at
-                                                        ? ` · until ${entry.ends_at}`
-                                                        : ''}
-                                                </p>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </CardContent>
-                            </Card>
-                        )}
-
-                        <h2 className="text-lg font-medium">Recent activity</h2>
-                        <Card>
-                            <CardContent className="p-0">
-                                {activities.length === 0 ? (
-                                    <p className="p-4 text-sm text-muted-foreground">
-                                        No changes recorded yet.
-                                    </p>
-                                ) : (
-                                    <ul className="divide-y">
-                                        {activities.map((activity, index) => (
-                                            <li
-                                                key={index}
-                                                className="space-y-1 p-3 text-sm"
-                                            >
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-medium">
-                                                        {ACTIVITY_LABELS[
-                                                            activity.action
-                                                        ] ?? activity.action}
-                                                    </span>
-                                                    <Badge variant="secondary">
-                                                        {activity.subject}
-                                                    </Badge>
-                                                </div>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {activity.actor} ·{' '}
-                                                    {activity.at}
-                                                </p>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </CardContent>
-                        </Card>
+                        <AccountStatusCard
+                            member={member}
+                            onModerate={setModerating}
+                            onReinstate={reinstate}
+                        />
+                        <ModerationHistoryCard history={moderationHistory} />
+                        <RecentActivityCard activities={activities} />
                     </div>
                 </div>
             </div>
 
             {/* Create / edit child dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing ? 'Edit child' : 'Add a child'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            This profile is added under {member.name}&apos;s
-                            account.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="first_name">First name *</Label>
-                                <Input
-                                    id="first_name"
-                                    value={form.data.first_name}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'first_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                {form.errors.first_name && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.first_name}
-                                    </p>
-                                )}
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="last_name">Last name *</Label>
-                                <Input
-                                    id="last_name"
-                                    value={form.data.last_name}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            'last_name',
-                                            e.target.value,
-                                        )
-                                    }
-                                    required
-                                />
-                                {form.errors.last_name && (
-                                    <p className="text-sm text-destructive">
-                                        {form.errors.last_name}
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="date_of_birth">
-                                Date of birth *
-                            </Label>
-                            <Input
-                                id="date_of_birth"
-                                type="date"
-                                value={form.data.date_of_birth}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    form.setData('date_of_birth', value);
-                                    // Pre-fill the age-matching class; staff can
-                                    // still override it below.
-                                    const suggested = suggestClass(
-                                        classes,
-                                        value,
-                                    );
-                                    form.setData(
-                                        'class_id',
-                                        suggested ? String(suggested.id) : '',
-                                    );
-                                }}
-                                required
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                The age group is assigned automatically.
-                                Children must be 5 to 16 years old.
-                            </p>
-                            {form.errors.date_of_birth && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.date_of_birth}
-                                </p>
-                            )}
-                        </div>
-
-                        <ClassPicker
-                            classes={classes}
-                            dateOfBirth={form.data.date_of_birth}
-                            value={form.data.class_id}
-                            onChange={(value) =>
-                                form.setData('class_id', value)
-                            }
-                            error={form.errors.class_id}
-                            allowOverride
-                        />
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="whatsapp">Child WhatsApp</Label>
-                            <Input
-                                id="whatsapp"
-                                type="tel"
-                                value={form.data.whatsapp}
-                                onChange={(e) =>
-                                    form.setData('whatsapp', e.target.value)
-                                }
-                            />
-                            {form.errors.whatsapp && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.whatsapp}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="notes">Notes</Label>
-                            <textarea
-                                id="notes"
-                                rows={3}
-                                value={form.data.notes}
-                                onChange={(e) =>
-                                    form.setData('notes', e.target.value)
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            />
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                {editing ? 'Save changes' : 'Add child'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <ChildFormDialog
+                open={open}
+                onOpenChange={setOpen}
+                editing={editing}
+                member={member}
+                classes={classes}
+                form={form}
+                onSubmit={submit}
+            />
 
             {/* Move class dialog */}
-            <Dialog
-                open={moving !== null}
-                onOpenChange={(value) => !value && setMoving(null)}
-            >
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            Move {moving?.first_name} to another class
-                        </DialogTitle>
-                        <DialogDescription>
-                            {moving?.class_name
-                                ? `Currently in ${moving.class_name}.`
-                                : 'Not currently assigned to a class.'}{' '}
-                            The parent is notified of the change.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submitMove} className="space-y-4">
-                        <ClassPicker
-                            classes={classes}
-                            dateOfBirth={moving?.date_of_birth ?? ''}
-                            value={moveForm.data.class_id}
-                            onChange={(value) =>
-                                moveForm.setData('class_id', value)
-                            }
-                            error={moveForm.errors.class_id}
-                            allowOverride
-                        />
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setMoving(null)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={moveForm.processing}
-                            >
-                                Move child
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <MoveClassDialog
+                child={moving}
+                classes={classes}
+                form={moveForm}
+                onClose={() => setMoving(null)}
+                onSubmit={submitMove}
+            />
 
             {/* Suspend account dialog */}
-            <Dialog
+            <SuspendDialog
                 open={moderating === 'suspend'}
-                onOpenChange={(value) => !value && setModerating(null)}
-            >
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Suspend {member.name}</DialogTitle>
-                        <DialogDescription>
-                            The member is signed out and blocked until the
-                            suspension expires.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submitSuspend} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="suspend-reason">Reason *</Label>
-                            <textarea
-                                id="suspend-reason"
-                                rows={3}
-                                value={suspendForm.data.reason}
-                                onChange={(e) =>
-                                    suspendForm.setData(
-                                        'reason',
-                                        e.target.value,
-                                    )
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                required
-                            />
-                            {suspendForm.errors.reason && (
-                                <p className="text-sm text-destructive">
-                                    {suspendForm.errors.reason}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="suspend-duration">
-                                Duration (days) *
-                            </Label>
-                            <Input
-                                id="suspend-duration"
-                                type="number"
-                                min={1}
-                                max={365}
-                                value={suspendForm.data.duration_days}
-                                onChange={(e) =>
-                                    suspendForm.setData(
-                                        'duration_days',
-                                        e.target.value,
-                                    )
-                                }
-                                required
-                            />
-                            {suspendForm.errors.duration_days && (
-                                <p className="text-sm text-destructive">
-                                    {suspendForm.errors.duration_days}
-                                </p>
-                            )}
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setModerating(null)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={suspendForm.processing}
-                            >
-                                Suspend account
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+                member={member}
+                form={suspendForm}
+                onClose={() => setModerating(null)}
+                onSubmit={submitSuspend}
+            />
 
             {/* Close account dialog */}
-            <Dialog
+            <CloseAccountDialog
                 open={moderating === 'close'}
-                onOpenChange={(value) => !value && setModerating(null)}
-            >
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            Close {member.name}&apos;s account
-                        </DialogTitle>
-                        <DialogDescription>
-                            The account is deactivated and cannot sign in. Data
-                            is retained per policy.
-                        </DialogDescription>
-                    </DialogHeader>
+                member={member}
+                form={closeForm}
+                onClose={() => setModerating(null)}
+                onSubmit={submitClose}
+            />
+        </>
+    );
+}
 
-                    <form onSubmit={submitClose} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="close-reason">Reason *</Label>
-                            <textarea
-                                id="close-reason"
-                                rows={3}
-                                value={closeForm.data.reason}
-                                onChange={(e) =>
-                                    closeForm.setData('reason', e.target.value)
+/** Back link, member identity summary, and the add-child action. */
+function MemberDetailHeader({
+    member,
+    onAddChild,
+}: {
+    member: Member;
+    onAddChild: () => void;
+}) {
+    return (
+        <div className="flex flex-col gap-2">
+            <Link
+                href="/admin/members"
+                className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+                <ArrowLeft className="size-4" />
+                Back to members
+            </Link>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        {member.name}
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        {member.email}
+                        {member.location ? ` · ${member.location}` : ''}
+                        {member.whatsapp
+                            ? ` · WhatsApp ${member.whatsapp}`
+                            : ''}
+                    </p>
+                </div>
+                <Button onClick={onAddChild}>
+                    <Plus className="size-4" />
+                    Add child
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+/** Left-hand column listing the member's children, with an empty state. */
+function ChildrenSection({
+    children,
+    onEdit,
+    onMove,
+    onRemove,
+}: {
+    children: Child[];
+    onEdit: (child: Child) => void;
+    onMove: (child: Child) => void;
+    onRemove: (child: Child) => void;
+}) {
+    return (
+        <div className="space-y-4 lg:col-span-2">
+            <h2 className="text-lg font-medium">
+                Children ({children.length})
+            </h2>
+
+            {children.length === 0 ? (
+                <Card>
+                    <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                        No children registered for this member.
+                    </CardContent>
+                </Card>
+            ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    {children.map((child) => (
+                        <ChildCard
+                            key={child.id}
+                            child={child}
+                            onEdit={onEdit}
+                            onMove={onMove}
+                            onRemove={onRemove}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** A single child's summary card with edit, move, and remove actions. */
+function ChildCard({
+    child,
+    onEdit,
+    onMove,
+    onRemove,
+}: {
+    child: Child;
+    onEdit: (child: Child) => void;
+    onMove: (child: Child) => void;
+    onRemove: (child: Child) => void;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>
+                    {child.first_name}{' '}
+                    {child.last_name}
+                </CardTitle>
+                <CardDescription>
+                    Ages {child.age_group}
+                    {child.class_name
+                        ? ` · ${child.class_name}`
+                        : ''}
+                    {child.date_of_birth
+                        ? ` · Born ${child.date_of_birth}`
+                        : ''}
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex justify-end gap-2">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(child)}
+                >
+                    <Pencil className="size-4" />
+                    Edit
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onMove(child)}
+                >
+                    <ArrowRightLeft className="size-4" />
+                    Move
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onRemove(child)}
+                    aria-label={`Remove ${child.first_name}`}
+                >
+                    <Trash2 className="size-4 text-destructive" />
+                </Button>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Account moderation status and the suspend/close/reinstate controls. */
+function AccountStatusCard({
+    member,
+    onModerate,
+    onReinstate,
+}: {
+    member: Member;
+    onModerate: (action: 'suspend' | 'close') => void;
+    onReinstate: () => void;
+}) {
+    if (!(member.can_moderate || member.is_suspended || member.is_deactivated)) {
+        return null;
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">
+                    Account status
+                </CardTitle>
+                <CardDescription>
+                    {member.is_deactivated
+                        ? 'This account is closed.'
+                        : member.is_suspended
+                          ? `Suspended until ${member.suspended_until ?? '—'}.`
+                          : 'This account is active.'}
+                </CardDescription>
+            </CardHeader>
+            {member.can_moderate && (
+                <CardContent className="flex flex-wrap gap-2">
+                    {!member.is_suspended &&
+                        !member.is_deactivated && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    onModerate('suspend')
                                 }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <Ban className="size-4" />
+                                Suspend
+                            </Button>
+                        )}
+                    {!member.is_deactivated && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                                onModerate('close')
+                            }
+                        >
+                            <ShieldX className="size-4 text-destructive" />
+                            Close account
+                        </Button>
+                    )}
+                    {(member.is_suspended ||
+                        member.is_deactivated) && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onReinstate}
+                        >
+                            <RotateCcw className="size-4" />
+                            Reinstate
+                        </Button>
+                    )}
+                </CardContent>
+            )}
+        </Card>
+    );
+}
+
+/** Timeline of past moderation decisions on the account. */
+function ModerationHistoryCard({ history }: { history: ModerationEntry[] }) {
+    if (history.length === 0) {
+        return null;
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">
+                    Moderation history
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+                <ul className="divide-y">
+                    {history.map((entry) => (
+                        <li
+                            key={entry.id}
+                            className="space-y-1 p-3 text-sm"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-medium">
+                                    {entry.action_label}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                    {entry.at}
+                                </span>
+                            </div>
+                            {entry.reason && (
+                                <p className="text-xs text-muted-foreground">
+                                    {entry.reason}
+                                </p>
+                            )}
+                            <p className="text-xs text-muted-foreground">
+                                {entry.actor}
+                                {entry.ends_at
+                                    ? ` · until ${entry.ends_at}`
+                                    : ''}
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Recent change log for the member and their children. */
+function RecentActivityCard({ activities }: { activities: Activity[] }) {
+    return (
+        <>
+            <h2 className="text-lg font-medium">Recent activity</h2>
+            <Card>
+                <CardContent className="p-0">
+                    {activities.length === 0 ? (
+                        <p className="p-4 text-sm text-muted-foreground">
+                            No changes recorded yet.
+                        </p>
+                    ) : (
+                        <ul className="divide-y">
+                            {activities.map((activity, index) => (
+                                <li
+                                    key={index}
+                                    className="space-y-1 p-3 text-sm"
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-medium">
+                                            {ACTIVITY_LABELS[
+                                                activity.action
+                                            ] ?? activity.action}
+                                        </span>
+                                        <Badge variant="secondary">
+                                            {activity.subject}
+                                        </Badge>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground">
+                                        {activity.actor} ·{' '}
+                                        {activity.at}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+        </>
+    );
+}
+
+/** Create or edit a child profile under the member's account. */
+function ChildFormDialog({
+    open,
+    onOpenChange,
+    editing,
+    member,
+    classes,
+    form,
+    onSubmit,
+}: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    editing: Child | null;
+    member: Member;
+    classes: ClassOption[];
+    form: InertiaForm<ChildForm>;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        {editing ? 'Edit child' : 'Add a child'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        This profile is added under {member.name}&apos;s
+                        account.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-2">
+                            <Label htmlFor="first_name">First name *</Label>
+                            <Input
+                                id="first_name"
+                                value={form.data.first_name}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'first_name',
+                                        e.target.value,
+                                    )
+                                }
                                 required
                             />
-                            {closeForm.errors.reason && (
+                            {form.errors.first_name && (
                                 <p className="text-sm text-destructive">
-                                    {closeForm.errors.reason}
+                                    {form.errors.first_name}
                                 </p>
                             )}
                         </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="last_name">Last name *</Label>
+                            <Input
+                                id="last_name"
+                                value={form.data.last_name}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'last_name',
+                                        e.target.value,
+                                    )
+                                }
+                                required
+                            />
+                            {form.errors.last_name && (
+                                <p className="text-sm text-destructive">
+                                    {form.errors.last_name}
+                                </p>
+                            )}
+                        </div>
+                    </div>
 
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setModerating(null)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                variant="destructive"
-                                disabled={closeForm.processing}
-                            >
-                                Close account
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-        </>
+                    <div className="grid gap-2">
+                        <Label htmlFor="date_of_birth">
+                            Date of birth *
+                        </Label>
+                        <Input
+                            id="date_of_birth"
+                            type="date"
+                            value={form.data.date_of_birth}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                form.setData('date_of_birth', value);
+                                // Pre-fill the age-matching class; staff can
+                                // still override it below.
+                                const suggested = suggestClass(
+                                    classes,
+                                    value,
+                                );
+                                form.setData(
+                                    'class_id',
+                                    suggested ? String(suggested.id) : '',
+                                );
+                            }}
+                            required
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            The age group is assigned automatically.
+                            Children must be 5 to 16 years old.
+                        </p>
+                        {form.errors.date_of_birth && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.date_of_birth}
+                            </p>
+                        )}
+                    </div>
+
+                    <ClassPicker
+                        classes={classes}
+                        dateOfBirth={form.data.date_of_birth}
+                        value={form.data.class_id}
+                        onChange={(value) =>
+                            form.setData('class_id', value)
+                        }
+                        error={form.errors.class_id}
+                        allowOverride
+                    />
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="whatsapp">Child WhatsApp</Label>
+                        <Input
+                            id="whatsapp"
+                            type="tel"
+                            value={form.data.whatsapp}
+                            onChange={(e) =>
+                                form.setData('whatsapp', e.target.value)
+                            }
+                        />
+                        {form.errors.whatsapp && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.whatsapp}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="notes">Notes</Label>
+                        <textarea
+                            id="notes"
+                            rows={3}
+                            value={form.data.notes}
+                            onChange={(e) =>
+                                form.setData('notes', e.target.value)
+                            }
+                            className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {editing ? 'Save changes' : 'Add child'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/** Reassign a child's class, notifying the parent of the change. */
+function MoveClassDialog({
+    child,
+    classes,
+    form,
+    onClose,
+    onSubmit,
+}: {
+    child: Child | null;
+    classes: ClassOption[];
+    form: InertiaForm<MoveForm>;
+    onClose: () => void;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog
+            open={child !== null}
+            onOpenChange={(value) => !value && onClose()}
+        >
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        Move {child?.first_name} to another class
+                    </DialogTitle>
+                    <DialogDescription>
+                        {child?.class_name
+                            ? `Currently in ${child.class_name}.`
+                            : 'Not currently assigned to a class.'}{' '}
+                        The parent is notified of the change.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <ClassPicker
+                        classes={classes}
+                        dateOfBirth={child?.date_of_birth ?? ''}
+                        value={form.data.class_id}
+                        onChange={(value) =>
+                            form.setData('class_id', value)
+                        }
+                        error={form.errors.class_id}
+                        allowOverride
+                    />
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            disabled={form.processing}
+                        >
+                            Move child
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/** Suspend the member's account for a set duration. */
+function SuspendDialog({
+    open,
+    member,
+    form,
+    onClose,
+    onSubmit,
+}: {
+    open: boolean;
+    member: Member;
+    form: InertiaForm<SuspendForm>;
+    onClose: () => void;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog
+            open={open}
+            onOpenChange={(value) => !value && onClose()}
+        >
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Suspend {member.name}</DialogTitle>
+                    <DialogDescription>
+                        The member is signed out and blocked until the
+                        suspension expires.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="suspend-reason">Reason *</Label>
+                        <textarea
+                            id="suspend-reason"
+                            rows={3}
+                            value={form.data.reason}
+                            onChange={(e) =>
+                                form.setData(
+                                    'reason',
+                                    e.target.value,
+                                )
+                            }
+                            className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            required
+                        />
+                        {form.errors.reason && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.reason}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="suspend-duration">
+                            Duration (days) *
+                        </Label>
+                        <Input
+                            id="suspend-duration"
+                            type="number"
+                            min={1}
+                            max={365}
+                            value={form.data.duration_days}
+                            onChange={(e) =>
+                                form.setData(
+                                    'duration_days',
+                                    e.target.value,
+                                )
+                            }
+                            required
+                        />
+                        {form.errors.duration_days && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.duration_days}
+                            </p>
+                        )}
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            disabled={form.processing}
+                        >
+                            Suspend account
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/** Close (deactivate) the member's account, retaining data per policy. */
+function CloseAccountDialog({
+    open,
+    member,
+    form,
+    onClose,
+    onSubmit,
+}: {
+    open: boolean;
+    member: Member;
+    form: InertiaForm<CloseForm>;
+    onClose: () => void;
+    onSubmit: (event: React.FormEvent) => void;
+}) {
+    return (
+        <Dialog
+            open={open}
+            onOpenChange={(value) => !value && onClose()}
+        >
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        Close {member.name}&apos;s account
+                    </DialogTitle>
+                    <DialogDescription>
+                        The account is deactivated and cannot sign in. Data
+                        is retained per policy.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="close-reason">Reason *</Label>
+                        <textarea
+                            id="close-reason"
+                            rows={3}
+                            value={form.data.reason}
+                            onChange={(e) =>
+                                form.setData('reason', e.target.value)
+                            }
+                            className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            required
+                        />
+                        {form.errors.reason && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.reason}
+                            </p>
+                        )}
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            variant="destructive"
+                            disabled={form.processing}
+                        >
+                            Close account
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

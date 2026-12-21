@@ -125,227 +125,282 @@ export default function AdminHabits() {
             <Head title="Habits" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Habits
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Daily tasks students tick off, assigned to classes.
-                        </p>
-                    </div>
-                    <Button onClick={openCreate}>
-                        <Plus className="size-4" />
-                        New habit
-                    </Button>
-                </div>
+                <HabitsHeader onCreate={openCreate} />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{habits.length} habits</CardTitle>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b text-left text-muted-foreground">
-                                    <th className="py-2 pr-4 font-medium">
-                                        Habit
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Classes
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Order
-                                    </th>
-                                    <th className="py-2 font-medium">
-                                        <span className="sr-only">Actions</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {habits.map((row) => (
-                                    <tr
-                                        key={row.id}
-                                        className="border-b last:border-0"
-                                    >
-                                        <td className="py-3 pr-4">
-                                            <div className="font-medium">
-                                                {row.name}
-                                            </div>
-                                            {row.description && (
-                                                <div className="text-xs text-muted-foreground">
-                                                    {row.description}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {row.class_names.length === 0 ? (
-                                                <span className="text-muted-foreground">
-                                                    Unassigned
-                                                </span>
-                                            ) : (
-                                                <div className="flex flex-wrap gap-1">
-                                                    {row.class_names.map(
-                                                        (name) => (
-                                                            <Badge
-                                                                key={name}
-                                                                variant="secondary"
-                                                            >
-                                                                {name}
-                                                            </Badge>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            )}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {row.sort_order}
-                                        </td>
-                                        <td className="py-3 text-right">
-                                            <div className="flex justify-end gap-2">
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        openEdit(row)
-                                                    }
-                                                >
-                                                    <Pencil className="size-4" />
-                                                    Edit
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => remove(row)}
-                                                    aria-label={`Delete ${row.name}`}
-                                                >
-                                                    <Trash2 className="size-4 text-destructive" />
-                                                </Button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {habits.length === 0 && (
-                                    <tr>
-                                        <td
-                                            colSpan={4}
-                                            className="py-6 text-center text-muted-foreground"
-                                        >
-                                            No habits yet.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </CardContent>
-                </Card>
+                <HabitsTable
+                    habits={habits}
+                    onEdit={openEdit}
+                    onRemove={remove}
+                />
             </div>
 
             {/* Create / edit habit dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>
-                            {editing ? 'Edit habit' : 'New habit'}
-                        </DialogTitle>
-                        <DialogDescription>
-                            Assign the habit to the classes that should see it.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submit} className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="habit-name">Name *</Label>
-                            <Input
-                                id="habit-name"
-                                value={form.data.name}
-                                onChange={(e) =>
-                                    form.setData('name', e.target.value)
-                                }
-                                required
-                            />
-                            {form.errors.name && (
-                                <p className="text-sm text-destructive">
-                                    {form.errors.name}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="habit-description">
-                                Description
-                            </Label>
-                            <textarea
-                                id="habit-description"
-                                rows={2}
-                                value={form.data.description}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'description',
-                                        e.target.value,
-                                    )
-                                }
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="habit-order">Sort order</Label>
-                            <Input
-                                id="habit-order"
-                                type="number"
-                                min={0}
-                                value={form.data.sort_order}
-                                onChange={(e) =>
-                                    form.setData('sort_order', e.target.value)
-                                }
-                            />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label>Classes</Label>
-                            {classes.length === 0 && (
-                                <p className="text-xs text-muted-foreground">
-                                    No classes have been created yet.
-                                </p>
-                            )}
-                            {classes.map((option) => (
-                                <label
-                                    key={option.id}
-                                    className="flex items-center gap-2 text-sm"
-                                >
-                                    <Checkbox
-                                        checked={form.data.class_ids.includes(
-                                            option.id,
-                                        )}
-                                        onCheckedChange={(value) =>
-                                            toggleClass(
-                                                option.id,
-                                                value === true,
-                                            )
-                                        }
-                                    />
-                                    {option.name}
-                                </label>
-                            ))}
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button type="submit" disabled={form.processing}>
-                                {editing ? 'Save changes' : 'Create habit'}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <HabitDialog
+                open={open}
+                editing={editing}
+                classes={classes}
+                form={form}
+                onOpenChange={setOpen}
+                onSubmit={submit}
+                onToggleClass={toggleClass}
+            />
         </>
+    );
+}
+
+/** Page heading and the "New habit" action. */
+function HabitsHeader({ onCreate }: { onCreate: () => void }) {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                    Habits
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Daily tasks students tick off, assigned to classes.
+                </p>
+            </div>
+            <Button onClick={onCreate}>
+                <Plus className="size-4" />
+                New habit
+            </Button>
+        </div>
+    );
+}
+
+/** Habit table listing every habit with edit and delete actions. */
+function HabitsTable({
+    habits,
+    onEdit,
+    onRemove,
+}: {
+    habits: HabitRow[];
+    onEdit: (row: HabitRow) => void;
+    onRemove: (row: HabitRow) => void;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{habits.length} habits</CardTitle>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b text-left text-muted-foreground">
+                            <th className="py-2 pr-4 font-medium">
+                                Habit
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                Classes
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                Order
+                            </th>
+                            <th className="py-2 font-medium">
+                                <span className="sr-only">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {habits.map((row) => (
+                            <tr
+                                key={row.id}
+                                className="border-b last:border-0"
+                            >
+                                <td className="py-3 pr-4">
+                                    <div className="font-medium">
+                                        {row.name}
+                                    </div>
+                                    {row.description && (
+                                        <div className="text-xs text-muted-foreground">
+                                            {row.description}
+                                        </div>
+                                    )}
+                                </td>
+                                <td className="py-3 pr-4">
+                                    {row.class_names.length === 0 ? (
+                                        <span className="text-muted-foreground">
+                                            Unassigned
+                                        </span>
+                                    ) : (
+                                        <div className="flex flex-wrap gap-1">
+                                            {row.class_names.map(
+                                                (name) => (
+                                                    <Badge
+                                                        key={name}
+                                                        variant="secondary"
+                                                    >
+                                                        {name}
+                                                    </Badge>
+                                                ),
+                                            )}
+                                        </div>
+                                    )}
+                                </td>
+                                <td className="py-3 pr-4">
+                                    {row.sort_order}
+                                </td>
+                                <td className="py-3 text-right">
+                                    <div className="flex justify-end gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => onEdit(row)}
+                                        >
+                                            <Pencil className="size-4" />
+                                            Edit
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => onRemove(row)}
+                                            aria-label={`Delete ${row.name}`}
+                                        >
+                                            <Trash2 className="size-4 text-destructive" />
+                                        </Button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                        {habits.length === 0 && (
+                            <tr>
+                                <td
+                                    colSpan={4}
+                                    className="py-6 text-center text-muted-foreground"
+                                >
+                                    No habits yet.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** Create / edit habit dialog with the habit form and class assignment. */
+function HabitDialog({
+    open,
+    editing,
+    classes,
+    form,
+    onOpenChange,
+    onSubmit,
+    onToggleClass,
+}: {
+    open: boolean;
+    editing: HabitRow | null;
+    classes: ClassOption[];
+    form: ReturnType<typeof useForm<HabitForm>>;
+    onOpenChange: (open: boolean) => void;
+    onSubmit: (event: React.FormEvent) => void;
+    onToggleClass: (id: number, checked: boolean) => void;
+}) {
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>
+                        {editing ? 'Edit habit' : 'New habit'}
+                    </DialogTitle>
+                    <DialogDescription>
+                        Assign the habit to the classes that should see it.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form onSubmit={onSubmit} className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="habit-name">Name *</Label>
+                        <Input
+                            id="habit-name"
+                            value={form.data.name}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
+                            required
+                        />
+                        {form.errors.name && (
+                            <p className="text-sm text-destructive">
+                                {form.errors.name}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="habit-description">
+                            Description
+                        </Label>
+                        <textarea
+                            id="habit-description"
+                            rows={2}
+                            value={form.data.description}
+                            onChange={(e) =>
+                                form.setData(
+                                    'description',
+                                    e.target.value,
+                                )
+                            }
+                            className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="habit-order">Sort order</Label>
+                        <Input
+                            id="habit-order"
+                            type="number"
+                            min={0}
+                            value={form.data.sort_order}
+                            onChange={(e) =>
+                                form.setData('sort_order', e.target.value)
+                            }
+                        />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label>Classes</Label>
+                        {classes.length === 0 && (
+                            <p className="text-xs text-muted-foreground">
+                                No classes have been created yet.
+                            </p>
+                        )}
+                        {classes.map((option) => (
+                            <label
+                                key={option.id}
+                                className="flex items-center gap-2 text-sm"
+                            >
+                                <Checkbox
+                                    checked={form.data.class_ids.includes(
+                                        option.id,
+                                    )}
+                                    onCheckedChange={(value) =>
+                                        onToggleClass(
+                                            option.id,
+                                            value === true,
+                                        )
+                                    }
+                                />
+                                {option.name}
+                            </label>
+                        ))}
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => onOpenChange(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {editing ? 'Save changes' : 'Create habit'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

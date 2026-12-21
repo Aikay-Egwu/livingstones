@@ -59,156 +59,197 @@ export default function AdminTransitions({
             <Head title="Transitions" />
 
             <div className="flex flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Class transitions
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Children who have outgrown their class and the moves
-                        awaiting your review.
-                    </p>
-                </div>
+                <TransitionsHeader />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>
-                            {proposals.length} awaiting review
-                        </CardTitle>
-                        <CardDescription>
-                            Approving a proposal moves the child and notifies
-                            their parent.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b text-left text-muted-foreground">
-                                    <th className="py-2 pr-4 font-medium">
-                                        Child
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        Parent
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        From
-                                    </th>
-                                    <th className="py-2 pr-4 font-medium">
-                                        To
-                                    </th>
-                                    <th className="py-2 font-medium">
-                                        <span className="sr-only">Actions</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {proposals.map((proposal) => (
-                                    <tr
-                                        key={proposal.id}
-                                        className="border-b last:border-0"
-                                    >
-                                        <td className="py-3 pr-4 font-medium">
-                                            {proposal.child_name ?? '—'}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {proposal.parent_name ?? '—'}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {proposal.from_class_name ?? '—'}
-                                        </td>
-                                        <td className="py-3 pr-4">
-                                            {proposal.to_class_name ?? '—'}
-                                        </td>
-                                        <td className="py-3 text-right">
-                                            <div className="flex justify-end gap-2">
-                                                <Button
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        decide(
-                                                            proposal.id,
-                                                            'approve',
-                                                        )
-                                                    }
-                                                >
-                                                    <Check className="size-4" />
-                                                    Approve
-                                                </Button>
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        decide(
-                                                            proposal.id,
-                                                            'reject',
-                                                        )
-                                                    }
-                                                >
-                                                    <X className="size-4" />
-                                                    Reject
-                                                </Button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {proposals.length === 0 && (
-                                    <tr>
-                                        <td
-                                            colSpan={5}
-                                            className="py-6 text-center text-muted-foreground"
-                                        >
-                                            No transitions awaiting review.
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </CardContent>
-                </Card>
+                <PendingProposalsCard
+                    proposals={proposals}
+                    onDecide={decide}
+                />
 
-                <div className="space-y-4">
-                    <h2 className="text-lg font-medium">Recent decisions</h2>
-                    <Card>
-                        <CardContent className="p-0">
-                            {history.length === 0 ? (
-                                <p className="p-4 text-sm text-muted-foreground">
-                                    No decisions recorded yet.
-                                </p>
-                            ) : (
-                                <ul className="divide-y">
-                                    {history.map((proposal) => (
-                                        <li
-                                            key={proposal.id}
-                                            className="flex items-center justify-between gap-3 p-3 text-sm"
-                                        >
-                                            <span className="font-medium">
-                                                {proposal.child_name ?? '—'}
-                                                <span className="font-normal text-muted-foreground">
-                                                    {' '}
-                                                    ·{' '}
-                                                    {proposal.from_class_name ??
-                                                        '—'}{' '}
-                                                    →{' '}
-                                                    {proposal.to_class_name ??
-                                                        '—'}
-                                                </span>
-                                            </span>
-                                            <Badge
-                                                variant={
-                                                    STATUS[proposal.status]
-                                                        ?.variant ?? 'secondary'
-                                                }
-                                            >
-                                                {STATUS[proposal.status]
-                                                    ?.label ?? proposal.status}
-                                            </Badge>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </CardContent>
-                    </Card>
-                </div>
+                <RecentDecisions history={history} />
             </div>
         </>
+    );
+}
+
+/** Page heading and subtitle for the transitions review queue. */
+function TransitionsHeader() {
+    return (
+        <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+                Class transitions
+            </h1>
+            <p className="text-sm text-muted-foreground">
+                Children who have outgrown their class and the moves
+                awaiting your review.
+            </p>
+        </div>
+    );
+}
+
+/** Card listing pending class-move proposals with their review actions. */
+function PendingProposalsCard({
+    proposals,
+    onDecide,
+}: {
+    proposals: Proposal[];
+    onDecide: (id: number, decision: 'approve' | 'reject') => void;
+}) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>
+                    {proposals.length} awaiting review
+                </CardTitle>
+                <CardDescription>
+                    Approving a proposal moves the child and notifies
+                    their parent.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="border-b text-left text-muted-foreground">
+                            <th className="py-2 pr-4 font-medium">
+                                Child
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                Parent
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                From
+                            </th>
+                            <th className="py-2 pr-4 font-medium">
+                                To
+                            </th>
+                            <th className="py-2 font-medium">
+                                <span className="sr-only">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {proposals.map((proposal) => (
+                            <ProposalRow
+                                key={proposal.id}
+                                proposal={proposal}
+                                onDecide={onDecide}
+                            />
+                        ))}
+                        {proposals.length === 0 && (
+                            <tr>
+                                <td
+                                    colSpan={5}
+                                    className="py-6 text-center text-muted-foreground"
+                                >
+                                    No transitions awaiting review.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </CardContent>
+        </Card>
+    );
+}
+
+/** A single proposal table row with approve and reject actions. */
+function ProposalRow({
+    proposal,
+    onDecide,
+}: {
+    proposal: Proposal;
+    onDecide: (id: number, decision: 'approve' | 'reject') => void;
+}) {
+    return (
+        <tr className="border-b last:border-0">
+            <td className="py-3 pr-4 font-medium">
+                {proposal.child_name ?? '—'}
+            </td>
+            <td className="py-3 pr-4">
+                {proposal.parent_name ?? '—'}
+            </td>
+            <td className="py-3 pr-4">
+                {proposal.from_class_name ?? '—'}
+            </td>
+            <td className="py-3 pr-4">
+                {proposal.to_class_name ?? '—'}
+            </td>
+            <td className="py-3 text-right">
+                <div className="flex justify-end gap-2">
+                    <Button
+                        size="sm"
+                        onClick={() => onDecide(proposal.id, 'approve')}
+                    >
+                        <Check className="size-4" />
+                        Approve
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onDecide(proposal.id, 'reject')}
+                    >
+                        <X className="size-4" />
+                        Reject
+                    </Button>
+                </div>
+            </td>
+        </tr>
+    );
+}
+
+/** Recently decided class moves with their resulting status badges. */
+function RecentDecisions({ history }: { history: Proposal[] }) {
+    return (
+        <div className="space-y-4">
+            <h2 className="text-lg font-medium">Recent decisions</h2>
+            <Card>
+                <CardContent className="p-0">
+                    {history.length === 0 ? (
+                        <p className="p-4 text-sm text-muted-foreground">
+                            No decisions recorded yet.
+                        </p>
+                    ) : (
+                        <ul className="divide-y">
+                            {history.map((proposal) => (
+                                <DecisionItem
+                                    key={proposal.id}
+                                    proposal={proposal}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
+
+/** A single past decision shown in the "Recent decisions" list. */
+function DecisionItem({ proposal }: { proposal: Proposal }) {
+    return (
+        <li className="flex items-center justify-between gap-3 p-3 text-sm">
+            <span className="font-medium">
+                {proposal.child_name ?? '—'}
+                <span className="font-normal text-muted-foreground">
+                    {' '}
+                    ·{' '}
+                    {proposal.from_class_name ??
+                        '—'}{' '}
+                    →{' '}
+                    {proposal.to_class_name ??
+                        '—'}
+                </span>
+            </span>
+            <Badge
+                variant={
+                    STATUS[proposal.status]
+                        ?.variant ?? 'secondary'
+                }
+            >
+                {STATUS[proposal.status]
+                    ?.label ?? proposal.status}
+            </Badge>
+        </li>
     );
 }
 
