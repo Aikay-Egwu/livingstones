@@ -25,10 +25,17 @@ class DatabaseSeeder extends Seeder
     {
         // Administrative and staff accounts for the admin console.
         $admin = User::factory()->admin()->create([
-            'name' => 'Living Stones Admin',
-            'email' => 'admin@livingstoneministry.co.uk',
+            'name' => 'Ikenna Egwu',
+            'email' => 'justaikay@gmail.com',
             'phone' => '07925563838',
             'whatsapp' => '07925563838',
+            'location' => 'Sunderland',
+        ]);
+        $admin = User::factory()->admin()->create([
+            'name' => 'Temidayo Fayemi',
+            'email' => 'eunydee18@gmail.com',
+            'phone' => '+447752597317',
+            'whatsapp' => '+447752597317',
             'location' => 'Sunderland',
         ]);
 
