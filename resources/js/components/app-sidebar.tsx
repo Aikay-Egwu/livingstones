@@ -7,6 +7,7 @@ import {
     ClipboardList,
     CreditCard,
     Gauge,
+    GraduationCap,
     HeartHandshake,
     LayoutGrid,
     ListChecks,
@@ -75,6 +76,18 @@ const paymentsNavItems: NavItem[] = [
 
 export function AppSidebar() {
     const { can } = usePage().props;
+    // Student records live beside Members for administrators who can open them.
+    const administrationNavItems = can.managePayments
+        ? [
+              ...adminNavItems.slice(0, 3),
+              {
+                  title: 'Students',
+                  href: '/admin/students',
+                  icon: GraduationCap,
+              },
+              ...adminNavItems.slice(3),
+          ]
+        : adminNavItems;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -93,7 +106,10 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavMain items={memberNavItems} label="Member Portal" />
                 {can.manageContent && (
-                    <NavMain items={adminNavItems} label="Administration" />
+                    <NavMain
+                        items={administrationNavItems}
+                        label="Administration"
+                    />
                 )}
                 {can.manageAdmins && (
                     <NavMain items={adminOnlyNavItems} label="Administrator" />

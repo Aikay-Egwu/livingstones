@@ -30,6 +30,7 @@ type ChildPayment = {
     status: string;
     status_label: string;
     paid_at: string | null;
+    billing_month_label: string | null;
     receipt_url: string | null;
 };
 
@@ -146,9 +147,7 @@ export default function PortalPayments({
 function PaymentsHeader() {
     return (
         <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-                Payments
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Payments</h1>
             <p className="text-sm text-muted-foreground">
                 Pay for your children&apos;s programmes and manage your saved
                 cards.
@@ -192,9 +191,8 @@ function PaymentsDisabledCard() {
         <Card>
             <CardContent className="pt-6">
                 <p className="text-sm text-muted-foreground">
-                    Card payments are not enabled yet. Please
-                    contact us and we will help you arrange your
-                    contribution.
+                    Card payments are not enabled yet. Please contact us and we
+                    will help you arrange your contribution.
                 </p>
             </CardContent>
         </Card>
@@ -220,19 +218,13 @@ function MakePaymentCard({
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form
-                    onSubmit={onSubmit}
-                    className="grid gap-4 sm:max-w-lg"
-                >
+                <form onSubmit={onSubmit} className="grid gap-4 sm:max-w-lg">
                     <div className="grid gap-2">
                         <Label htmlFor="child_id">Child</Label>
                         <Select
                             value={String(form.data.child_id)}
                             onValueChange={(value) =>
-                                form.setData(
-                                    'child_id',
-                                    Number(value),
-                                )
+                                form.setData('child_id', Number(value))
                             }
                         >
                             <SelectTrigger id="child_id">
@@ -264,9 +256,7 @@ function MakePaymentCard({
                                 onValueChange={(value) =>
                                     form.setData(
                                         'type',
-                                        value as
-                                            | 'one_time'
-                                            | 'recurring',
+                                        value as 'one_time' | 'recurring',
                                     )
                                 }
                             >
@@ -299,10 +289,7 @@ function MakePaymentCard({
                                 step="0.01"
                                 value={form.data.amount}
                                 onChange={(e) =>
-                                    form.setData(
-                                        'amount',
-                                        e.target.value,
-                                    )
+                                    form.setData('amount', e.target.value)
                                 }
                                 required
                             />
@@ -348,11 +335,7 @@ function SavedCardsCard({
                     </CardDescription>
                 </div>
                 {configured && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={onAddCard}
-                    >
+                    <Button variant="outline" size="sm" onClick={onAddCard}>
                         <CreditCard className="size-4" />
                         Add card
                     </Button>
@@ -380,21 +363,14 @@ function SavedCardRow({ method }: { method: PaymentMethod }) {
             <div className="flex items-center gap-3">
                 <CreditCard className="size-4 text-muted-foreground" />
                 <div>
-                    <p className="font-medium">
-                        {method.label}
-                    </p>
+                    <p className="font-medium">{method.label}</p>
                     <p className="text-xs text-muted-foreground">
-                        Expires{' '}
-                        {String(
-                            method.exp_month,
-                        ).padStart(2, '0')}
-                        /{method.exp_year}
+                        Expires {String(method.exp_month).padStart(2, '0')}/
+                        {method.exp_year}
                     </p>
                 </div>
                 {method.is_default && (
-                    <Badge variant="secondary">
-                        Default
-                    </Badge>
+                    <Badge variant="secondary">Default</Badge>
                 )}
             </div>
             <div className="flex items-center gap-2">
@@ -420,10 +396,9 @@ function SavedCardRow({ method }: { method: PaymentMethod }) {
                     variant="ghost"
                     size="sm"
                     onClick={() =>
-                        router.delete(
-                            `/portal/payments/cards/${method.id}`,
-                            { preserveScroll: true },
-                        )
+                        router.delete(`/portal/payments/cards/${method.id}`, {
+                            preserveScroll: true,
+                        })
                     }
                 >
                     <Trash2 className="size-4" />
@@ -451,26 +426,24 @@ function ChildPaymentsCard({ child }: { child: Child }) {
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b text-left text-muted-foreground">
-                                <th className="py-2 pr-4 font-medium">
-                                    Date
-                                </th>
-                                <th className="py-2 pr-4 font-medium">
-                                    Type
-                                </th>
+                                <th className="py-2 pr-4 font-medium">Date</th>
+                                <th className="py-2 pr-4 font-medium">For</th>
+                                <th className="py-2 pr-4 font-medium">Type</th>
                                 <th className="py-2 pr-4 font-medium">
                                     Amount
                                 </th>
                                 <th className="py-2 pr-4 font-medium">
                                     Status
                                 </th>
-                                <th className="py-2 font-medium">
-                                    Receipt
-                                </th>
+                                <th className="py-2 font-medium">Receipt</th>
                             </tr>
                         </thead>
                         <tbody>
                             {child.payments.map((payment) => (
-                                <PaymentRow key={payment.id} payment={payment} />
+                                <PaymentRow
+                                    key={payment.id}
+                                    payment={payment}
+                                />
                             ))}
                         </tbody>
                     </table>
@@ -484,23 +457,16 @@ function ChildPaymentsCard({ child }: { child: Child }) {
 function PaymentRow({ payment }: { payment: ChildPayment }) {
     return (
         <tr className="border-b last:border-0">
+            <td className="py-3 pr-4">{payment.paid_at ?? '—'}</td>
+            <td className="py-3 pr-4">{payment.billing_month_label ?? '—'}</td>
+            <td className="py-3 pr-4">{payment.type_label}</td>
             <td className="py-3 pr-4">
-                {payment.paid_at ?? '—'}
-            </td>
-            <td className="py-3 pr-4">
-                {payment.type_label}
-            </td>
-            <td className="py-3 pr-4">
-                {payment.currency}{' '}
-                {payment.amount}
+                {payment.currency} {payment.amount}
             </td>
             <td className="py-3 pr-4">
                 <Badge
                     variant={
-                        payment.status ===
-                        'succeeded'
-                            ? 'default'
-                            : 'secondary'
+                        payment.status === 'succeeded' ? 'default' : 'secondary'
                     }
                 >
                     {payment.status_label}
@@ -509,9 +475,7 @@ function PaymentRow({ payment }: { payment: ChildPayment }) {
             <td className="py-3">
                 {payment.receipt_url ? (
                     <Link
-                        href={
-                            payment.receipt_url
-                        }
+                        href={payment.receipt_url}
                         className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
                     >
                         <Receipt className="size-4" />

@@ -3,9 +3,15 @@ import { Plus, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/components/admin/card';
 import {
     Dialog,
     DialogContent,
@@ -101,7 +107,7 @@ export default function AdminUsers() {
         <>
             <Head title="Team" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <UsersHeader onInvite={() => setOpen(true)} />
 
                 {(errors.member || errors.role) && (
@@ -141,21 +147,16 @@ export default function AdminUsers() {
 /** Page heading and the "Invite member" action. */
 function UsersHeader({ onInvite }: { onInvite: () => void }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Team
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Invite staff and administrators, and manage their
-                    access.
-                </p>
-            </div>
-            <Button onClick={onInvite}>
-                <UserPlus className="size-4" />
-                Invite member
-            </Button>
-        </div>
+        <AdminPageHeader
+            title="Team"
+            description="Invite staff and administrators, and manage their access."
+            actions={
+                <Button onClick={onInvite}>
+                    <UserPlus className="size-4" />
+                    Invite member
+                </Button>
+            }
+        />
     );
 }
 
@@ -210,15 +211,9 @@ function TeamTable({
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b text-left text-muted-foreground">
-                            <th className="py-2 pr-4 font-medium">
-                                Name
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                Role
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                Invited
-                            </th>
+                            <th className="py-2 pr-4 font-medium">Name</th>
+                            <th className="py-2 pr-4 font-medium">Role</th>
+                            <th className="py-2 pr-4 font-medium">Invited</th>
                             <th className="py-2 font-medium">
                                 <span className="sr-only">Actions</span>
                             </th>
@@ -246,7 +241,7 @@ function TeamTable({
                                         }
                                     >
                                         <SelectTrigger
-                                            className="w-36"
+                                            className="w-44"
                                             aria-label={`Role for ${member.name}`}
                                         >
                                             <SelectValue />
@@ -266,10 +261,7 @@ function TeamTable({
                                 <td className="py-3 pr-4">
                                     {member.invited_at ? (
                                         <Badge variant="secondary">
-                                            {member.invited_at.slice(
-                                                0,
-                                                10,
-                                            )}
+                                            {member.invited_at.slice(0, 10)}
                                         </Badge>
                                     ) : (
                                         '—'
@@ -324,8 +316,8 @@ function InviteDialog({
                 <DialogHeader>
                     <DialogTitle>Invite a team member</DialogTitle>
                     <DialogDescription>
-                        They will receive an email with a link to set their
-                        own password.
+                        They will receive an email with a link to set their own
+                        password.
                     </DialogDescription>
                 </DialogHeader>
 

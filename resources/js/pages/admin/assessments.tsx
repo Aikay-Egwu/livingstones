@@ -4,6 +4,7 @@ import {
     ArrowUp,
     Eye,
     EyeOff,
+    ListChecks,
     Pencil,
     Plus,
     Trash2,
@@ -11,7 +12,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -19,7 +22,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -227,7 +230,7 @@ export default function AdminAssessments() {
         <>
             <Head title="Assessments" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <AssessmentsHeader
                     onCreate={openCreate}
                     disabled={teachings.length === 0}
@@ -267,31 +270,27 @@ function AssessmentsHeader({
     disabled: boolean;
 }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Assessments
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Attach questions to a teaching for parents to complete.
-                </p>
-            </div>
-            <Button onClick={onCreate} disabled={disabled}>
-                <Plus className="size-4" />
-                New assessment
-            </Button>
-        </div>
+        <AdminPageHeader
+            title="Assessments"
+            description="Attach questions to a teaching for parents to complete."
+            actions={
+                <Button onClick={onCreate} disabled={disabled}>
+                    <Plus className="size-4" />
+                    New assessment
+                </Button>
+            }
+        />
     );
 }
 
 /** Placeholder shown when there are no assessments yet. */
 function AssessmentsEmptyState() {
     return (
-        <Card>
-            <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                No assessments yet. Create one to start building questions.
-            </CardContent>
-        </Card>
+        <AdminEmptyState
+            icon={ListChecks}
+            title="No assessments yet"
+            description="Create one to start building questions."
+        />
     );
 }
 
@@ -424,9 +423,7 @@ function AssessmentCardHeader({ assessment }: { assessment: Assessment }) {
             </div>
             <div className="flex items-center gap-2">
                 <Badge
-                    variant={
-                        assessment.is_published ? 'default' : 'secondary'
-                    }
+                    variant={assessment.is_published ? 'default' : 'secondary'}
                 >
                     {assessment.is_published ? 'Published' : 'Draft'}
                 </Badge>
@@ -492,8 +489,17 @@ function AssessmentQuestionsList({
     const typeLabel = (type: QuestionType) =>
         questionTypes.find((option) => option.value === type)?.label ?? type;
 
+    if (assessment.questions.length === 0) {
+        return (
+            <AdminEmptyState
+                title="No questions yet"
+                description="Add a question to build this assessment."
+            />
+        );
+    }
+
     return (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border">
             {assessment.questions.map((question, index) => (
                 <QuestionRow
                     key={question.id}
@@ -506,11 +512,6 @@ function AssessmentQuestionsList({
                     onRemove={onRemoveQuestion}
                 />
             ))}
-            {assessment.questions.length === 0 && (
-                <li className="p-3 text-muted-foreground">
-                    No questions yet.
-                </li>
-            )}
         </ul>
     );
 }
@@ -620,7 +621,10 @@ function AssessmentDialog({
                 </DialogHeader>
 
                 <form onSubmit={onSubmit} className="space-y-4">
-                    <AssessmentTeachingField form={form} teachings={teachings} />
+                    <AssessmentTeachingField
+                        form={form}
+                        teachings={teachings}
+                    />
                     <AssessmentTitleField form={form} />
                     <AssessmentInstructionsField form={form} />
                     <AssessmentDueField form={form} />
@@ -657,9 +661,7 @@ function AssessmentTeachingField({
             <Label htmlFor="assessment-teaching">Teaching *</Label>
             <Select
                 value={form.data.teaching_id}
-                onValueChange={(value) =>
-                    form.setData('teaching_id', value)
-                }
+                onValueChange={(value) => form.setData('teaching_id', value)}
             >
                 <SelectTrigger id="assessment-teaching">
                     <SelectValue />
@@ -696,9 +698,7 @@ function AssessmentTitleField({ form }: { form: AssessmentForm }) {
                 required
             />
             {form.errors.title && (
-                <p className="text-sm text-destructive">
-                    {form.errors.title}
-                </p>
+                <p className="text-sm text-destructive">{form.errors.title}</p>
             )}
         </div>
     );
@@ -713,9 +713,7 @@ function AssessmentInstructionsField({ form }: { form: AssessmentForm }) {
                 id="assessment-instructions"
                 rows={3}
                 value={form.data.instructions}
-                onChange={(e) =>
-                    form.setData('instructions', e.target.value)
-                }
+                onChange={(e) => form.setData('instructions', e.target.value)}
                 className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
         </div>
@@ -734,9 +732,7 @@ function AssessmentDueField({ form }: { form: AssessmentForm }) {
                 onChange={(e) => form.setData('due_at', e.target.value)}
             />
             {form.errors.due_at && (
-                <p className="text-sm text-destructive">
-                    {form.errors.due_at}
-                </p>
+                <p className="text-sm text-destructive">{form.errors.due_at}</p>
             )}
         </div>
     );
@@ -847,7 +843,10 @@ function QuestionDialog({
                 </DialogHeader>
 
                 <form onSubmit={submit} className="space-y-4">
-                    <QuestionTypeField form={form} questionTypes={questionTypes} />
+                    <QuestionTypeField
+                        form={form}
+                        questionTypes={questionTypes}
+                    />
                     <QuestionPromptField form={form} />
                     <QuestionPointsField form={form} />
 
@@ -925,9 +924,7 @@ function QuestionPromptField({ form }: { form: QuestionForm }) {
                 required
             />
             {form.errors.prompt && (
-                <p className="text-sm text-destructive">
-                    {form.errors.prompt}
-                </p>
+                <p className="text-sm text-destructive">{form.errors.prompt}</p>
             )}
         </div>
     );
@@ -948,9 +945,7 @@ function QuestionPointsField({ form }: { form: QuestionForm }) {
                 required
             />
             {form.errors.points && (
-                <p className="text-sm text-destructive">
-                    {form.errors.points}
-                </p>
+                <p className="text-sm text-destructive">{form.errors.points}</p>
             )}
         </div>
     );

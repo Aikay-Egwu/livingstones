@@ -150,6 +150,16 @@ class Child extends Authenticatable
     }
 
     /**
+     * Expired-payment reminders sent for this child.
+     *
+     * @return HasMany<PaymentReminder, $this>
+     */
+    public function paymentReminders(): HasMany
+    {
+        return $this->hasMany(PaymentReminder::class);
+    }
+
+    /**
      * Personal notes the student has written against teachings.
      *
      * @return HasMany<TeachingNote, $this>

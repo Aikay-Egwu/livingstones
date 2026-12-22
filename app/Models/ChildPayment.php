@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
+use App\Enums\PaymentSource;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use Database\Factories\ChildPaymentFactory;
@@ -26,16 +28,21 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $paid_at
  * @property string|null $receipt_url
  * @property Carbon|null $reminded_at
+ * @property string|null $billing_month
+ * @property PaymentSource $source
+ * @property int|null $recorded_by_id
+ * @property string|null $note
  */
 #[Fillable([
     'child_id', 'user_id', 'amount', 'currency', 'type', 'status',
     'stripe_payment_intent_id', 'stripe_subscription_id', 'paid_at',
-    'receipt_url', 'reminded_at',
+    'receipt_url', 'reminded_at', 'billing_month', 'source',
+    'recorded_by_id', 'note',
 ])]
 class ChildPayment extends Model
 {
     /** @use HasFactory<ChildPaymentFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /**
      * Cast the enums and timestamps.
@@ -47,6 +54,7 @@ class ChildPayment extends Model
         return [
             'type' => PaymentType::class,
             'status' => PaymentStatus::class,
+            'source' => PaymentSource::class,
             'paid_at' => 'datetime',
             'reminded_at' => 'datetime',
         ];
@@ -70,6 +78,16 @@ class ChildPayment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The administrator or staff member who recorded a manual payment.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function recordedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by_id');
     }
 
     /**

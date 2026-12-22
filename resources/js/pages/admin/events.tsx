@@ -3,6 +3,7 @@ import { ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -10,7 +11,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import {
     Dialog,
     DialogContent,
@@ -148,7 +149,7 @@ export default function AdminEvents() {
         <>
             <Head title="Events" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <EventHeader onCreate={openCreate} />
 
                 <div className="space-y-4">
@@ -180,20 +181,16 @@ export default function AdminEvents() {
 /** Page header with the create-event action. */
 function EventHeader({ onCreate }: EventHeaderProps) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Events
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Curate the past events gallery.
-                </p>
-            </div>
-            <Button onClick={onCreate}>
-                <Plus className="size-4" />
-                New event
-            </Button>
-        </div>
+        <AdminPageHeader
+            title="Events"
+            description="Curate the past events gallery."
+            actions={
+                <Button onClick={onCreate}>
+                    <Plus className="size-4" />
+                    New event
+                </Button>
+            }
+        />
     );
 }
 
@@ -206,9 +203,7 @@ function EventCard({ event, onEdit, onRemove }: EventCardProps) {
                     <CardTitle>{event.title}</CardTitle>
                     <CardDescription>
                         {event.happened_at}
-                        {event.location
-                            ? ` · ${event.location}`
-                            : ''}
+                        {event.location ? ` · ${event.location}` : ''}
                     </CardDescription>
                 </div>
                 <div className="flex gap-2">
@@ -302,9 +297,7 @@ function EventDialogForm({
                 <Input
                     id="event-title"
                     value={form.data.title}
-                    onChange={(e) =>
-                        form.setData('title', e.target.value)
-                    }
+                    onChange={(e) => form.setData('title', e.target.value)}
                     required
                 />
                 {form.errors.title && (
@@ -322,10 +315,7 @@ function EventDialogForm({
                         type="date"
                         value={form.data.happened_at}
                         onChange={(e) =>
-                            form.setData(
-                                'happened_at',
-                                e.target.value,
-                            )
+                            form.setData('happened_at', e.target.value)
                         }
                         required
                     />
@@ -341,10 +331,7 @@ function EventDialogForm({
                         id="location"
                         value={form.data.location}
                         onChange={(e) =>
-                            form.setData(
-                                'location',
-                                e.target.value,
-                            )
+                            form.setData('location', e.target.value)
                         }
                     />
                 </div>
@@ -357,10 +344,7 @@ function EventDialogForm({
                     rows={3}
                     value={form.data.description}
                     onChange={(e) =>
-                        form.setData(
-                            'description',
-                            e.target.value,
-                        )
+                        form.setData('description', e.target.value)
                     }
                     className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
@@ -384,8 +368,7 @@ function EventDialogForm({
 
             <div className="grid gap-2">
                 <Label htmlFor="images">
-                    <ImagePlus className="inline size-4" /> Add
-                    images
+                    <ImagePlus className="inline size-4" /> Add images
                 </Label>
                 <Input
                     id="images"
@@ -393,10 +376,7 @@ function EventDialogForm({
                     accept="image/*"
                     multiple
                     onChange={(e) =>
-                        form.setData(
-                            'images',
-                            Array.from(e.target.files ?? []),
-                        )
+                        form.setData('images', Array.from(e.target.files ?? []))
                     }
                 />
                 {form.errors['images.0'] && (
@@ -407,11 +387,7 @@ function EventDialogForm({
             </div>
 
             <DialogFooter>
-                <Button
-                    type="button"
-                    variant="outline"
-                    onClick={onCancel}
-                >
+                <Button type="button" variant="outline" onClick={onCancel}>
                     Cancel
                 </Button>
                 <Button type="submit" disabled={form.processing}>

@@ -1,5 +1,5 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Save } from 'lucide-react';
+import { Save, Users } from 'lucide-react';
 
 import {
     Card,
@@ -7,7 +7,9 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -56,18 +58,16 @@ export default function AdminGrowth() {
 
     /** Load the selected member's history into the page. */
     function selectMember(id: string) {
-        router.get(
-            '/admin/growth',
-            id ? { member: id } : {},
-            { preserveState: false },
-        );
+        router.get('/admin/growth', id ? { member: id } : {}, {
+            preserveState: false,
+        });
     }
 
     return (
         <>
             <Head title="Growth Tracker" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <GrowthHeader />
 
                 {/* Member selector */}
@@ -76,6 +76,14 @@ export default function AdminGrowth() {
                     selectedMember={selectedMember}
                     onSelect={selectMember}
                 />
+
+                {!selectedMember && (
+                    <AdminEmptyState
+                        icon={Users}
+                        title="Choose a member"
+                        description="Pick a member above to review their growth record and add a new assessment."
+                    />
+                )}
 
                 {selectedMember && (
                     <>
@@ -98,15 +106,10 @@ export default function AdminGrowth() {
 /** Page heading for the growth tracker. */
 function GrowthHeader() {
     return (
-        <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-                Growth Tracker
-            </h1>
-            <p className="text-sm text-muted-foreground">
-                Monitor and record each member&apos;s spiritual and
-                developmental growth.
-            </p>
-        </div>
+        <AdminPageHeader
+            title="Growth Tracker"
+            description="Monitor and record each member's spiritual and developmental growth."
+        />
     );
 }
 
@@ -248,27 +251,18 @@ function AssessmentForm({
         <Card>
             <CardHeader>
                 <CardTitle>
-                    Record assessment for{' '}
-                    {selectedMember.name}
+                    Record assessment for {selectedMember.name}
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                <form
-                    onSubmit={submit}
-                    className="grid gap-4 sm:grid-cols-2"
-                >
+                <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
                     <div className="grid gap-2">
-                        <Label htmlFor="growth_area_id">
-                            Growth area *
-                        </Label>
+                        <Label htmlFor="growth_area_id">Growth area *</Label>
                         <select
                             id="growth_area_id"
                             value={form.data.growth_area_id}
                             onChange={(e) =>
-                                form.setData(
-                                    'growth_area_id',
-                                    e.target.value,
-                                )
+                                form.setData('growth_area_id', e.target.value)
                             }
                             required
                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -277,10 +271,7 @@ function AssessmentForm({
                                 Select an area
                             </option>
                             {areas.map((area) => (
-                                <option
-                                    key={area.id}
-                                    value={area.id}
-                                >
+                                <option key={area.id} value={area.id}>
                                     {area.name}
                                 </option>
                             ))}
@@ -293,9 +284,7 @@ function AssessmentForm({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="score">
-                            Score (1–{maxScore}) *
-                        </Label>
+                        <Label htmlFor="score">Score (1–{maxScore}) *</Label>
                         <Input
                             id="score"
                             type="number"
@@ -303,10 +292,7 @@ function AssessmentForm({
                             max={maxScore}
                             value={form.data.score}
                             onChange={(e) =>
-                                form.setData(
-                                    'score',
-                                    e.target.value,
-                                )
+                                form.setData('score', e.target.value)
                             }
                             required
                         />
@@ -318,18 +304,13 @@ function AssessmentForm({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="recorded_on">
-                            Date *
-                        </Label>
+                        <Label htmlFor="recorded_on">Date *</Label>
                         <Input
                             id="recorded_on"
                             type="date"
                             value={form.data.recorded_on}
                             onChange={(e) =>
-                                form.setData(
-                                    'recorded_on',
-                                    e.target.value,
-                                )
+                                form.setData('recorded_on', e.target.value)
                             }
                             required
                         />
@@ -347,20 +328,14 @@ function AssessmentForm({
                             rows={3}
                             value={form.data.notes}
                             onChange={(e) =>
-                                form.setData(
-                                    'notes',
-                                    e.target.value,
-                                )
+                                form.setData('notes', e.target.value)
                             }
                             className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                     </div>
 
                     <div className="sm:col-span-2">
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                        >
+                        <Button type="submit" disabled={form.processing}>
                             <Save className="size-4" />
                             Save assessment
                         </Button>

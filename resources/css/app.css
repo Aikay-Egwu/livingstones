@@ -205,3 +205,191 @@
         @apply font-display font-normal tracking-tight;
     }
 }
+
+/*
+ * Admin workspace — the Storybook theme at working density.
+ * Scoped to the admin layout so the portal and marketing surfaces keep their
+ * own rhythms while staff screens share the same blue, orange, Boogaloo and
+ * paper language as the public site.
+ */
+.admin-workspace {
+    flex: 1;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    /* Sunlit Orange takes the border/divider role across the admin desk. */
+    --border: var(--gold);
+    --input: var(--gold);
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--navy) 13%, transparent) 1px,
+        transparent 1.3px
+    );
+    background-size: 22px 22px;
+}
+
+.dark .admin-workspace {
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--navy) 10%, transparent) 1px,
+        transparent 1.3px
+    );
+}
+
+.admin-page {
+    display: flex;
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem 1rem 3.5rem;
+}
+
+@media (min-width: 768px) {
+    .admin-page {
+        padding: 1.5rem 1.75rem 4rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    .admin-page {
+        padding: 1.75rem 2.25rem 4rem;
+    }
+}
+
+/* Paper-dot texture and the fading edge of the chapter band. */
+.admin-band-dots {
+    opacity: 0.75;
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        rgb(255 255 255 / 0.2) 1px,
+        transparent 1.2px
+    );
+    background-size: 18px 18px;
+    -webkit-mask-image: linear-gradient(to right, transparent 5%, black 60%);
+    mask-image: linear-gradient(to right, transparent 5%, black 60%);
+}
+
+.dark .admin-band-dots {
+    background-image: radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--foreground) 30%, transparent) 1px,
+        transparent 1.2px
+    );
+}
+
+/* Buttons placed in the blue chapter band flip to the band's light-on-blue
+ * palette: the primary action becomes a sunlit orange pill, secondary actions
+ * become quiet white outlines. */
+.admin-band [data-slot='button'][data-variant='default'] {
+    background-color: var(--gold);
+    color: var(--navy-dark);
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+}
+
+.admin-band [data-slot='button'][data-variant='default']:hover {
+    background-color: color-mix(in srgb, var(--gold) 86%, white);
+    color: var(--navy-dark);
+}
+
+.admin-band [data-slot='button'][data-variant='outline'] {
+    border-color: rgb(255 255 255 / 0.32);
+    background-color: transparent;
+    color: white;
+    box-shadow: none;
+}
+
+.admin-band [data-slot='button'][data-variant='outline']:hover {
+    border-color: rgb(255 255 255 / 0.55);
+    background-color: rgb(255 255 255 / 0.1);
+    color: white;
+}
+
+.admin-band [data-slot='button'][data-variant='ghost'] {
+    color: white;
+}
+
+.admin-band [data-slot='button'][data-variant='ghost']:hover {
+    background-color: rgb(255 255 255 / 0.1);
+    color: white;
+}
+
+.admin-band [data-slot='button']:focus-visible {
+    --tw-ring-color: rgb(255 255 255 / 0.7);
+    outline-color: rgb(255 255 255 / 0.7);
+    box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7);
+}
+
+/* Ledger tables: Courier headers, calm row rules, and a soft-blue hover. */
+.admin-workspace table thead tr {
+    border-color: var(--border);
+}
+
+.admin-workspace table thead th {
+    padding-top: 0.35rem;
+    padding-bottom: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 400;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--slate-ink);
+    white-space: nowrap;
+}
+
+.admin-workspace table tbody tr {
+    transition: background-color 120ms ease;
+}
+
+.admin-workspace table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--navy-soft) 62%, transparent);
+}
+
+.admin-workspace table tbody td {
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Admin dialogs are portalled outside the workspace wrapper, so the few
+ * shared overlay details are painted here. They keep the storybook voice
+ * without changing any dialog's structure or behaviour.
+ */
+[data-slot='dialog-content'] {
+    border-color: var(--border);
+    border-radius: var(--radius);
+    background-color: var(--card);
+    box-shadow: 0 24px 60px -24px
+        color-mix(in srgb, var(--navy-dark) 45%, transparent);
+}
+
+[data-slot='dialog-overlay'] {
+    background-color: color-mix(in srgb, var(--navy-dark) 55%, transparent);
+}
+
+[data-slot='dialog-title'] {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--navy);
+}
+
+[data-slot='dialog-description'] {
+    color: var(--slate-ink);
+}
+
+/*
+ * Shell and portalled surfaces sit outside .admin-workspace, so they pick up
+ * the admin's Sunlit Orange border through :has() while an admin page is
+ * mounted. Nothing changes on marketing, portal or student screens.
+ */
+body:has(.admin-workspace) [data-slot='sidebar-inset'] > header {
+    border-color: var(--gold);
+}
+
+body:has(.admin-workspace) [data-slot='dialog-content'],
+body:has(.admin-workspace) [data-slot='select-content'],
+body:has(.admin-workspace) [data-slot='dropdown-menu-content'] {
+    --border: var(--gold);
+    --input: var(--gold);
+    border-color: var(--gold);
+}

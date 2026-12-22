@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\PaymentSource;
 use App\Models\Child;
 use App\Models\ChildPayment;
 use App\Models\PaymentMethod;
@@ -30,6 +31,25 @@ test('a parent sees only their own children and saved cards', function () {
             ->where('children.0.name', 'Ada Lovelace')
             ->has('children.0.payments', 1)
             ->has('paymentMethods', 1)
+        );
+});
+
+test('parent payment history names the month a manual payment covers', function () {
+    $parent = User::factory()->create();
+    $child = Child::factory()->for($parent)->create();
+
+    ChildPayment::factory()->for($child)->for($parent)->recurring()->create([
+        'billing_month' => '2026-11',
+        'source' => PaymentSource::Manual,
+        'paid_at' => '2026-11-04',
+    ]);
+
+    $this->actingAs($parent)
+        ->get(route('portal.payments.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('portal/payments')
+            ->where('children.0.payments.0.billing_month_label', 'November 2026')
         );
 });
 

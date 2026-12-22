@@ -9,7 +9,8 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -51,8 +52,16 @@ function money(amount: number, currency: string): string {
 
 /** Administrator payment reporting with month, class, and child breakdowns. */
 export default function AdminPayments() {
-    const { filters, classes, fee, currency, summary, byMonth, byClass, byChild } =
-        usePage<PageProps>().props;
+    const {
+        filters,
+        classes,
+        fee,
+        currency,
+        summary,
+        byMonth,
+        byClass,
+        byChild,
+    } = usePage<PageProps>().props;
 
     // Local state for the per-child fee editor; seeded from the current fee.
     const [feeValue, setFeeValue] = useState(fee);
@@ -99,7 +108,7 @@ export default function AdminPayments() {
         <>
             <Head title="Payments" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <PaymentsHeader exportUrl={exportUrl} />
 
                 {/* Filters */}
@@ -135,22 +144,18 @@ export default function AdminPayments() {
 /** Page header with the CSV export action for the current filters. */
 function PaymentsHeader({ exportUrl }: { exportUrl: string }) {
     return (
-        <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Payments
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Settled contributions across classes and children.
-                </p>
-            </div>
-            <Button asChild variant="outline">
-                <a href={exportUrl}>
-                    <Download className="size-4" />
-                    Export CSV
-                </a>
-            </Button>
-        </div>
+        <AdminPageHeader
+            title="Payments"
+            description="Settled contributions across classes and children."
+            actions={
+                <Button asChild variant="outline">
+                    <a href={exportUrl}>
+                        <Download className="size-4" />
+                        Export CSV
+                    </a>
+                </Button>
+            }
+        />
     );
 }
 
@@ -205,10 +210,7 @@ function PaymentFilters({
                     >
                         <option value="">All classes</option>
                         {classes.map((classRoom) => (
-                            <option
-                                key={classRoom.id}
-                                value={classRoom.id}
-                            >
+                            <option key={classRoom.id} value={classRoom.id}>
                                 {classRoom.name}
                             </option>
                         ))}
@@ -236,8 +238,8 @@ function FeeCard({
             <CardHeader>
                 <CardTitle>Membership fee</CardTitle>
                 <CardDescription>
-                    What each family is charged per child. The total is
-                    this amount multiplied by the number of children.
+                    What each family is charged per child. The total is this
+                    amount multiplied by the number of children.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -246,18 +248,14 @@ function FeeCard({
                     className="flex flex-wrap items-end gap-3"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="fee">
-                            Fee per child ({currency})
-                        </Label>
+                        <Label htmlFor="fee">Fee per child ({currency})</Label>
                         <Input
                             id="fee"
                             type="number"
                             min="0"
                             step="0.01"
                             value={feeValue}
-                            onChange={(e) =>
-                                onFeeChange(e.target.value)
-                            }
+                            onChange={(e) => onFeeChange(e.target.value)}
                             className="w-40"
                             required
                         />

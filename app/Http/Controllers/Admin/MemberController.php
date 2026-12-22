@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Child;
@@ -24,6 +25,7 @@ class MemberController extends Controller
     public function index(Request $request): Response
     {
         $search = trim($request->string('search')->value());
+        $role = Role::tryFrom($request->string('role')->value());
 
         $members = User::query()
             ->withCount(['children', 'growthRecords'])
@@ -31,6 +33,7 @@ class MemberController extends Controller
                 ->where('name', 'like', "%{$search}%")
                 ->orWhere('email', 'like', "%{$search}%")
                 ->orWhere('location', 'like', "%{$search}%")))
+            ->when($role, fn ($query) => $query->where('role', $role->value))
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString()
@@ -48,7 +51,10 @@ class MemberController extends Controller
 
         return Inertia::render('admin/members', [
             'members' => $members,
-            'filters' => ['search' => $search],
+            'filters' => [
+                'search' => $search,
+                'role' => $role?->value,
+            ],
         ]);
     }
 

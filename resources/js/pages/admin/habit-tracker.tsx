@@ -5,6 +5,8 @@ import {
     HabitTrackerBoard,
     type TrackerData,
 } from '@/components/habit-tracker-board';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -12,7 +14,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import {
     Select,
     SelectContent,
@@ -63,7 +65,7 @@ export default function AdminHabitTracker({
         <>
             <Head title="Habit Tracker" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <PageHeader />
 
                 {children.length === 0 ? (
@@ -74,7 +76,9 @@ export default function AdminHabitTracker({
                             <ChildSelector
                                 children={children}
                                 selectedChildId={selectedChildId}
-                                onSelect={(childId) => visit({ child: childId })}
+                                onSelect={(childId) =>
+                                    visit({ child: childId })
+                                }
                             />
 
                             {tracker && (
@@ -100,26 +104,20 @@ export default function AdminHabitTracker({
 /** Title and description at the top of the habit tracker admin screen. */
 function PageHeader() {
     return (
-        <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-                Habit Tracker
-            </h1>
-            <p className="text-sm text-muted-foreground">
-                Review each student&apos;s accountability calendar and
-                monthly tracker submissions.
-            </p>
-        </div>
+        <AdminPageHeader
+            title="Habit Tracker"
+            description="Review each student's accountability calendar and monthly tracker submissions."
+        />
     );
 }
 
 /** Empty-state card shown when no students have registered yet. */
 function NoStudentsCard() {
     return (
-        <Card>
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                No students registered yet.
-            </CardContent>
-        </Card>
+        <AdminEmptyState
+            title="No students registered yet"
+            description="Tracker calendars and monthly submissions will appear here once children are enrolled."
+        />
     );
 }
 

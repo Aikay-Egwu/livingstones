@@ -1,7 +1,8 @@
 import { Head, router } from '@inertiajs/react';
 import { Check, X } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -9,7 +10,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 
 /** A proposed class move awaiting review or already decided. */
 type Proposal = {
@@ -58,13 +59,10 @@ export default function AdminTransitions({
         <>
             <Head title="Transitions" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <TransitionsHeader />
 
-                <PendingProposalsCard
-                    proposals={proposals}
-                    onDecide={decide}
-                />
+                <PendingProposalsCard proposals={proposals} onDecide={decide} />
 
                 <RecentDecisions history={history} />
             </div>
@@ -75,15 +73,10 @@ export default function AdminTransitions({
 /** Page heading and subtitle for the transitions review queue. */
 function TransitionsHeader() {
     return (
-        <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-                Class transitions
-            </h1>
-            <p className="text-sm text-muted-foreground">
-                Children who have outgrown their class and the moves
-                awaiting your review.
-            </p>
-        </div>
+        <AdminPageHeader
+            title="Class transitions"
+            description="Children who have outgrown their class and the moves awaiting your review."
+        />
     );
 }
 
@@ -98,30 +91,20 @@ function PendingProposalsCard({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>
-                    {proposals.length} awaiting review
-                </CardTitle>
+                <CardTitle>{proposals.length} awaiting review</CardTitle>
                 <CardDescription>
-                    Approving a proposal moves the child and notifies
-                    their parent.
+                    Approving a proposal moves the child and notifies their
+                    parent.
                 </CardDescription>
             </CardHeader>
             <CardContent className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b text-left text-muted-foreground">
-                            <th className="py-2 pr-4 font-medium">
-                                Child
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                Parent
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                From
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                To
-                            </th>
+                            <th className="py-2 pr-4 font-medium">Child</th>
+                            <th className="py-2 pr-4 font-medium">Parent</th>
+                            <th className="py-2 pr-4 font-medium">From</th>
+                            <th className="py-2 pr-4 font-medium">To</th>
                             <th className="py-2 font-medium">
                                 <span className="sr-only">Actions</span>
                             </th>
@@ -165,15 +148,9 @@ function ProposalRow({
             <td className="py-3 pr-4 font-medium">
                 {proposal.child_name ?? '—'}
             </td>
-            <td className="py-3 pr-4">
-                {proposal.parent_name ?? '—'}
-            </td>
-            <td className="py-3 pr-4">
-                {proposal.from_class_name ?? '—'}
-            </td>
-            <td className="py-3 pr-4">
-                {proposal.to_class_name ?? '—'}
-            </td>
+            <td className="py-3 pr-4">{proposal.parent_name ?? '—'}</td>
+            <td className="py-3 pr-4">{proposal.from_class_name ?? '—'}</td>
+            <td className="py-3 pr-4">{proposal.to_class_name ?? '—'}</td>
             <td className="py-3 text-right">
                 <div className="flex justify-end gap-2">
                     <Button
@@ -232,22 +209,12 @@ function DecisionItem({ proposal }: { proposal: Proposal }) {
                 {proposal.child_name ?? '—'}
                 <span className="font-normal text-muted-foreground">
                     {' '}
-                    ·{' '}
-                    {proposal.from_class_name ??
-                        '—'}{' '}
-                    →{' '}
-                    {proposal.to_class_name ??
-                        '—'}
+                    · {proposal.from_class_name ?? '—'} →{' '}
+                    {proposal.to_class_name ?? '—'}
                 </span>
             </span>
-            <Badge
-                variant={
-                    STATUS[proposal.status]
-                        ?.variant ?? 'secondary'
-                }
-            >
-                {STATUS[proposal.status]
-                    ?.label ?? proposal.status}
+            <Badge variant={STATUS[proposal.status]?.variant ?? 'secondary'}>
+                {STATUS[proposal.status]?.label ?? proposal.status}
             </Badge>
         </li>
     );

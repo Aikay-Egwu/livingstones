@@ -3,7 +3,9 @@ import { Download, Eye, Send, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -11,7 +13,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Paginated } from '@/types';
@@ -121,27 +123,23 @@ export default function AdminNewsletter() {
         <>
             <Head title="Newsletter" />
 
-            <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            Newsletter
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Manage subscribers, segments, and campaigns.
-                        </p>
-                    </div>
-                    <Button asChild variant="outline">
-                        <a
-                            href="/newsletter/archive"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            <Eye className="size-4" />
-                            View public archive
-                        </a>
-                    </Button>
-                </div>
+            <div className="admin-page">
+                <AdminPageHeader
+                    title="Newsletter"
+                    description="Manage subscribers, segments, and campaigns."
+                    actions={
+                        <Button asChild variant="outline">
+                            <a
+                                href="/newsletter/archive"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <Eye className="size-4" />
+                                View public archive
+                            </a>
+                        </Button>
+                    }
+                />
 
                 <StatsGrid stats={stats} />
 
@@ -172,14 +170,16 @@ function StatsGrid({ stats }: { stats: Stats }) {
     ];
 
     return (
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)] sm:grid-cols-3 lg:grid-cols-6">
             {cards.map((card) => (
-                <Card key={card.label}>
-                    <CardHeader>
-                        <CardTitle className="text-2xl">{card.value}</CardTitle>
-                        <CardDescription>{card.label}</CardDescription>
-                    </CardHeader>
-                </Card>
+                <div key={card.label} className="bg-card px-4 py-3.5">
+                    <p className="font-mono text-[10px] leading-4 tracking-[0.13em] text-slate-ink uppercase">
+                        {card.label}
+                    </p>
+                    <p className="mt-1 text-[1.9rem] leading-none font-semibold">
+                        {card.value}
+                    </p>
+                </div>
             ))}
         </div>
     );
@@ -238,13 +238,14 @@ function SegmentsCard({ segments }: { segments: Segment[] }) {
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <ul className="space-y-2">
-                    {segments.length === 0 ? (
-                        <li className="text-sm text-muted-foreground">
-                            No segments yet.
-                        </li>
-                    ) : (
-                        segments.map((segment) => (
+                {segments.length === 0 ? (
+                    <AdminEmptyState
+                        title="No segments yet"
+                        description="Group subscribers by tag, status, or member role to target a campaign."
+                    />
+                ) : (
+                    <ul className="space-y-2">
+                        {segments.map((segment) => (
                             <li
                                 key={segment.id}
                                 className="flex items-center justify-between gap-3 rounded-lg border p-3"
@@ -271,9 +272,9 @@ function SegmentsCard({ segments }: { segments: Segment[] }) {
                                     <Trash2 className="size-4" />
                                 </Button>
                             </li>
-                        ))
-                    )}
-                </ul>
+                        ))}
+                    </ul>
+                )}
 
                 <form onSubmit={submit} className="grid gap-3 sm:grid-cols-5">
                     <div className="grid gap-1 sm:col-span-2">
@@ -502,7 +503,9 @@ function SubscriberFilters({
             <select
                 value={segment ?? ''}
                 onChange={(e) =>
-                    onSegmentChange(e.target.value ? Number(e.target.value) : null)
+                    onSegmentChange(
+                        e.target.value ? Number(e.target.value) : null,
+                    )
                 }
                 className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
             >
@@ -662,9 +665,7 @@ function SubscriberRow({ subscriber, onEdit }: SubscriberRowProps) {
                     variant="ghost"
                     onClick={() => {
                         if (
-                            confirm(
-                                `Erase all data for ${subscriber.email}?`,
-                            )
+                            confirm(`Erase all data for ${subscriber.email}?`)
                         ) {
                             router.delete(
                                 `/admin/newsletter/subscribers/${subscriber.id}/erase`,
@@ -936,20 +937,21 @@ function CampaignsCard({
                     </Button>
                 </form>
 
-                <ul className="space-y-3">
-                    {campaigns.length === 0 ? (
-                        <li className="text-sm text-muted-foreground">
-                            No campaigns yet.
-                        </li>
-                    ) : (
-                        campaigns.map((campaign) => (
+                {campaigns.length === 0 ? (
+                    <AdminEmptyState
+                        title="No campaigns yet"
+                        description="Write a draft above, then send it to a segment when it is ready."
+                    />
+                ) : (
+                    <ul className="space-y-3">
+                        {campaigns.map((campaign) => (
                             <CampaignRow
                                 key={campaign.id}
                                 campaign={campaign}
                             />
-                        ))
-                    )}
-                </ul>
+                        ))}
+                    </ul>
+                )}
             </CardContent>
         </Card>
     );
@@ -1080,9 +1082,10 @@ function AnalyticsCard({ analytics }: { analytics: Analytics[] }) {
             </CardHeader>
             <CardContent>
                 {analytics.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No engagement data yet.
-                    </p>
+                    <AdminEmptyState
+                        title="No engagement data yet"
+                        description="Opens and clicks will appear here after your first campaign is sent."
+                    />
                 ) : (
                     <table className="w-full text-sm">
                         <thead>

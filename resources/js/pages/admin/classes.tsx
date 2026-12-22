@@ -3,9 +3,15 @@ import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/components/admin/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -178,7 +184,7 @@ export default function AdminClasses() {
         <>
             <Head title="Classes" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <ClassesHeader onCreate={openCreate} />
 
                 <ClassListCard
@@ -209,20 +215,16 @@ export default function AdminClasses() {
 /** Page heading with the "New class" action. */
 function ClassesHeader({ onCreate }: { onCreate: () => void }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Classes
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Group children by age range, teacher, and schedule.
-                </p>
-            </div>
-            <Button onClick={onCreate}>
-                <Plus className="size-4" />
-                New class
-            </Button>
-        </div>
+        <AdminPageHeader
+            title="Classes"
+            description="Group children by age range, teacher, and schedule."
+            actions={
+                <Button onClick={onCreate}>
+                    <Plus className="size-4" />
+                    New class
+                </Button>
+            }
+        />
     );
 }
 
@@ -246,12 +248,8 @@ function ClassListCard({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b text-left text-muted-foreground">
-                                <th className="py-2 pr-4 font-medium">
-                                    Name
-                                </th>
-                                <th className="py-2 pr-4 font-medium">
-                                    Ages
-                                </th>
+                                <th className="py-2 pr-4 font-medium">Name</th>
+                                <th className="py-2 pr-4 font-medium">Ages</th>
                                 <th className="py-2 pr-4 font-medium">
                                     Teacher
                                 </th>
@@ -405,9 +403,7 @@ function ClassBasicFields({
                         min={5}
                         max={16}
                         value={data.min_age}
-                        onChange={(e) =>
-                            setData('min_age', e.target.value)
-                        }
+                        onChange={(e) => setData('min_age', e.target.value)}
                         required
                     />
                 </div>
@@ -419,9 +415,7 @@ function ClassBasicFields({
                         min={5}
                         max={16}
                         value={data.max_age}
-                        onChange={(e) =>
-                            setData('max_age', e.target.value)
-                        }
+                        onChange={(e) => setData('max_age', e.target.value)}
                         required
                     />
                 </div>
@@ -432,9 +426,7 @@ function ClassBasicFields({
                         type="number"
                         min={1}
                         value={data.capacity}
-                        onChange={(e) =>
-                            setData('capacity', e.target.value)
-                        }
+                        onChange={(e) => setData('capacity', e.target.value)}
                         required
                     />
                 </div>
@@ -476,22 +468,15 @@ function ClassTeacherField({
             <Label htmlFor="teacher_id">Teacher</Label>
             <Select
                 value={data.teacher_id}
-                onValueChange={(value) =>
-                    setData('teacher_id', value)
-                }
+                onValueChange={(value) => setData('teacher_id', value)}
             >
                 <SelectTrigger id="teacher_id">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="none">
-                        Unassigned
-                    </SelectItem>
+                    <SelectItem value="none">Unassigned</SelectItem>
                     {teachers.map((teacher) => (
-                        <SelectItem
-                            key={teacher.id}
-                            value={String(teacher.id)}
-                        >
+                        <SelectItem key={teacher.id} value={String(teacher.id)}>
                             {teacher.name}
                         </SelectItem>
                     ))}
@@ -513,10 +498,7 @@ type ClassActiveToggleProps = {
 };
 
 /** Active-status checkbox for the class form. */
-function ClassActiveToggle({
-    data,
-    setData,
-}: ClassActiveToggleProps) {
+function ClassActiveToggle({ data, setData }: ClassActiveToggleProps) {
     return (
         <div className="flex items-center gap-2">
             <Checkbox
@@ -526,10 +508,7 @@ function ClassActiveToggle({
                     setData('is_active', value === true)
                 }
             />
-            <Label
-                htmlFor="is_active"
-                className="text-sm font-normal"
-            >
+            <Label htmlFor="is_active" className="text-sm font-normal">
                 Class is active
             </Label>
         </div>

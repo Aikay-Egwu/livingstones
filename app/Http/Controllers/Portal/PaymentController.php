@@ -11,6 +11,7 @@ use App\Models\ChildPayment;
 use App\Models\PaymentMethod;
 use App\Services\StripeGateway;
 use App\Support\MembershipFees;
+use App\Support\StudentPayments;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,9 @@ class PaymentController extends Controller
                     'status' => $payment->status->value,
                     'status_label' => $payment->status->label(),
                     'paid_at' => $payment->paid_at?->toDateString(),
+                    'billing_month_label' => $payment->billing_month !== null
+                        ? StudentPayments::parseMonth($payment->billing_month)->format('F Y')
+                        : null,
                     'receipt_url' => $payment->receipt_url,
                 ]),
             ]),

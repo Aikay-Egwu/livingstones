@@ -1,13 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ClipboardList } from 'lucide-react';
 
 import { Pagination } from '@/components/admin/pagination';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import {
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import { cn } from '@/lib/utils';
 import type { Paginated } from '@/types';
 
@@ -49,7 +52,7 @@ export default function AdminApplications() {
         <>
             <Head title="Applications" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <ApplicationsHeader />
 
                 {/* Status filter */}
@@ -78,14 +81,10 @@ export default function AdminApplications() {
 /** Page heading and subtitle for the applications review queue. */
 function ApplicationsHeader() {
     return (
-        <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-                Applications
-            </h1>
-            <p className="text-sm text-muted-foreground">
-                Review and process new membership applications.
-            </p>
-        </div>
+        <AdminPageHeader
+            title="Applications"
+            description="Review and process new membership applications."
+        />
     );
 }
 
@@ -103,10 +102,10 @@ function StatusFilter({ active }: { active: string }) {
                     }
                     preserveScroll
                     className={cn(
-                        'rounded-full border px-3 py-1 text-sm capitalize',
+                        'rounded-full border px-3.5 py-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',
                         active === status
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-background hover:bg-muted',
+                            ? 'border-navy bg-navy text-white shadow-xs'
+                            : 'border-border bg-card text-slate-ink hover:border-navy/50 hover:text-navy',
                     )}
                 >
                     {status || 'all'}
@@ -119,11 +118,11 @@ function StatusFilter({ active }: { active: string }) {
 /** Empty-state card shown when there are no applications to review. */
 function EmptyApplicationsCard() {
     return (
-        <Card>
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                No applications to show.
-            </CardContent>
-        </Card>
+        <AdminEmptyState
+            icon={ClipboardList}
+            title="No applications to show"
+            description="New membership applications will appear here for review."
+        />
     );
 }
 
@@ -144,18 +143,15 @@ function ApplicationCard({
                     </CardTitle>
                     <p className="text-xs text-muted-foreground">
                         {application.children_count} child
-                        {application.children_count === 1
-                            ? ''
-                            : 'ren'}{' '}
-                        · {application.created_at}
+                        {application.children_count === 1 ? '' : 'ren'} ·{' '}
+                        {application.created_at}
                     </p>
                 </div>
                 <Badge
                     variant={
                         application.status === 'approved'
                             ? 'default'
-                            : application.status ===
-                                'rejected'
+                            : application.status === 'rejected'
                               ? 'destructive'
                               : 'secondary'
                     }
@@ -187,29 +183,19 @@ function ApplicationDetails({ application }: { application: Application }) {
     return (
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
             <div>
-                <dt className="text-muted-foreground">
-                    Email
-                </dt>
+                <dt className="text-muted-foreground">Email</dt>
                 <dd>{application.email ?? '—'}</dd>
             </div>
             <div>
-                <dt className="text-muted-foreground">
-                    Phone
-                </dt>
+                <dt className="text-muted-foreground">Phone</dt>
                 <dd>{application.phone ?? '—'}</dd>
             </div>
             <div>
-                <dt className="text-muted-foreground">
-                    Gender
-                </dt>
-                <dd className="capitalize">
-                    {application.gender ?? '—'}
-                </dd>
+                <dt className="text-muted-foreground">Gender</dt>
+                <dd className="capitalize">{application.gender ?? '—'}</dd>
             </div>
             <div>
-                <dt className="text-muted-foreground">
-                    Children
-                </dt>
+                <dt className="text-muted-foreground">Children</dt>
                 <dd>{application.children_count}</dd>
             </div>
         </dl>
@@ -235,20 +221,12 @@ function ApplicationDecision({
             <select
                 id={`status-${application.id}`}
                 value={application.status}
-                onChange={(e) =>
-                    onChangeStatus(application.id, e.target.value)
-                }
+                onChange={(e) => onChangeStatus(application.id, e.target.value)}
                 className="h-9 rounded-md border border-input bg-transparent px-3 text-sm capitalize shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-                <option value="pending">
-                    Pending
-                </option>
-                <option value="approved">
-                    Approved
-                </option>
-                <option value="rejected">
-                    Rejected
-                </option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
             </select>
         </div>
     );

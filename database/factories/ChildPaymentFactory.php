@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PaymentSource;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use App\Models\Child;
@@ -28,6 +29,7 @@ class ChildPaymentFactory extends Factory
             'currency' => 'gbp',
             'type' => PaymentType::OneTime,
             'status' => PaymentStatus::Succeeded,
+            'source' => PaymentSource::Stripe,
             'stripe_payment_intent_id' => 'pi_'.fake()->unique()->uuid(),
             'stripe_subscription_id' => null,
             'paid_at' => now(),

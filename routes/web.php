@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\ModerationController as AdminModerationController;
 use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Admin\TeachingCategoryController;
 use App\Http\Controllers\Admin\TeachingController as AdminTeachingController;
 use App\Http\Controllers\Admin\UserManagementController;
@@ -309,6 +310,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [AdminPaymentController::class, 'index'])->name('index');
         Route::get('/export', [AdminPaymentController::class, 'export'])->name('export');
         Route::patch('/fee', [AdminPaymentController::class, 'updateFee'])->name('fee');
+    });
+
+    // Administrator-only student records, assignments, habits, and monthly payments.
+    Route::middleware('can:manage-payments')->prefix('admin/students')->name('admin.students.')->group(function () {
+        Route::get('/', [AdminStudentController::class, 'index'])->name('index');
+        Route::get('/{child}', [AdminStudentController::class, 'show'])->name('show');
+        Route::patch('/{child}/payment', [AdminStudentController::class, 'updatePayment'])->name('payment.update');
     });
 });
 

@@ -3,14 +3,15 @@ import { Search } from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import { Input } from '@/components/ui/input';
 import type { Paginated } from '@/types';
 
@@ -37,45 +38,70 @@ type Member = {
 /** Props supplied by the admin member controller. */
 type PageProps = {
     members: Paginated<Member>;
-    filters: { search: string };
+    filters: { search: string; role: Member['role'] | null };
 };
 
 /** Searchable directory of members and their families. */
 export default function AdminMembers() {
     const { members, filters } = usePage<PageProps>().props;
     const [search, setSearch] = useState(filters.search);
+    const [role, setRole] = useState<Member['role'] | ''>(filters.role ?? '');
 
     /** Re-query the directory with the current search term. */
     function submit(event: React.FormEvent) {
         event.preventDefault();
-        router.get(
-            '/admin/members',
-            search ? { search } : {},
-            { preserveState: true },
-        );
+
+        const params: Record<string, string> = {};
+        if (search.trim()) params.search = search.trim();
+        if (role) params.role = role;
+
+        router.get('/admin/members', params, {
+            preserveState: true,
+            preserveScroll: true,
+        });
     }
 
     return (
         <>
             <Head title="Members" />
 
-            <div className="flex flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Members
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Every account registered on the platform.
-                    </p>
-                </div>
+            <div className="admin-page">
+                <AdminPageHeader
+                    title="Members"
+                    description="Every account registered on the platform."
+                />
 
-                <form onSubmit={submit} className="flex max-w-md gap-2">
+                <form
+                    onSubmit={submit}
+                    className="flex max-w-2xl flex-col gap-2 sm:flex-row"
+                >
                     <Input
+                        className="sm:flex-1"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search name, email, or location"
                         aria-label="Search members"
                     />
+                    <select
+                        value={role}
+                        onChange={(e) =>
+                            setRole(e.target.value as Member['role'] | '')
+                        }
+                        aria-label="Filter members by role"
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <option value="">All roles</option>
+                        {(
+                            Object.entries(roleLabels) as [
+                                Member['role'],
+                                string,
+                            ][]
+                        ).map(([value, label]) => (
+                            <option key={value} value={value}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
                     <Button type="submit" variant="outline">
                         <Search className="size-4" />
                         Search

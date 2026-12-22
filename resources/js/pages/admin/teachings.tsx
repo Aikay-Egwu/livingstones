@@ -1,11 +1,23 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Eye, EyeOff, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react';
+import {
+    BookOpen,
+    Eye,
+    EyeOff,
+    Pencil,
+    Plus,
+    Search,
+    Settings2,
+    Trash2,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { Pagination } from '@/components/admin/pagination';
 import RichTextEditor from '@/components/rich-text-editor';
 import { SearchInput } from '@/components/search-input';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -13,7 +25,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -113,11 +125,11 @@ export default function AdminTeachings() {
 
     /** Re-query the list with the current title search. */
     function searchTeachings() {
-        router.get(
-            '/admin/teachings',
-            search ? { search } : {},
-            { preserveState: true, replace: true, preserveScroll: true },
-        );
+        router.get('/admin/teachings', search ? { search } : {}, {
+            preserveState: true,
+            replace: true,
+            preserveScroll: true,
+        });
     }
 
     /** Open the dialog primed with a blank teaching. */
@@ -228,7 +240,7 @@ export default function AdminTeachings() {
         <>
             <Head title="Teachings" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <TeachingsHeader
                     onManageCategories={() => setCategoriesOpen(true)}
                     onCreate={openCreate}
@@ -290,26 +302,22 @@ function TeachingsHeader({
     onCreate,
 }: TeachingsHeaderProps) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Teachings
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Create and publish weekly teachings.
-                </p>
-            </div>
-            <div className="flex gap-2">
-                <Button variant="outline" onClick={onManageCategories}>
-                    <Settings2 className="size-4" />
-                    Categories
-                </Button>
-                <Button onClick={onCreate}>
-                    <Plus className="size-4" />
-                    New teaching
-                </Button>
-            </div>
-        </div>
+        <AdminPageHeader
+            title="Teachings"
+            description="Create and publish weekly teachings."
+            actions={
+                <>
+                    <Button variant="outline" onClick={onManageCategories}>
+                        <Settings2 className="size-4" />
+                        Categories
+                    </Button>
+                    <Button onClick={onCreate}>
+                        <Plus className="size-4" />
+                        New teaching
+                    </Button>
+                </>
+            }
+        />
     );
 }
 
@@ -333,11 +341,19 @@ function TeachingsList({
     return (
         <div className="space-y-3">
             {teachings.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                    {hasSearch
-                        ? 'No teachings match your search.'
-                        : 'No teachings yet.'}
-                </p>
+                <AdminEmptyState
+                    icon={hasSearch ? Search : BookOpen}
+                    title={
+                        hasSearch
+                            ? 'No teachings match your search'
+                            : 'No teachings yet'
+                    }
+                    description={
+                        hasSearch
+                            ? 'Try a different title or clear the search.'
+                            : 'Create the first teaching to get started.'
+                    }
+                />
             )}
             {teachings.map((teaching) => (
                 <TeachingCard
@@ -374,28 +390,17 @@ function TeachingCard({
                     <CardTitle>{teaching.title}</CardTitle>
                     <CardDescription>
                         {teaching.category}
-                        {teaching.scripture
-                            ? ` · ${teaching.scripture}`
-                            : ''}
+                        {teaching.scripture ? ` · ${teaching.scripture}` : ''}
                     </CardDescription>
                     {teaching.class_names.length > 0 && (
                         <CardDescription>
-                            Classes:{' '}
-                            {teaching.class_names.join(', ')}
+                            Classes: {teaching.class_names.join(', ')}
                         </CardDescription>
                     )}
                 </div>
                 <div className="flex items-center gap-2">
-                    {teaching.is_featured && (
-                        <Badge>Featured</Badge>
-                    )}
-                    <Badge
-                        variant={
-                            teaching.is_live
-                                ? 'default'
-                                : 'secondary'
-                        }
-                    >
+                    {teaching.is_featured && <Badge>Featured</Badge>}
+                    <Badge variant={teaching.is_live ? 'default' : 'secondary'}>
                         {teaching.is_live
                             ? 'Published'
                             : teaching.published_at
@@ -479,10 +484,7 @@ function ResourceLinksField({
                 </p>
             )}
             {resources.map((resource, index) => (
-                <div
-                    key={index}
-                    className="flex items-center gap-2"
-                >
+                <div key={index} className="flex items-center gap-2">
                     <Input
                         value={resource.title}
                         onChange={(e) =>
@@ -587,9 +589,7 @@ function TeachingBasicFields({
                     required
                 />
                 {errors.title && (
-                    <p className="text-sm text-destructive">
-                        {errors.title}
-                    </p>
+                    <p className="text-sm text-destructive">{errors.title}</p>
                 )}
             </div>
 
@@ -599,18 +599,13 @@ function TeachingBasicFields({
                     <select
                         id="category"
                         value={data.category}
-                        onChange={(e) =>
-                            setData('category', e.target.value)
-                        }
+                        onChange={(e) => setData('category', e.target.value)}
                         required
                         className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         <option value="">Select a category…</option>
                         {categories.map((category) => (
-                            <option
-                                key={category.id}
-                                value={category.name}
-                            >
+                            <option key={category.id} value={category.name}>
                                 {category.name}
                             </option>
                         ))}
@@ -626,9 +621,7 @@ function TeachingBasicFields({
                     <Input
                         id="scripture"
                         value={data.scripture}
-                        onChange={(e) =>
-                            setData('scripture', e.target.value)
-                        }
+                        onChange={(e) => setData('scripture', e.target.value)}
                     />
                 </div>
             </div>
@@ -658,9 +651,7 @@ function TeachingContentField({ data, errors, setData }: TeachingFieldProps) {
                 onChange={(html) => setData('body', html)}
             />
             {errors.body && (
-                <p className="text-sm text-destructive">
-                    {errors.body}
-                </p>
+                <p className="text-sm text-destructive">{errors.body}</p>
             )}
         </div>
     );
@@ -676,9 +667,7 @@ function TeachingMediaFields({ data, errors, setData }: TeachingFieldProps) {
                     id="video_url"
                     type="url"
                     value={data.video_url}
-                    onChange={(e) =>
-                        setData('video_url', e.target.value)
-                    }
+                    onChange={(e) => setData('video_url', e.target.value)}
                 />
                 {errors.video_url && (
                     <p className="text-sm text-destructive">
@@ -692,9 +681,7 @@ function TeachingMediaFields({ data, errors, setData }: TeachingFieldProps) {
                     id="published_at"
                     type="date"
                     value={data.published_at}
-                    onChange={(e) =>
-                        setData('published_at', e.target.value)
-                    }
+                    onChange={(e) => setData('published_at', e.target.value)}
                 />
             </div>
         </div>
@@ -717,9 +704,7 @@ function TeachingFeaturedToggle({
             <input
                 type="checkbox"
                 checked={data.is_featured}
-                onChange={(e) =>
-                    setData('is_featured', e.target.checked)
-                }
+                onChange={(e) => setData('is_featured', e.target.checked)}
                 className="size-4 accent-[#003c7c]"
             />
             Feature this teaching on the home page

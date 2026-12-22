@@ -2,14 +2,15 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -124,7 +125,7 @@ export default function AdminHabits() {
         <>
             <Head title="Habits" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <HabitsHeader onCreate={openCreate} />
 
                 <HabitsTable
@@ -151,20 +152,16 @@ export default function AdminHabits() {
 /** Page heading and the "New habit" action. */
 function HabitsHeader({ onCreate }: { onCreate: () => void }) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Habits
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Daily tasks students tick off, assigned to classes.
-                </p>
-            </div>
-            <Button onClick={onCreate}>
-                <Plus className="size-4" />
-                New habit
-            </Button>
-        </div>
+        <AdminPageHeader
+            title="Habits"
+            description="Daily tasks students tick off, assigned to classes."
+            actions={
+                <Button onClick={onCreate}>
+                    <Plus className="size-4" />
+                    New habit
+                </Button>
+            }
+        />
     );
 }
 
@@ -187,15 +184,9 @@ function HabitsTable({
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b text-left text-muted-foreground">
-                            <th className="py-2 pr-4 font-medium">
-                                Habit
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                Classes
-                            </th>
-                            <th className="py-2 pr-4 font-medium">
-                                Order
-                            </th>
+                            <th className="py-2 pr-4 font-medium">Habit</th>
+                            <th className="py-2 pr-4 font-medium">Classes</th>
+                            <th className="py-2 pr-4 font-medium">Order</th>
                             <th className="py-2 font-medium">
                                 <span className="sr-only">Actions</span>
                             </th>
@@ -203,10 +194,7 @@ function HabitsTable({
                     </thead>
                     <tbody>
                         {habits.map((row) => (
-                            <tr
-                                key={row.id}
-                                className="border-b last:border-0"
-                            >
+                            <tr key={row.id} className="border-b last:border-0">
                                 <td className="py-3 pr-4">
                                     <div className="font-medium">
                                         {row.name}
@@ -224,22 +212,18 @@ function HabitsTable({
                                         </span>
                                     ) : (
                                         <div className="flex flex-wrap gap-1">
-                                            {row.class_names.map(
-                                                (name) => (
-                                                    <Badge
-                                                        key={name}
-                                                        variant="secondary"
-                                                    >
-                                                        {name}
-                                                    </Badge>
-                                                ),
-                                            )}
+                                            {row.class_names.map((name) => (
+                                                <Badge
+                                                    key={name}
+                                                    variant="secondary"
+                                                >
+                                                    {name}
+                                                </Badge>
+                                            ))}
                                         </div>
                                     )}
                                 </td>
-                                <td className="py-3 pr-4">
-                                    {row.sort_order}
-                                </td>
+                                <td className="py-3 pr-4">{row.sort_order}</td>
                                 <td className="py-3 text-right">
                                     <div className="flex justify-end gap-2">
                                         <Button
@@ -328,18 +312,13 @@ function HabitDialog({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="habit-description">
-                            Description
-                        </Label>
+                        <Label htmlFor="habit-description">Description</Label>
                         <textarea
                             id="habit-description"
                             rows={2}
                             value={form.data.description}
                             onChange={(e) =>
-                                form.setData(
-                                    'description',
-                                    e.target.value,
-                                )
+                                form.setData('description', e.target.value)
                             }
                             className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
@@ -375,10 +354,7 @@ function HabitDialog({
                                         option.id,
                                     )}
                                     onCheckedChange={(value) =>
-                                        onToggleClass(
-                                            option.id,
-                                            value === true,
-                                        )
+                                        onToggleClass(option.id, value === true)
                                     }
                                 />
                                 {option.name}

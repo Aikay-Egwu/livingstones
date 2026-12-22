@@ -1,12 +1,5 @@
+import { Head, router, useForm, type InertiaForm } from '@inertiajs/react';
 import {
-    Head,
-    Link,
-    router,
-    useForm,
-    type InertiaForm,
-} from '@inertiajs/react';
-import {
-    ArrowLeft,
     ArrowRightLeft,
     Ban,
     Pencil,
@@ -21,7 +14,9 @@ import ClassPicker, {
     type ClassOption,
     suggestClass,
 } from '@/components/class-picker';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/admin/badge';
+import { AdminEmptyState } from '@/components/admin/empty-state';
+import { AdminPageHeader } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -29,7 +24,7 @@ import {
     CardDescription,
     CardHeader,
     CardTitle,
-} from '@/components/ui/card';
+} from '@/components/admin/card';
 import {
     Dialog,
     DialogContent,
@@ -281,7 +276,7 @@ export default function AdminMemberDetail({
         <>
             <Head title={member.name} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className="admin-page">
                 <MemberDetailHeader member={member} onAddChild={openCreate} />
 
                 <div className="grid gap-6 lg:grid-cols-3">
@@ -354,33 +349,17 @@ function MemberDetailHeader({
     onAddChild: () => void;
 }) {
     return (
-        <div className="flex flex-col gap-2">
-            <Link
-                href="/admin/members"
-                className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-                <ArrowLeft className="size-4" />
-                Back to members
-            </Link>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {member.name}
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        {member.email}
-                        {member.location ? ` · ${member.location}` : ''}
-                        {member.whatsapp
-                            ? ` · WhatsApp ${member.whatsapp}`
-                            : ''}
-                    </p>
-                </div>
+        <AdminPageHeader
+            back={{ href: '/admin/members', label: 'Back to members' }}
+            title={member.name}
+            description={`${member.email}${member.location ? ` · ${member.location}` : ''}${member.whatsapp ? ` · WhatsApp ${member.whatsapp}` : ''}`}
+            actions={
                 <Button onClick={onAddChild}>
                     <Plus className="size-4" />
                     Add child
                 </Button>
-            </div>
-        </div>
+            }
+        />
     );
 }
 
@@ -403,11 +382,10 @@ function ChildrenSection({
             </h2>
 
             {children.length === 0 ? (
-                <Card>
-                    <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                        No children registered for this member.
-                    </CardContent>
-                </Card>
+                <AdminEmptyState
+                    title="No children registered for this member"
+                    description="Use “Add child” above to register a child under this account."
+                />
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                     {children.map((child) => (
@@ -441,14 +419,11 @@ function ChildCard({
         <Card>
             <CardHeader>
                 <CardTitle>
-                    {child.first_name}{' '}
-                    {child.last_name}
+                    {child.first_name} {child.last_name}
                 </CardTitle>
                 <CardDescription>
                     Ages {child.age_group}
-                    {child.class_name
-                        ? ` · ${child.class_name}`
-                        : ''}
+                    {child.class_name ? ` · ${child.class_name}` : ''}
                     {child.date_of_birth
                         ? ` · Born ${child.date_of_birth}`
                         : ''}
@@ -494,16 +469,16 @@ function AccountStatusCard({
     onModerate: (action: 'suspend' | 'close') => void;
     onReinstate: () => void;
 }) {
-    if (!(member.can_moderate || member.is_suspended || member.is_deactivated)) {
+    if (
+        !(member.can_moderate || member.is_suspended || member.is_deactivated)
+    ) {
         return null;
     }
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-base">
-                    Account status
-                </CardTitle>
+                <CardTitle className="text-base">Account status</CardTitle>
                 <CardDescription>
                     {member.is_deactivated
                         ? 'This account is closed.'
@@ -514,33 +489,27 @@ function AccountStatusCard({
             </CardHeader>
             {member.can_moderate && (
                 <CardContent className="flex flex-wrap gap-2">
-                    {!member.is_suspended &&
-                        !member.is_deactivated && (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    onModerate('suspend')
-                                }
-                            >
-                                <Ban className="size-4" />
-                                Suspend
-                            </Button>
-                        )}
+                    {!member.is_suspended && !member.is_deactivated && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onModerate('suspend')}
+                        >
+                            <Ban className="size-4" />
+                            Suspend
+                        </Button>
+                    )}
                     {!member.is_deactivated && (
                         <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() =>
-                                onModerate('close')
-                            }
+                            onClick={() => onModerate('close')}
                         >
                             <ShieldX className="size-4 text-destructive" />
                             Close account
                         </Button>
                     )}
-                    {(member.is_suspended ||
-                        member.is_deactivated) && (
+                    {(member.is_suspended || member.is_deactivated) && (
                         <Button
                             variant="outline"
                             size="sm"
@@ -565,17 +534,12 @@ function ModerationHistoryCard({ history }: { history: ModerationEntry[] }) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="text-base">
-                    Moderation history
-                </CardTitle>
+                <CardTitle className="text-base">Moderation history</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
                 <ul className="divide-y">
                     {history.map((entry) => (
-                        <li
-                            key={entry.id}
-                            className="space-y-1 p-3 text-sm"
-                        >
+                        <li key={entry.id} className="space-y-1 p-3 text-sm">
                             <div className="flex items-center justify-between gap-2">
                                 <span className="font-medium">
                                     {entry.action_label}
@@ -623,17 +587,15 @@ function RecentActivityCard({ activities }: { activities: Activity[] }) {
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="font-medium">
-                                            {ACTIVITY_LABELS[
-                                                activity.action
-                                            ] ?? activity.action}
+                                            {ACTIVITY_LABELS[activity.action] ??
+                                                activity.action}
                                         </span>
                                         <Badge variant="secondary">
                                             {activity.subject}
                                         </Badge>
                                     </div>
                                     <p className="text-xs text-muted-foreground">
-                                        {activity.actor} ·{' '}
-                                        {activity.at}
+                                        {activity.actor} · {activity.at}
                                     </p>
                                 </li>
                             ))}
@@ -684,10 +646,7 @@ function ChildFormDialog({
                                 id="first_name"
                                 value={form.data.first_name}
                                 onChange={(e) =>
-                                    form.setData(
-                                        'first_name',
-                                        e.target.value,
-                                    )
+                                    form.setData('first_name', e.target.value)
                                 }
                                 required
                             />
@@ -703,10 +662,7 @@ function ChildFormDialog({
                                 id="last_name"
                                 value={form.data.last_name}
                                 onChange={(e) =>
-                                    form.setData(
-                                        'last_name',
-                                        e.target.value,
-                                    )
+                                    form.setData('last_name', e.target.value)
                                 }
                                 required
                             />
@@ -719,9 +675,7 @@ function ChildFormDialog({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="date_of_birth">
-                            Date of birth *
-                        </Label>
+                        <Label htmlFor="date_of_birth">Date of birth *</Label>
                         <Input
                             id="date_of_birth"
                             type="date"
@@ -731,10 +685,7 @@ function ChildFormDialog({
                                 form.setData('date_of_birth', value);
                                 // Pre-fill the age-matching class; staff can
                                 // still override it below.
-                                const suggested = suggestClass(
-                                    classes,
-                                    value,
-                                );
+                                const suggested = suggestClass(classes, value);
                                 form.setData(
                                     'class_id',
                                     suggested ? String(suggested.id) : '',
@@ -743,8 +694,8 @@ function ChildFormDialog({
                             required
                         />
                         <p className="text-xs text-muted-foreground">
-                            The age group is assigned automatically.
-                            Children must be 5 to 16 years old.
+                            The age group is assigned automatically. Children
+                            must be 5 to 16 years old.
                         </p>
                         {form.errors.date_of_birth && (
                             <p className="text-sm text-destructive">
@@ -757,9 +708,7 @@ function ChildFormDialog({
                         classes={classes}
                         dateOfBirth={form.data.date_of_birth}
                         value={form.data.class_id}
-                        onChange={(value) =>
-                            form.setData('class_id', value)
-                        }
+                        onChange={(value) => form.setData('class_id', value)}
                         error={form.errors.class_id}
                         allowOverride
                     />
@@ -849,9 +798,7 @@ function MoveClassDialog({
                         classes={classes}
                         dateOfBirth={child?.date_of_birth ?? ''}
                         value={form.data.class_id}
-                        onChange={(value) =>
-                            form.setData('class_id', value)
-                        }
+                        onChange={(value) => form.setData('class_id', value)}
                         error={form.errors.class_id}
                         allowOverride
                     />
@@ -864,10 +811,7 @@ function MoveClassDialog({
                         >
                             Cancel
                         </Button>
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                        >
+                        <Button type="submit" disabled={form.processing}>
                             Move child
                         </Button>
                     </DialogFooter>
@@ -892,10 +836,7 @@ function SuspendDialog({
     onSubmit: (event: React.FormEvent) => void;
 }) {
     return (
-        <Dialog
-            open={open}
-            onOpenChange={(value) => !value && onClose()}
-        >
+        <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Suspend {member.name}</DialogTitle>
@@ -913,10 +854,7 @@ function SuspendDialog({
                             rows={3}
                             value={form.data.reason}
                             onChange={(e) =>
-                                form.setData(
-                                    'reason',
-                                    e.target.value,
-                                )
+                                form.setData('reason', e.target.value)
                             }
                             className="rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             required
@@ -939,10 +877,7 @@ function SuspendDialog({
                             max={365}
                             value={form.data.duration_days}
                             onChange={(e) =>
-                                form.setData(
-                                    'duration_days',
-                                    e.target.value,
-                                )
+                                form.setData('duration_days', e.target.value)
                             }
                             required
                         />
@@ -961,10 +896,7 @@ function SuspendDialog({
                         >
                             Cancel
                         </Button>
-                        <Button
-                            type="submit"
-                            disabled={form.processing}
-                        >
+                        <Button type="submit" disabled={form.processing}>
                             Suspend account
                         </Button>
                     </DialogFooter>
@@ -989,18 +921,15 @@ function CloseAccountDialog({
     onSubmit: (event: React.FormEvent) => void;
 }) {
     return (
-        <Dialog
-            open={open}
-            onOpenChange={(value) => !value && onClose()}
-        >
+        <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
                         Close {member.name}&apos;s account
                     </DialogTitle>
                     <DialogDescription>
-                        The account is deactivated and cannot sign in. Data
-                        is retained per policy.
+                        The account is deactivated and cannot sign in. Data is
+                        retained per policy.
                     </DialogDescription>
                 </DialogHeader>
 
