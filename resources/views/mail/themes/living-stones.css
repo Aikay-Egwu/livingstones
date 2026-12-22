@@ -1,0 +1,622 @@
+/*
+ * Living Stones Ministry email design system.
+ *
+ * Mirrors the site tokens in resources/css/app.css: navy #003c7c, gold #fc9418,
+ * mist #f9f9ff and the rounded, thick-outlined card language of the public site.
+ * Email clients support mobile media queries inconsistently, so the structural
+ * styles are also written inline in the shared Blades where they matter most.
+ */
+
+/* Base */
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+}
+
+body {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+img {
+    border: 0;
+    -ms-interpolation-mode: bicubic;
+    outline: none;
+    text-decoration: none;
+}
+
+a {
+    color: #003c7c;
+}
+
+p {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0 0 16px;
+}
+
+h2 {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 28px 0 12px;
+}
+
+h3 {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 24px 0 10px;
+}
+
+strong,
+b {
+    color: #191c20;
+    font-weight: 700;
+}
+
+ul,
+ol {
+    margin: 0 0 18px;
+    padding-left: 22px;
+}
+
+li {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 8px;
+}
+
+blockquote {
+    background-color: #ffeee1;
+    border: 2px solid #fc9418;
+    border-radius: 16px;
+    color: #532200;
+    font-size: 15px;
+    line-height: 1.62;
+    margin: 22px 0;
+    padding: 16px 18px;
+}
+
+blockquote p {
+    color: #532200;
+    font-size: 15px;
+    line-height: 1.62;
+    margin: 0 0 10px;
+}
+
+blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+code {
+    background-color: #f3f3f9;
+    border-radius: 4px;
+    color: #002247;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 14px;
+    padding: 2px 5px;
+}
+
+pre {
+    background-color: #f9f9ff;
+    border: 2px solid #c2c6d2;
+    border-radius: 16px;
+    color: #002247;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 22px 0;
+    overflow-x: auto;
+    padding: 16px;
+    white-space: pre-wrap;
+}
+
+pre code {
+    background-color: transparent;
+    padding: 0;
+}
+
+hr {
+    border: 0;
+    border-top: 2px solid #c2c6d2;
+    margin: 26px 0;
+}
+
+.email-body {
+    background-color: #f9f9ff;
+    color: #424750;
+    font-family: 'Capriola', 'Trebuchet MS', 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+.email-preheader {
+    display: none;
+    font-size: 1px;
+    line-height: 1px;
+    max-height: 0;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    mso-hide: all;
+}
+
+.email-canvas {
+    background-color: #f9f9ff;
+    width: 100%;
+}
+
+.email-outer {
+    padding: 32px 12px;
+}
+
+.email-card {
+    background-color: #ffffff;
+    border: 2px solid #c2c6d2;
+    border-collapse: separate;
+    border-radius: 24px;
+    border-spacing: 0;
+    margin: 0 auto;
+    max-width: 600px;
+    overflow: hidden;
+    width: 100%;
+}
+
+/* Masthead */
+.email-masthead {
+    background-color: #ffffff;
+    padding: 22px 30px;
+}
+
+.email-masthead-inner {
+    width: 100%;
+}
+
+.email-masthead-logo-cell {
+    line-height: 0;
+    vertical-align: middle;
+    width: 178px;
+}
+
+.email-masthead-logo {
+    border: 0;
+    display: block;
+    height: auto;
+    max-width: 100%;
+    width: 178px;
+}
+
+.email-masthead-tagline {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.12;
+    padding-left: 18px;
+    text-align: right;
+    vertical-align: middle;
+}
+
+.email-masthead-tagline a {
+    color: #003c7c;
+    text-decoration: none;
+}
+
+.email-masthead-tagline-marked {
+    color: #8c4f00;
+}
+
+/* Hero band used by the newsletter templates */
+.email-hero {
+    background-color: #ebf1ff;
+    border-bottom: 2px solid #c2c6d2;
+    padding: 34px 30px 32px;
+}
+
+.email-hero-heading {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.06;
+    margin: 0;
+    mso-line-height-rule: exactly;
+    text-align: left;
+}
+
+.email-hero-lead {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.62;
+    margin: 14px 0 0;
+    text-align: left;
+}
+
+/* Body */
+.email-content {
+    background-color: #ffffff;
+    padding: 30px 30px 28px;
+}
+
+.email-copy {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0 0 16px;
+}
+
+.email-copy:last-child {
+    margin-bottom: 0;
+}
+
+.email-copy-muted {
+    color: #424750;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.email-heading-1 {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0 0 18px;
+    mso-line-height-rule: exactly;
+    text-align: left;
+}
+
+.email-content a {
+    color: #003c7c;
+    text-decoration: underline;
+}
+
+/* Rich newsletter body (sanitised admin HTML) */
+.email-rich-text {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.email-rich-text > *:first-child {
+    margin-top: 0;
+}
+
+.email-rich-text > *:last-child {
+    margin-bottom: 0;
+}
+
+.email-rich-text p {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0 0 16px;
+}
+
+.email-rich-text h2 {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 28px 0 12px;
+}
+
+.email-rich-text h3 {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 24px 0 10px;
+}
+
+.email-rich-text h4 {
+    color: #191c20;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 22px 0 8px;
+}
+
+.email-rich-text strong,
+.email-rich-text b {
+    color: #191c20;
+    font-weight: 700;
+}
+
+.email-rich-text a {
+    color: #003c7c;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.email-rich-text ul,
+.email-rich-text ol {
+    margin: 0 0 18px;
+    padding-left: 22px;
+}
+
+.email-rich-text li {
+    color: #424750;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 8px;
+}
+
+.email-rich-text li:last-child {
+    margin-bottom: 0;
+}
+
+.email-rich-text blockquote {
+    background-color: #ffeee1;
+    border: 2px solid #fc9418;
+    border-radius: 16px;
+    color: #532200;
+    font-size: 15px;
+    line-height: 1.62;
+    margin: 22px 0;
+    padding: 16px 18px;
+}
+
+.email-rich-text blockquote p {
+    color: #532200;
+    font-size: 15px;
+    line-height: 1.62;
+    margin: 0 0 10px;
+}
+
+.email-rich-text blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.email-rich-text code {
+    background-color: #f3f3f9;
+    border-radius: 4px;
+    color: #002247;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 14px;
+    padding: 2px 5px;
+}
+
+.email-rich-text pre {
+    background-color: #f9f9ff;
+    border: 2px solid #c2c6d2;
+    border-radius: 16px;
+    color: #002247;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 22px 0;
+    overflow-x: auto;
+    padding: 16px;
+    white-space: pre-wrap;
+}
+
+.email-rich-text pre code {
+    background-color: transparent;
+    padding: 0;
+}
+
+.email-rich-text hr {
+    border: 0;
+    border-top: 2px solid #c2c6d2;
+    margin: 26px 0;
+}
+
+/* Calls to action */
+.email-action {
+    border-collapse: collapse;
+    margin: 26px 0 20px;
+    width: 100%;
+}
+
+.email-button-cell {
+    border: 2px solid #fc9418;
+    border-radius: 999px;
+    text-align: center;
+}
+
+.email-button-cell-error {
+    border-color: #ba1a1a;
+}
+
+.email-button {
+    background-color: #003c7c;
+    border-radius: 999px;
+    color: #ffffff !important;
+    display: inline-block;
+    font-family: 'Capriola', 'Trebuchet MS', 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 14px 30px;
+    text-align: center;
+    text-decoration: none !important;
+}
+
+.email-button-error {
+    background-color: #ba1a1a;
+}
+
+/* Sign-off and fallback link */
+.email-signoff {
+    color: #191c20;
+    font-size: 16px;
+    line-height: 1.55;
+    margin: 24px 0 0;
+}
+
+.email-signoff strong {
+    color: #003c7c;
+}
+
+.email-subcopy {
+    border-top: 2px solid #f3f3f9;
+    color: #424750;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 26px 0 0;
+    padding: 20px 0 0;
+}
+
+.email-subcopy p {
+    color: #424750;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 6px;
+}
+
+.email-subcopy p:last-child {
+    margin-bottom: 0;
+}
+
+.email-subcopy a {
+    color: #003c7c;
+    text-decoration: underline;
+}
+
+.break-all,
+.email-break {
+    overflow-wrap: anywhere;
+    word-break: break-all;
+}
+
+/* Footer */
+.email-footer {
+    background-color: #f9f9ff;
+    border-radius: 0 0 22px 22px;
+    border-top: 2px solid #c2c6d2;
+    padding: 24px 30px 26px;
+}
+
+.email-footer-tagline {
+    color: #003c7c;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0 0 12px;
+    text-align: left;
+}
+
+.email-footer-copy {
+    color: #424750;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.email-footer-copy a {
+    color: #003c7c;
+    text-decoration: none;
+}
+
+.email-footer-meta {
+    color: #424750;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 14px 0 0;
+}
+
+.email-footer-unsubscribe {
+    border-top: 1px solid #c2c6d2;
+    color: #424750;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 16px 0 0;
+    padding-top: 14px;
+}
+
+.email-footer-unsubscribe a {
+    color: #8c4f00;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* Mobile */
+@media only screen and (max-width: 600px) {
+    .email-outer {
+        padding: 16px 10px !important;
+    }
+
+    .email-card {
+        border-radius: 20px !important;
+    }
+
+    .email-masthead {
+        padding: 20px 22px !important;
+    }
+
+    .email-masthead-inner-cell {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .email-masthead-logo {
+        width: 158px !important;
+    }
+
+    .email-masthead-tagline {
+        display: block !important;
+        padding: 12px 0 0 !important;
+        text-align: left !important;
+        width: 100% !important;
+    }
+
+    .email-hero {
+        padding: 28px 22px 26px !important;
+    }
+
+    .email-hero-heading {
+        font-size: 30px !important;
+        line-height: 1.08 !important;
+    }
+
+    .email-content {
+        padding: 26px 22px 24px !important;
+    }
+
+    .email-heading-1 {
+        font-size: 28px !important;
+    }
+
+    .email-heading-1,
+    .email-hero-heading {
+        mso-line-height-rule: exactly;
+    }
+
+    .email-footer {
+        border-radius: 0 0 18px 18px !important;
+        padding: 22px 22px 24px !important;
+    }
+
+    .email-footer-tagline {
+        font-size: 18px !important;
+    }
+
+    .email-button {
+        display: block !important;
+    }
+
+    .email-button-table {
+        width: 100% !important;
+    }
+}

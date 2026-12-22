@@ -3,7 +3,9 @@
 use App\Models\AuditLog;
 use App\Models\Child;
 use App\Models\User;
+use App\Notifications\ChildAddedNotification;
 use App\Notifications\ChildProfileChangedNotification;
+use App\Notifications\ChildRemovedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 
@@ -25,7 +27,7 @@ test('staff can add a child to any parent and the parent is notified', function 
 
     expect($parent->children()->where('first_name', 'Amara')->exists())->toBeTrue();
 
-    Notification::assertSentTo($parent, ChildProfileChangedNotification::class);
+    Notification::assertSentTo($parent, ChildAddedNotification::class);
 });
 
 test('staff can update and remove a child on any parent', function () {
@@ -51,7 +53,7 @@ test('staff can update and remove a child on any parent', function () {
         ->assertRedirect();
 
     expect(Child::find($child->id))->toBeNull();
-    Notification::assertSentToTimes($parent, ChildProfileChangedNotification::class, 2);
+    Notification::assertSentTo($parent, ChildRemovedNotification::class);
 });
 
 test('a parent cannot use the admin child management routes', function () {

@@ -51,18 +51,22 @@ class NewsletterCampaignMail extends Mailable
     public function content(): Content
     {
         // Link tracking only applies when this send belongs to a recipient.
-        $body = app(NewsletterBody::class)->sanitize($this->campaign->body);
+        $newsletterBody = app(NewsletterBody::class);
+        $body = $newsletterBody->sanitize($this->campaign->body);
+        $plainBody = $newsletterBody->plainText($body);
 
         if ($this->clickUrl !== null) {
-            $body = app(NewsletterBody::class)->trackLinks($body, $this->clickUrl);
+            $body = $newsletterBody->trackLinks($body, $this->clickUrl);
         }
 
         return new Content(
             view: 'mail.newsletter-campaign',
+            text: 'mail.newsletter-campaign-text',
             with: [
                 'subject' => $this->campaign->subject,
                 'previewText' => $this->campaign->preview_text,
                 'body' => $body,
+                'plainBody' => $plainBody,
                 'unsubscribeUrl' => $this->unsubscribeUrl,
                 'openUrl' => $this->openUrl,
             ],

@@ -1,0 +1,2 @@
+{{ $slot }}
+Living Stones Ministry

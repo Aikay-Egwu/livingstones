@@ -41,7 +41,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#f6941f',
+        color: '#fc9418',
     },
 });
 

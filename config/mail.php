@@ -111,8 +111,26 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => env('MAIL_FROM_ADDRESS', 'info@livingstoneministry.co.uk'),
+        'name' => env('MAIL_FROM_NAME', 'Living Stones Ministry'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mail Markdown Theme
+    |--------------------------------------------------------------------------
+    |
+    | Framework notifications are rendered as Markdown. Point them at the
+    | Living Stones theme and component paths so password resets, verification
+    | emails, and application notifications share the site's visual language.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'mail.themes.living-stones',
+        'paths' => [
+            resource_path('views/mail/components'),
+        ],
     ],
 
 ];

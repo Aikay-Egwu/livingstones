@@ -30,7 +30,7 @@
             }
         </style>
 
-        <meta name="theme-color" content="#00315e">
+        <meta name="theme-color" content="#003c7c">
         <meta name="description" content="Living Stones Ministry — raising kings and priests for Christ. A safe, joyful place where children aged 5–16 discover God's love through teaching, discipleship, mentoring, encouragement and intercession.">
 
         <link rel="icon" href="/favicon.ico" sizes="any">

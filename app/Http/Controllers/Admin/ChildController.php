@@ -8,7 +8,9 @@ use App\Http\Requests\Portal\StoreChildRequest;
 use App\Http\Requests\Portal\UpdateChildRequest;
 use App\Models\Child;
 use App\Models\User;
+use App\Notifications\ChildAddedNotification;
 use App\Notifications\ChildProfileChangedNotification;
+use App\Notifications\ChildRemovedNotification;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +34,10 @@ class ChildController extends Controller
 
         $assignment->handle($child);
 
-        $this->notifyParent($request, $member, $child->fullName(), 'added');
+        $member->notify(new ChildAddedNotification(
+            childName: $child->fullName(),
+            actorName: $this->actorName($request, $member),
+        ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Child added.')]);
 
@@ -52,7 +57,7 @@ class ChildController extends Controller
 
         $assignment->handle($child);
 
-        $this->notifyParent($request, $member, $child->fullName(), 'updated');
+        $this->notifyParent($request, $member, $child->fullName());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Child updated.')]);
 
@@ -71,7 +76,10 @@ class ChildController extends Controller
         $name = $child->fullName();
         $child->delete();
 
-        $this->notifyParent($request, $member, $name, 'removed');
+        $member->notify(new ChildRemovedNotification(
+            childName: $name,
+            actorName: $this->actorName($request, $member),
+        ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Child removed.')]);
 
@@ -82,7 +90,7 @@ class ChildController extends Controller
      * Notify the parent when a staff member changes their child's profile.
      * No notification is sent when the parent edits their own child.
      */
-    private function notifyParent(Request $request, User $member, string $childName, string $action): void
+    private function notifyParent(Request $request, User $member, string $childName): void
     {
         if ($request->user()?->is($member)) {
             return;
@@ -90,8 +98,18 @@ class ChildController extends Controller
 
         $member->notify(new ChildProfileChangedNotification(
             childName: $childName,
-            action: $action,
+            action: 'updated',
             actorName: $request->user()->name,
         ));
+    }
+
+    /**
+     * Name the staff member responsible for a change, or null for a self-service action.
+     */
+    private function actorName(Request $request, User $member): ?string
+    {
+        $actor = $request->user();
+
+        return $actor?->is($member) ? null : $actor?->name;
     }
 }

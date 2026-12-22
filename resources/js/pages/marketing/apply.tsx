@@ -152,7 +152,7 @@ function ParentDetailsFields({ data, errors, setData }: FormSectionProps) {
                                         e.target.value,
                                     )
                                 }
-                                className="size-4 accent-[#00315e]"
+                                className="size-4 accent-[#003c7c]"
                                 required
                             />
                             <span className="text-sm font-medium text-ink">

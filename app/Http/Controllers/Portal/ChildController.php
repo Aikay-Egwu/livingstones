@@ -12,6 +12,8 @@ use App\Models\AssessmentSubmission;
 use App\Models\Child;
 use App\Models\ClassRoom;
 use App\Models\Teaching;
+use App\Notifications\ChildAddedNotification;
+use App\Notifications\ChildRemovedNotification;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,6 +64,8 @@ class ChildController extends Controller
         $child = $request->user()->children()->create($request->validated());
 
         $assignment->handle($child);
+
+        $request->user()->notify(new ChildAddedNotification($child->fullName()));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Child added.')]);
 
@@ -165,7 +169,11 @@ class ChildController extends Controller
     {
         $this->authorize('delete', $child);
 
+        $parent = $child->user;
+        $name = $child->fullName();
         $child->delete();
+
+        $parent?->notify(new ChildRemovedNotification($name));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Child removed.')]);
 

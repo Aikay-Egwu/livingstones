@@ -720,7 +720,7 @@ function TeachingFeaturedToggle({
                 onChange={(e) =>
                     setData('is_featured', e.target.checked)
                 }
-                className="size-4 accent-[#00315e]"
+                className="size-4 accent-[#003c7c]"
             />
             Feature this teaching on the home page
         </label>

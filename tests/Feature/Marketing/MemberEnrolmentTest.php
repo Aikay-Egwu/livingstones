@@ -4,6 +4,8 @@ use App\Models\Child;
 use App\Models\MemberApplication;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\ChildAddedNotification;
+use App\Notifications\MemberWelcomeNotification;
 use App\Support\MembershipFees;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,6 +37,9 @@ test('step 1 registers the parent, starts an application, and signs them in', fu
 
     // A verification link is emailed as soon as the account exists.
     Notification::assertSentTo($parent, VerifyEmail::class);
+
+    // The new member also receives a welcome email.
+    Notification::assertSentTo($parent, MemberWelcomeNotification::class);
 });
 
 test('step 1 requires a password and valid gender', function () {
@@ -47,6 +52,8 @@ test('step 1 requires a password and valid gender', function () {
 });
 
 test('step 2 adds a child and finishes at the confirmation page', function () {
+    Notification::fake();
+
     $parent = User::factory()->unverified()->create();
 
     $this->actingAs($parent)
@@ -62,9 +69,13 @@ test('step 2 adds a child and finishes at the confirmation page', function () {
 
     expect($child)->not->toBeNull()
         ->and($child->age_group)->toBe('9-12');
+
+    Notification::assertSentTo($parent, ChildAddedNotification::class);
 });
 
 test('step 2 can add another child and stay on the page', function () {
+    Notification::fake();
+
     $parent = User::factory()->unverified()->create();
 
     $this->actingAs($parent)
@@ -77,6 +88,8 @@ test('step 2 can add another child and stay on the page', function () {
         ->assertRedirect();
 
     expect($parent->children()->count())->toBe(1);
+
+    Notification::assertSentTo($parent, ChildAddedNotification::class);
 });
 
 test('the confirmation page shows the fee total based on the child count', function () {

@@ -1,0 +1,1 @@
+<h1 class="email-heading-1" style="color:#003c7c; font-family:'Boogaloo','Arial Rounded MT Bold','Trebuchet MS','Segoe UI',sans-serif; font-size:32px; font-weight:400; line-height:1.1; margin:0 0 18px; mso-line-height-rule:exactly; text-align:left;">{{ $slot }}</h1>

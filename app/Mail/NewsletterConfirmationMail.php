@@ -21,7 +21,7 @@ class NewsletterConfirmationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Please confirm your subscription',
+            subject: 'Confirm your Living Stones subscription',
         );
     }
 
@@ -29,6 +29,7 @@ class NewsletterConfirmationMail extends Mailable
     {
         return new Content(
             view: 'mail.newsletter-confirmation',
+            text: 'mail.newsletter-confirmation-text',
             with: [
                 'confirmUrl' => route('newsletter.confirm', $this->subscriber->confirmation_token),
                 'unsubscribeUrl' => route('newsletter.unsubscribe', $this->subscriber->confirmation_token),

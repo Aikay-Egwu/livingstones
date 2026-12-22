@@ -10,7 +10,7 @@
 /*
  * Living Stones Ministry design system.
  * Fonts are loaded via <link> in resources/views/app.blade.php.
- * Palette mirrors the Figma source: navy #00315e, gold #f6941f, mist #f9f9ff.
+ * Palette is sampled from the Living Stones logo: blue #003c7c, orange #fc9418, mist #f9f9ff.
  */
 @theme inline {
     --font-sans: 'Capriola', ui-sans-serif, system-ui, sans-serif;
@@ -91,10 +91,10 @@
     --card-foreground: #191c20;
     --popover: #ffffff;
     --popover-foreground: #191c20;
-    --primary: #00315e;
+    --primary: #003c7c;
     --primary-foreground: #ffffff;
     --secondary: #f3f3f9;
-    --secondary-foreground: #00315e;
+    --secondary-foreground: #003c7c;
     --muted: #f3f3f9;
     --muted-foreground: #424750;
     --accent: #ffeee1;
@@ -103,12 +103,12 @@
     --destructive-foreground: #ffffff;
     --border: #c2c6d2;
     --input: #c2c6d2;
-    --ring: #00315e;
+    --ring: #003c7c;
 
-    --navy: #00315e;
+    --navy: #003c7c;
     --navy-dark: #002247;
     --navy-soft: #ebf1ff;
-    --gold: #f6941f;
+    --gold: #fc9418;
     --gold-soft: #ffeee1;
     --gold-strong: #8c4f00;
     --mist: #f9f9ff;
@@ -116,8 +116,8 @@
     --ink: #191c20;
     --slate-ink: #424750;
 
-    --chart-1: #00315e;
-    --chart-2: #f6941f;
+    --chart-1: #003c7c;
+    --chart-2: #fc9418;
     --chart-3: #4a90d9;
     --chart-4: #8c4f00;
     --chart-5: #87b7fc;
@@ -126,12 +126,12 @@
 
     --sidebar: #ffffff;
     --sidebar-foreground: #191c20;
-    --sidebar-primary: #00315e;
+    --sidebar-primary: #003c7c;
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #f3f3f9;
-    --sidebar-accent-foreground: #00315e;
+    --sidebar-accent-foreground: #003c7c;
     --sidebar-border: #c2c6d2;
-    --sidebar-ring: #00315e;
+    --sidebar-ring: #003c7c;
 }
 
 /* Marketing scope paints its own light surface and text colour. */
@@ -165,7 +165,7 @@
     --navy: #87b7fc;
     --navy-dark: #0a1626;
     --navy-soft: #172a47;
-    --gold: #f6941f;
+    --gold: #fc9418;
     --gold-soft: #3a2405;
     --gold-strong: #ffd8a8;
     --mist: #0a1626;
@@ -174,7 +174,7 @@
     --slate-ink: #c2cfe3;
 
     --chart-1: #87b7fc;
-    --chart-2: #f6941f;
+    --chart-2: #fc9418;
     --chart-3: #4a90d9;
     --chart-4: #ffd8a8;
     --chart-5: #6ea8fe;

@@ -8,6 +8,8 @@ use App\Http\Requests\Marketing\StoreMemberApplicationRequest;
 use App\Models\Child;
 use App\Models\MemberApplication;
 use App\Models\User;
+use App\Notifications\ChildAddedNotification;
+use App\Notifications\MemberWelcomeNotification;
 use App\Support\MembershipFees;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +66,9 @@ class MemberApplicationController extends Controller
         // Send the signed link the parent clicks to verify their address.
         $parent->sendEmailVerificationNotification();
 
+        // Welcome the new member as soon as their account exists.
+        $parent->notify(new MemberWelcomeNotification);
+
         Log::info('Membership enrolment started', ['user_id' => $parent->id]);
 
         Inertia::flash('toast', [
@@ -102,13 +107,15 @@ class MemberApplicationController extends Controller
     {
         $data = $request->validated();
 
-        $request->user()->children()->create([
+        $child = $request->user()->children()->create([
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'],
             'date_of_birth' => $data['date_of_birth'],
             'whatsapp' => $data['whatsapp'] ?? null,
             'notes' => $data['notes'] ?? null,
         ]);
+
+        $request->user()->notify(new ChildAddedNotification($child->fullName()));
 
         // "Add another" keeps the parent on this step; otherwise wrap up.
         if ($data['action'] === 'save_and_add') {
