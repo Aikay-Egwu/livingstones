@@ -16,6 +16,9 @@
 {{ $line }}
 
 @endforeach
+@isset($bankTransfer)
+<x-mail::bank-transfer :details="$bankTransfer" />
+@endisset
 @isset($actionText)
 <x-mail::button :url="$actionUrl" :color="$buttonColor">
 {{ $actionText }}

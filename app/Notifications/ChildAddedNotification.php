@@ -55,7 +55,15 @@ class ChildAddedNotification extends Notification
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line($this->message())
             ->line(__('You can review or update their profile in your parent portal.'))
-            ->action(__('View your children'), route('portal.children.index'));
+            ->action(__('View your children'), route('portal.children.index'))
+            ->markdown('notifications::email', [
+                'bankTransfer' => [
+                    'accountName' => __('Livingstones Ministry Limited'),
+                    'sortCode' => '08-92-50',
+                    'accountNumber' => '63294905',
+                    'bank' => __('Co-operative bank'),
+                ],
+            ]);
     }
 
     /**

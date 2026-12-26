@@ -288,6 +288,60 @@ hr {
     text-decoration: underline;
 }
 
+.email-bank-transfer {
+    background-color: #002247;
+    border: 2px solid #fc9418;
+    border-collapse: separate;
+    border-radius: 16px;
+    border-spacing: 0;
+    margin: 24px 0;
+    width: 100%;
+}
+
+.email-bank-transfer-content {
+    padding: 24px;
+}
+
+.email-bank-transfer-heading {
+    color: #ffffff;
+    font-family: 'Boogaloo', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0 0 10px;
+}
+
+.email-bank-transfer-copy {
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+
+.email-bank-transfer-label {
+    color: #ffffff;
+    display: block;
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 0 0 3px;
+}
+
+.email-bank-transfer-value {
+    color: #ffffff;
+    display: block;
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.email-bank-transfer-number {
+    color: #fc9418;
+    display: block;
+    font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
 /* Rich newsletter body (sanitised admin HTML) */
 .email-rich-text {
     color: #424750;
@@ -595,6 +649,14 @@ hr {
     }
 
     .email-heading-1 {
+        font-size: 28px !important;
+    }
+
+    .email-bank-transfer-content {
+        padding: 18px !important;
+    }
+
+    .email-bank-transfer-heading {
         font-size: 28px !important;
     }
 

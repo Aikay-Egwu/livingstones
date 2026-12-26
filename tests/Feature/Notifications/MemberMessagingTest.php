@@ -6,6 +6,7 @@ use App\Notifications\ChildAddedNotification;
 use App\Notifications\ChildRemovedNotification;
 use App\Notifications\MemberWelcomeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Markdown;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
@@ -46,6 +47,63 @@ test('a parent is emailed when they add a child in the portal', function () {
     Notification::assertSentTo($parent, ChildAddedNotification::class, function ($notification, array $channels): bool {
         return in_array('mail', $channels, true);
     });
+});
+
+test('the new child email includes bank transfer details in html and text only', function () {
+    $parent = User::factory()->create(['name' => 'Grace Okafor']);
+    $notification = new ChildAddedNotification('Amara Okafor');
+
+    $message = $notification->toMail($parent);
+    $markdown = app(Markdown::class);
+    $html = (string) $markdown->render('notifications::email', $message->data());
+    $text = (string) $markdown->renderText('notifications::email', $message->data());
+
+    expect($html)
+        ->toContain('class="email-bank-transfer"')
+        ->toContain('class="email-bank-transfer-heading"')
+        ->toContain('class="email-bank-transfer-number"')
+        ->toContain('Account name:')
+        ->toContain('Livingstones Ministry Limited')
+        ->toContain('Sort code:')
+        ->toContain('04-32-51')
+        ->toContain('Account number:')
+        ->toContain('63294905')
+        ->toContain('Bank:')
+        ->toContain('Co-operative bank');
+
+    expect($text)
+        ->toContain('Account name: Livingstones Ministry Limited')
+        ->toContain('Sort code: 04-32-51')
+        ->toContain('Account number: 63294905')
+        ->toContain('Bank: Co-operative bank')
+        ->not->toContain('<table');
+
+    foreach ([$html, $text] as $content) {
+        expect($content)
+            ->toContain('Hello Grace Okafor,')
+            ->toContain('Amara Okafor has been added')
+            ->toContain('Set up a Direct Debit')
+            ->toContain('Please set up a Direct Debit through your bank using the details below while online payments are unavailable.')
+            ->toContain(route('portal.children.index'));
+    }
+
+    expect(strpos($html, 'email-bank-transfer-heading'))->toBeLessThan(strpos($html, 'View your children'));
+
+    expect($notification->toArray($parent))->toBe([
+        'child' => 'Amara Okafor',
+        'actor' => null,
+        'message' => 'Amara Okafor has been added to your '.config('app.name').' account.',
+    ]);
+
+    $staffNotification = new ChildAddedNotification('Amara Okafor', 'Ministry Staff');
+
+    $staffMessage = $staffNotification->toMail($parent);
+    $staffHtml = (string) $markdown->render('notifications::email', $staffMessage->data());
+
+    expect($staffHtml)
+        ->toContain('Ministry Staff added Amara Okafor')
+        ->toContain('Set up a Direct Debit')
+        ->toContain('63294905');
 });
 
 test('a parent is emailed when they remove a child in the portal', function () {

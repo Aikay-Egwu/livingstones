@@ -70,6 +70,7 @@ test('laravel markdown notifications use the branded theme in html and text', fu
         ->toContain('Living Stones Ministry')
         ->toContain('email-heading-1')
         ->toContain('Open dashboard')
+        ->not->toContain('class="email-bank-transfer"')
         ->not->toContain('Laravel')
         ->not->toContain('All rights reserved');
 
@@ -77,6 +78,7 @@ test('laravel markdown notifications use the branded theme in html and text', fu
         ->toContain('Hello,')
         ->toContain('Open dashboard: https://example.com/dashboard')
         ->toContain('Living Stones Ministry')
+        ->not->toContain('Set up a Direct Debit')
         ->not->toContain('# Hello!')
         ->not->toContain('Laravel')
         ->not->toContain('All rights reserved');
