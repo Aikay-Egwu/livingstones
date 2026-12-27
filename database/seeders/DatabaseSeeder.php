@@ -39,44 +39,44 @@ class DatabaseSeeder extends Seeder
             'location' => 'Sunderland',
         ]);
 
-        User::factory()->staff()->create([
-            'name' => 'Grace Mentor',
-            'email' => 'staff@livingstoneministry.co.uk',
-        ]);
+        /*  User::factory()->staff()->create([
+                'name' => 'Grace Mentor',
+                'email' => 'staff@livingstoneministry.co.uk',
+            ]);
 
-        // A demo parent account with two registered children.
-        $parent = User::factory()->create([
-            'name' => 'Demo Parent',
-            'email' => 'parent@example.com',
-        ]);
+            // A demo parent account with two registered children.
+            $parent = User::factory()->create([
+                'name' => 'Demo Parent',
+                'email' => 'parent@example.com',
+            ]); */
 
         // Age-based classes; teachings and daily habits are delivered per class.
         $juniors = ClassRoom::factory()->create(['name' => 'Juniors (5-8)']);
         $seniors = ClassRoom::factory()->create(['name' => 'Seniors (9-12)']);
 
-        Child::factory()->for($parent)->create([
+       /*  Child::factory()->for($parent)->create([
             'first_name' => 'Ethan',
             'last_name' => 'Demo',
             'age_group' => '9-12',
             'class_id' => $seniors->id,
-        ]);
+        ]); */
 
-        Child::factory()->for($parent)->create([
+        /* Child::factory()->for($parent)->create([
             'first_name' => 'Amara',
             'last_name' => 'Demo',
             'age_group' => '5-8',
             'class_id' => $juniors->id,
-        ]);
+        ]); */
 
         // A demo active membership so the portal shows subscription status.
-        Subscription::create([
+        /* Subscription::create([
             'user_id' => $parent->id,
             'type' => 'monthly',
             'stripe_id' => 'sub_demo_'.Str::random(12),
             'stripe_status' => 'active',
             'stripe_price' => 'price_demo_monthly',
             'quantity' => 1,
-        ]);
+        ]); */
 
         // Growth areas forming the accountability framework.
         $areaNames = ['Scripture', 'Prayer', 'Worship', 'Service', 'Character'];
@@ -90,14 +90,14 @@ class DatabaseSeeder extends Seeder
         }
 
         // Sample growth records for the demo parent.
-        $areas = GrowthArea::all();
+        /* $areas = GrowthArea::all();
         foreach ($areas as $area) {
             GrowthRecord::factory()->create([
                 'user_id' => $parent->id,
                 'growth_area_id' => $area->id,
                 'recorded_by_id' => $admin->id,
             ]);
-        }
+        } */
 
         // The fixed habit categories forming the student accountability tracker.
         $habitNames = [
