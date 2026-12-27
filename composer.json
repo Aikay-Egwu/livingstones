@@ -17,7 +17,8 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
-        "stripe/stripe-php": "^24.0"
+        "stripe/stripe-php": "^24.0",
+        "plesk/ext-laravel-integration": "*"
     },
     "require-dev": {
         "larastan/larastan": "^3.9",
