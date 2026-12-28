@@ -23,6 +23,7 @@ type ChildSummary = {
 type MembershipSummary = {
     children: number;
     per_child: string;
+    fees: { name: string; class: string | null; amount: string }[];
     total: string;
     paid: string;
     outstanding: string;
@@ -137,21 +138,28 @@ function MembershipContributionsCard({
     return (
         <Card className="sm:col-span-2">
             <CardHeader>
-                <CardDescription>
-                    Membership contributions
-                </CardDescription>
+                <CardDescription>Membership contributions</CardDescription>
                 <CardTitle className="text-3xl">
                     {membership.currency} {membership.total}
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                    {membership.children} × {membership.currency}{' '}
-                    {membership.per_child} per child
+                    Monthly fees for {membership.children} child
+                    {membership.children === 1 ? '' : 'ren'}
                     {membership.settled
                         ? ' · up to date'
                         : ` · ${membership.currency} ${membership.outstanding} outstanding`}
                 </p>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                    {membership.fees.map((fee) => (
+                        <li key={fee.name}>
+                            {fee.name}
+                            {fee.class ? ` · ${fee.class}` : ''}:{' '}
+                            {membership.currency} {fee.amount}
+                        </li>
+                    ))}
+                </ul>
                 <Button asChild variant="outline" size="sm">
                     <Link href="/portal/payments">
                         <CreditCard className="size-4" />
@@ -170,8 +178,7 @@ function ChildrenListCard({ items }: { items: ChildSummary[] }) {
             <CardHeader>
                 <CardTitle>Your children</CardTitle>
                 <CardDescription>
-                    Each child is registered separately under your
-                    account.
+                    Each child is registered separately under your account.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">

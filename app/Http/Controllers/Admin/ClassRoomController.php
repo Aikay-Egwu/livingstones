@@ -13,7 +13,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Create, edit, and remove classes with their age range, teacher, and schedule.
+ * Create, edit, and remove classes with their age range, fee, teacher, and schedule.
  */
 class ClassRoomController extends Controller
 {
@@ -33,6 +33,7 @@ class ClassRoomController extends Controller
                 'name' => $class->name,
                 'min_age' => $class->min_age,
                 'max_age' => $class->max_age,
+                'fees' => $class->fees,
                 'teacher_id' => $class->teacher_id,
                 'teacher_name' => $class->teacher?->name,
                 'schedule' => $class->schedule ?? [],
@@ -120,6 +121,7 @@ class ClassRoomController extends Controller
             'name' => $request->validated('name'),
             'min_age' => (int) $request->validated('min_age'),
             'max_age' => (int) $request->validated('max_age'),
+            'fees' => $request->validated('fees'),
             'teacher_id' => $request->validated('teacher_id'),
             'schedule' => $request->validated('schedule') ?? [],
             'capacity' => (int) $request->validated('capacity'),

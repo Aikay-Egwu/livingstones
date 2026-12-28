@@ -41,6 +41,7 @@ type ClassRow = {
     name: string;
     min_age: number;
     max_age: number;
+    fees: string;
     teacher_id: number | null;
     teacher_name: string | null;
     schedule: ScheduleSession[];
@@ -57,6 +58,7 @@ type ClassForm = {
     name: string;
     min_age: string;
     max_age: string;
+    fees: string;
     teacher_id: string;
     capacity: string;
     is_active: boolean;
@@ -72,6 +74,7 @@ type PageProps = {
         name?: string;
         min_age?: string;
         max_age?: string;
+        fees?: string;
         teacher_id?: string;
         capacity?: string;
     };
@@ -82,6 +85,7 @@ const emptyClass: ClassForm = {
     name: '',
     min_age: '5',
     max_age: '8',
+    fees: '',
     teacher_id: 'none',
     capacity: '20',
     is_active: true,
@@ -112,6 +116,7 @@ export default function AdminClasses() {
             name: row.name,
             min_age: String(row.min_age),
             max_age: String(row.max_age),
+            fees: row.fees,
             teacher_id: row.teacher_id ? String(row.teacher_id) : 'none',
             capacity: String(row.capacity),
             is_active: row.is_active,
@@ -217,7 +222,7 @@ function ClassesHeader({ onCreate }: { onCreate: () => void }) {
     return (
         <AdminPageHeader
             title="Classes"
-            description="Group children by age range, teacher, and schedule."
+            description="Group children by age range, teacher, schedule, and monthly fee."
             actions={
                 <Button onClick={onCreate}>
                     <Plus className="size-4" />
@@ -251,6 +256,9 @@ function ClassListCard({
                                 <th className="py-2 pr-4 font-medium">Name</th>
                                 <th className="py-2 pr-4 font-medium">Ages</th>
                                 <th className="py-2 pr-4 font-medium">
+                                    Monthly fee
+                                </th>
+                                <th className="py-2 pr-4 font-medium">
                                     Teacher
                                 </th>
                                 <th className="py-2 pr-4 font-medium">
@@ -279,7 +287,7 @@ function ClassListCard({
                             {classes.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={7}
+                                        colSpan={8}
                                         className="py-6 text-center text-muted-foreground"
                                     >
                                         No classes yet.
@@ -312,6 +320,7 @@ function ClassTableRow({
             <td className="py-3 pr-4">
                 {row.min_age}–{row.max_age}
             </td>
+            <td className="py-3 pr-4">£{row.fees}</td>
             <td className="py-3 pr-4">{row.teacher_name ?? '—'}</td>
             <td className="py-3 pr-4">
                 {row.schedule.length === 0
@@ -370,7 +379,7 @@ type ClassBasicFieldsProps = ClassFieldProps & {
     pageErrors: PageProps['errors'];
 };
 
-/** Name, age range, and capacity inputs for the class form. */
+/** Name, age range, capacity, and monthly fee inputs for the class form. */
 function ClassBasicFields({
     data,
     errors,
@@ -432,16 +441,37 @@ function ClassBasicFields({
                 </div>
             </div>
 
+            <div className="grid gap-2">
+                <Label htmlFor="fees">Monthly fee (£) *</Label>
+                <Input
+                    id="fees"
+                    type="number"
+                    min="0"
+                    max="999999.99"
+                    step="0.01"
+                    value={data.fees}
+                    onChange={(e) => setData('fees', e.target.value)}
+                    required
+                />
+                {(errors.fees || pageErrors.fees) && (
+                    <p className="text-sm text-destructive">
+                        {errors.fees ?? pageErrors.fees}
+                    </p>
+                )}
+            </div>
+
             {(errors.min_age ||
                 errors.max_age ||
                 errors.capacity ||
                 pageErrors.min_age ||
+                pageErrors.max_age ||
                 pageErrors.capacity) && (
                 <p className="text-sm text-destructive">
                     {errors.min_age ??
                         errors.max_age ??
                         errors.capacity ??
                         pageErrors.min_age ??
+                        pageErrors.max_age ??
                         pageErrors.capacity}
                 </p>
             )}

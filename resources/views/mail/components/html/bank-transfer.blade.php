@@ -4,6 +4,11 @@
         <td class="email-bank-transfer-content" style="padding:24px;">
             <h2 class="email-bank-transfer-heading" style="color:#ffffff; font-family:'Boogaloo','Arial Rounded MT Bold','Trebuchet MS','Segoe UI',sans-serif; font-size:30px; font-weight:400; line-height:1.1; margin:0 0 10px;">{{ __('Set up a Direct Debit') }}</h2>
             <p class="email-bank-transfer-copy" style="color:#ffffff; font-size:16px; line-height:1.6; margin:0 0 20px;">{{ __('Please set up a Direct Debit through your bank using the details below while online payments are unavailable.') }}</p>
+            @if (isset($details['monthlyFee']))
+                <p style="color:#ffffff; font-size:16px; line-height:1.6; margin:0 0 20px;"><strong>{{ __('Monthly fee: £:fee', ['fee' => $details['monthlyFee']]) }}</strong></p>
+            @else
+                <p style="color:#ffffff; font-size:16px; line-height:1.6; margin:0 0 20px;">{{ __('Please contact us to confirm your child’s monthly fee before setting up a Direct Debit.') }}</p>
+            @endif
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; width:100%;">
                 <tr>
                     <td style="padding:0 0 14px;">

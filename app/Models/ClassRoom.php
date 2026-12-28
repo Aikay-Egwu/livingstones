@@ -14,12 +14,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * A class children are grouped into, defined by an age range and schedule.
+ * A class children are grouped into, defined by an age range, monthly fee, and schedule.
  *
  * @property int $id
  * @property string $name
  * @property int $min_age
  * @property int $max_age
+ * @property string $fees
  * @property int|null $teacher_id
  * @property array<int, array{day: string, start_time: string, end_time: string}>|null $schedule
  * @property int $capacity
@@ -27,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'min_age', 'max_age', 'teacher_id', 'schedule', 'capacity', 'is_active'])]
+#[Fillable(['name', 'min_age', 'max_age', 'fees', 'teacher_id', 'schedule', 'capacity', 'is_active'])]
 class ClassRoom extends Model
 {
     /** @use HasFactory<ClassRoomFactory> */
@@ -50,7 +51,16 @@ class ClassRoom extends Model
         return [
             'schedule' => 'array',
             'is_active' => 'boolean',
+            'fees' => 'decimal:2',
         ];
+    }
+
+    /**
+     * The monthly class fee in minor currency units.
+     */
+    public function feeCents(): int
+    {
+        return (int) round(((float) $this->fees) * 100);
     }
 
     /**

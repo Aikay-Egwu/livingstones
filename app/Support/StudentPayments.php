@@ -108,7 +108,7 @@ class StudentPayments
     ): array {
         $state = self::state($child, $month, $payment);
         $source = $payment?->source;
-        $amountCents = $payment !== null ? $payment->amount : MembershipFees::perChildCents();
+        $amountCents = $payment !== null ? $payment->amount : MembershipFees::forChild($child);
         $currency = $payment !== null
             ? $payment->currency
             : (string) config('services.stripe.currency', 'gbp');

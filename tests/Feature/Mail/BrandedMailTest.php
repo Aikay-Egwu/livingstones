@@ -19,11 +19,13 @@ test('the newsletter confirmation uses the Living Stones design in html and text
         ->assertSeeInHtml('Confirm my subscription')
         ->assertSeeInHtml('Living Stones Ministry')
         ->assertSeeInHtml('info@livingstoneministry.co.uk')
+        ->assertSeeInHtml('07752597317')
         ->assertDontSeeInHtml('Laravel');
 
     $mail->assertSeeInText('Confirm your subscription')
         ->assertSeeInText('Confirm your subscription:')
         ->assertSeeInText('Living Stones Ministry')
+        ->assertSeeInText('07752597317')
         ->assertDontSeeInText('Laravel');
 });
 

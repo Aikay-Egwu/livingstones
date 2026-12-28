@@ -10,7 +10,7 @@
         <p class="email-footer-copy" style="color:#424750; font-size:13px; line-height:1.6; margin:0;">
             <a href="mailto:info@livingstoneministry.co.uk" style="color:#003c7c; text-decoration:none;">info@livingstoneministry.co.uk</a>
             &middot;
-            <a href="tel:+447925563838" style="color:#003c7c; text-decoration:none;">07925563838</a>
+            <a href="tel:+447752597317" style="color:#003c7c; text-decoration:none;">07752597317</a>
             <br>
             47 &ndash; 49 Hylton Road, Sunderland, Tyne and Wear, SR4 7AF
         </p>

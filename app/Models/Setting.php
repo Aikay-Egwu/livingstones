@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class Setting extends Model
 {
     /**
-     * The per-child membership fee (in minor units) stored under this key.
+     * The fallback monthly fee for unassigned children (in minor units).
      */
     public const MEMBERSHIP_CHILD_FEE = 'membership.child_fee_cents';
 

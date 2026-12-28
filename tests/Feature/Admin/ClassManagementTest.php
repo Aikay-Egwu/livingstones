@@ -3,6 +3,7 @@
 use App\Models\Child;
 use App\Models\ClassRoom;
 use App\Models\User;
+use Database\Seeders\ClassRoomSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
@@ -10,7 +11,7 @@ uses(RefreshDatabase::class);
 
 test('the classes table and children.class_id column exist', function () {
     expect(Schema::hasTable('classes'))->toBeTrue()
-        ->and(Schema::hasColumns('classes', ['name', 'min_age', 'max_age', 'teacher_id', 'schedule', 'capacity', 'is_active']))->toBeTrue()
+        ->and(Schema::hasColumns('classes', ['name', 'min_age', 'max_age', 'fees', 'teacher_id', 'schedule', 'capacity', 'is_active']))->toBeTrue()
         ->and(Schema::hasColumn('children', 'class_id'))->toBeTrue();
 });
 
@@ -67,6 +68,7 @@ test('an administrator can create, update, and delete a class', function () {
         'max_age' => 8,
         'teacher_id' => $teacher->id,
         'capacity' => 25,
+        'fees' => '6.99',
         'is_active' => true,
         'schedule' => [
             ['day' => 'sunday', 'start_time' => '09:00', 'end_time' => '10:00'],
@@ -77,6 +79,8 @@ test('an administrator can create, update, and delete a class', function () {
 
     expect($class->min_age)->toBe(5)
         ->and($class->teacher_id)->toBe($teacher->id)
+        ->and($class->fees)->toBe('6.99')
+        ->and($class->feeCents())->toBe(699)
         ->and($class->schedule)->toHaveCount(1);
 
     $this->actingAs($admin)->patch(route('admin.classes.update', $class), [
@@ -84,10 +88,15 @@ test('an administrator can create, update, and delete a class', function () {
         'min_age' => 5,
         'max_age' => 9,
         'capacity' => 30,
+        'fees' => '7.99',
         'is_active' => true,
     ])->assertRedirect();
 
-    expect($class->fresh()->max_age)->toBe(9);
+    expect($class->fresh()->max_age)->toBe(9)
+        ->and($class->fresh()->fees)->toBe('7.99');
+
+    $this->actingAs($admin)->get(route('admin.classes.index'))
+        ->assertInertia(fn ($page) => $page->where('classes.data.0.fees', '7.99'));
 
     $this->actingAs($admin)
         ->delete(route('admin.classes.destroy', $class))
@@ -105,6 +114,7 @@ test('overlapping active classes are rejected', function () {
         'min_age' => 7,
         'max_age' => 9,
         'capacity' => 10,
+        'fees' => '6.99',
         'is_active' => true,
     ])->assertSessionHasErrors('min_age');
 
@@ -120,6 +130,7 @@ test('adjacent non-overlapping active classes are accepted', function () {
         'min_age' => 9,
         'max_age' => 12,
         'capacity' => 10,
+        'fees' => '7.99',
         'is_active' => true,
     ])->assertRedirect();
 
@@ -135,6 +146,7 @@ test('an inactive class may overlap an active one', function () {
         'min_age' => 5,
         'max_age' => 8,
         'capacity' => 10,
+        'fees' => '6.99',
         'is_active' => false,
     ])->assertRedirect();
 
@@ -151,6 +163,7 @@ test('editing a class into an overlap is rejected', function () {
         'min_age' => 7,
         'max_age' => 12,
         'capacity' => 20,
+        'fees' => '7.99',
         'is_active' => true,
     ])->assertSessionHasErrors('min_age');
 });
@@ -165,6 +178,7 @@ test('capacity cannot shrink below the number of assigned children', function ()
         'min_age' => $class->min_age,
         'max_age' => $class->max_age,
         'capacity' => 2,
+        'fees' => '6.99',
         'is_active' => true,
     ])->assertSessionHasErrors('capacity');
 
@@ -179,6 +193,7 @@ test('the schedule shape and age bounds are validated', function () {
         'min_age' => 5,
         'max_age' => 8,
         'capacity' => 10,
+        'fees' => '6.99',
         'schedule' => [
             ['day' => 'funday', 'start_time' => '25:00', 'end_time' => '10:00'],
         ],
@@ -189,6 +204,7 @@ test('the schedule shape and age bounds are validated', function () {
         'min_age' => 4,
         'max_age' => 20,
         'capacity' => 10,
+        'fees' => '6.99',
     ])->assertSessionHasErrors(['min_age', 'max_age']);
 });
 
@@ -201,6 +217,39 @@ test('the teacher must be a staff member or administrator', function () {
         'min_age' => 5,
         'max_age' => 8,
         'capacity' => 10,
+        'fees' => '6.99',
         'teacher_id' => $parent->id,
     ])->assertSessionHasErrors('teacher_id');
+});
+
+test('class fees are required, nonnegative, and limited to two decimal places', function () {
+    $admin = User::factory()->admin()->create();
+
+    foreach ([null, '-1', '6.999', '1000000'] as $fee) {
+        $this->actingAs($admin)->post(route('admin.classes.store'), [
+            'name' => 'Invalid fee',
+            'min_age' => 5,
+            'max_age' => 8,
+            'capacity' => 10,
+            'fees' => $fee,
+        ])->assertSessionHasErrors('fees');
+    }
+
+    $this->actingAs($admin)->post(route('admin.classes.store'), [
+        'name' => 'Free class',
+        'min_age' => 5,
+        'max_age' => 8,
+        'capacity' => 10,
+        'fees' => '0',
+    ])->assertSessionHasNoErrors();
+
+    expect(ClassRoom::where('name', 'Free class')->firstOrFail()->feeCents())->toBe(0);
+});
+
+test('the class seeder supplies the three distinct monthly fees', function () {
+    $this->seed(ClassRoomSeeder::class);
+    $this->seed(ClassRoomSeeder::class);
+
+    expect(ClassRoom::query()->orderBy('min_age')->get()->map(fn (ClassRoom $class) => [$class->min_age, $class->max_age, $class->fees])->all())
+        ->toBe([[5, 8, '6.99'], [9, 12, '7.99'], [13, 16, '8.99']]);
 });

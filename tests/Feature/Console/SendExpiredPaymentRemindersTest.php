@@ -2,6 +2,7 @@
 
 use App\Models\Child;
 use App\Models\ChildPayment;
+use App\Models\ClassRoom;
 use App\Models\PaymentReminder;
 use App\Models\User;
 use App\Notifications\ExpiredPaymentReminderNotification;
@@ -97,4 +98,18 @@ test('the current month and months before enrolment are not reminded', function 
 
     Notification::assertNothingSent();
     expect(PaymentReminder::query()->count())->toBe(0);
+});
+
+test('an expired reminder names the assigned class fee', function () {
+    CarbonImmutable::setTestNow('2026-12-20 09:00:00');
+    Notification::fake();
+
+    $parent = User::factory()->create();
+    $class = ClassRoom::factory()->create(['fees' => '8.99']);
+    $child = Child::factory()->for($parent)->create(['class_id' => $class->id]);
+    $child->forceFill(['created_at' => CarbonImmutable::parse('2026-09-05')])->saveQuietly();
+
+    $this->artisan('payments:send-expired-reminders')->assertSuccessful();
+
+    Notification::assertSentTo($parent, ExpiredPaymentReminderNotification::class, fn ($notification) => str_contains($notification->toArray($parent)['message'], 'GBP 8.99'));
 });

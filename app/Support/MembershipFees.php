@@ -3,17 +3,18 @@
 namespace App\Support;
 
 use App\Enums\PaymentStatus;
+use App\Models\Child;
 use App\Models\Setting;
 use App\Models\User;
 
 /**
- * Resolves the membership fee owed based on the number of registered children,
+ * Resolves the membership fee owed based on the registered children's classes,
  * and compares it with the payments a family has already made.
  */
 class MembershipFees
 {
     /**
-     * The per-child membership fee in minor units (e.g. pence).
+     * The fallback monthly fee in minor units (e.g. pence).
      */
     public static function perChildCents(): int
     {
@@ -35,11 +36,20 @@ class MembershipFees
     }
 
     /**
+     * The assigned class sets the monthly fee; unassigned children use the default.
+     */
+    public static function forChild(Child $child): int
+    {
+        return $child->classRoom?->feeCents() ?? self::perChildCents();
+    }
+
+    /**
      * Membership fee summary for a family: what is owed, paid, and outstanding.
      *
      * @return array{
      *     children: int,
      *     per_child: string,
+     *     fees: array<int, array{name: string, class: string|null, amount: string}>,
      *     total: string,
      *     paid: string,
      *     outstanding: string,
@@ -49,15 +59,21 @@ class MembershipFees
      */
     public static function summary(User $user): array
     {
-        $children = $user->children()->count();
-        $total = self::totalCents($children);
+        $children = $user->children()->with('classRoom')->orderBy('first_name')->get();
+        $fees = $children->map(fn (Child $child): array => [
+            'name' => $child->fullName(),
+            'class' => $child->classRoom?->name,
+            'amount' => self::money(self::forChild($child)),
+        ])->all();
+        $total = $children->sum(fn (Child $child): int => self::forChild($child));
         $paid = (int) $user->childPayments()
             ->where('status', PaymentStatus::Succeeded->value)
             ->sum('amount');
 
         return [
-            'children' => $children,
+            'children' => $children->count(),
             'per_child' => self::money(self::perChildCents()),
+            'fees' => $fees,
             'total' => self::money($total),
             'paid' => self::money($paid),
             'outstanding' => self::money(max(0, $total - $paid)),

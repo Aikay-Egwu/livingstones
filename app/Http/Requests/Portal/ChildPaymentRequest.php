@@ -29,7 +29,7 @@ class ChildPaymentRequest extends FormRequest
             'child_id' => ['required', 'integer', Rule::exists('children', 'id')],
             'type' => ['required', Rule::enum(PaymentType::class)],
             // Amount in whole currency units, e.g. 20.00.
-            'amount' => ['required', 'numeric', 'min:1', 'max:100000'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
         ];
     }
 }

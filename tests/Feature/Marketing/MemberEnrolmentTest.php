@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Child;
+use App\Models\ClassRoom;
 use App\Models\MemberApplication;
 use App\Models\Setting;
 use App\Models\User;
@@ -55,6 +56,7 @@ test('step 2 adds a child and finishes at the confirmation page', function () {
     Notification::fake();
 
     $parent = User::factory()->unverified()->create();
+    $class = ClassRoom::factory()->create(['name' => 'Seniors', 'min_age' => 9, 'max_age' => 12, 'fees' => '7.99']);
 
     $this->actingAs($parent)
         ->post(route('apply.children.store'), [
@@ -68,9 +70,10 @@ test('step 2 adds a child and finishes at the confirmation page', function () {
     $child = $parent->children()->where('first_name', 'Amara')->first();
 
     expect($child)->not->toBeNull()
-        ->and($child->age_group)->toBe('9-12');
+        ->and($child->age_group)->toBe('9-12')
+        ->and($child->class_id)->toBe($class->id);
 
-    Notification::assertSentTo($parent, ChildAddedNotification::class);
+    Notification::assertSentTo($parent, ChildAddedNotification::class, fn ($notification) => $notification->toArray($parent)['monthly_fee'] === '7.99');
 });
 
 test('step 2 can add another child and stay on the page', function () {
@@ -120,4 +123,23 @@ test('membership fees multiply the per-child fee by the number of children', fun
     expect($summary['children'])->toBe(3)
         ->and($summary['per_child'])->toBe('25.00')
         ->and($summary['total'])->toBe('75.00');
+});
+
+test('membership totals sum each assigned class fee rather than the fallback', function () {
+    Setting::put(Setting::MEMBERSHIP_CHILD_FEE, '5000');
+    $parent = User::factory()->create();
+    $juniors = ClassRoom::factory()->create(['name' => 'Juniors', 'min_age' => 5, 'max_age' => 8, 'fees' => '6.99']);
+    $seniors = ClassRoom::factory()->create(['name' => 'Seniors', 'min_age' => 9, 'max_age' => 12, 'fees' => '7.99']);
+    $teens = ClassRoom::factory()->create(['name' => 'Teens', 'min_age' => 13, 'max_age' => 16, 'fees' => '8.99']);
+
+    Child::factory()->for($parent)->create(['first_name' => 'Ada', 'class_id' => $juniors->id]);
+    Child::factory()->for($parent)->create(['first_name' => 'Ethan', 'class_id' => $seniors->id]);
+    Child::factory()->for($parent)->create(['first_name' => 'Zara', 'class_id' => $teens->id]);
+
+    $summary = MembershipFees::summary($parent);
+
+    expect($summary['total'])->toBe('23.97')
+        ->and($summary['outstanding'])->toBe('23.97')
+        ->and($summary['fees'])->toHaveCount(3)
+        ->and($summary['fees'][1]['amount'])->toBe('7.99');
 });

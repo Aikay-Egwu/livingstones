@@ -51,15 +51,15 @@ class DatabaseSeeder extends Seeder
             ]); */
 
         // Age-based classes; teachings and daily habits are delivered per class.
-        $juniors = ClassRoom::factory()->create(['name' => 'Juniors (5-8)']);
-        $seniors = ClassRoom::factory()->create(['name' => 'Seniors (9-12)']);
+        $this->call(ClassRoomSeeder::class);
+        $classes = ClassRoom::query()->whereIn('name', ['Juniors (5-8)', 'Seniors (9-12)', 'Teens (13+)'])->get();
 
-       /*  Child::factory()->for($parent)->create([
-            'first_name' => 'Ethan',
-            'last_name' => 'Demo',
-            'age_group' => '9-12',
-            'class_id' => $seniors->id,
-        ]); */
+        /*  Child::factory()->for($parent)->create([
+             'first_name' => 'Ethan',
+             'last_name' => 'Demo',
+             'age_group' => '9-12',
+             'class_id' => $seniors->id,
+         ]); */
 
         /* Child::factory()->for($parent)->create([
             'first_name' => 'Amara',
@@ -117,8 +117,9 @@ class DatabaseSeeder extends Seeder
 
         // Both demo classes track the same set of daily habit tasks.
         $habits = Habit::all();
-        $juniors->habits()->attach($habits);
-        $seniors->habits()->attach($habits);
+        foreach ($classes as $class) {
+            $class->habits()->syncWithoutDetaching($habits);
+        }
 
         // Recent weekly teachings, delivered to both demo classes.
         Teaching::factory()->count(8)->create();
@@ -131,8 +132,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $teachings = Teaching::all();
-        $juniors->teachings()->attach($teachings);
-        $seniors->teachings()->attach($teachings);
+        foreach ($classes as $class) {
+            $class->teachings()->syncWithoutDetaching($teachings);
+        }
 
         // Past events, each with three real gallery images written to disk.
         Event::factory()->count(5)->create()->each(function (Event $event) {

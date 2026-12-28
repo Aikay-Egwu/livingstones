@@ -3,8 +3,10 @@
 use App\Enums\PaymentSource;
 use App\Models\Child;
 use App\Models\ChildPayment;
+use App\Models\ClassRoom;
 use App\Models\PaymentMethod;
 use App\Models\User;
+use App\Services\StripeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -138,4 +140,38 @@ test('a parent can remove their own card', function () {
         ->assertRedirect();
 
     expect(PaymentMethod::whereKey($card->id)->exists())->toBeFalse();
+});
+
+test('monthly checkout rejects amounts different from the assigned class fee', function () {
+    $parent = User::factory()->create();
+    $class = ClassRoom::factory()->create(['fees' => '6.99']);
+    $child = Child::factory()->for($parent)->create(['class_id' => $class->id]);
+
+    $this->actingAs($parent)->post(route('portal.payments.checkout'), [
+        'child_id' => $child->id,
+        'type' => 'recurring',
+        'amount' => '7.99',
+    ])->assertSessionHasErrors('amount');
+
+    expect(ChildPayment::query()->count())->toBe(0);
+});
+
+test('monthly checkout accepts the class fee and passes it to Stripe', function () {
+    $parent = User::factory()->create();
+    $class = ClassRoom::factory()->create(['fees' => '6.99']);
+    $child = Child::factory()->for($parent)->create(['class_id' => $class->id]);
+    $stripe = Mockery::mock(StripeGateway::class);
+    $stripe->shouldReceive('isConfigured')->once()->andReturn(true);
+    $stripe->shouldReceive('createChildCheckout')->once()
+        ->withArgs(fn ($user, $description, $type, $amount) => $user->is($parent) && $type->value === 'recurring' && $amount === 699)
+        ->andReturn('https://checkout.stripe.test/session');
+    $this->app->instance(StripeGateway::class, $stripe);
+
+    $this->actingAs($parent)->post(route('portal.payments.checkout'), [
+        'child_id' => $child->id,
+        'type' => 'recurring',
+        'amount' => '6.99',
+    ])->assertRedirect();
+
+    expect(ChildPayment::query()->firstOrFail()->amount)->toBe(699);
 });

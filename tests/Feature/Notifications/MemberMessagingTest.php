@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Child;
+use App\Models\ClassRoom;
 use App\Models\User;
 use App\Notifications\ChildAddedNotification;
 use App\Notifications\ChildRemovedNotification;
@@ -35,6 +36,7 @@ test('a parent is emailed when they add a child in the portal', function () {
     Notification::fake();
 
     $parent = User::factory()->create();
+    $class = ClassRoom::factory()->create(['name' => 'Seniors', 'min_age' => 9, 'max_age' => 12, 'fees' => '7.99']);
 
     $this->actingAs($parent)
         ->post(route('portal.children.store'), [
@@ -45,7 +47,9 @@ test('a parent is emailed when they add a child in the portal', function () {
         ->assertRedirect();
 
     Notification::assertSentTo($parent, ChildAddedNotification::class, function ($notification, array $channels): bool {
-        return in_array('mail', $channels, true);
+        return in_array('mail', $channels, true)
+            && $notification->toArray(User::factory()->make())['class'] === 'Seniors'
+            && $notification->toArray(User::factory()->make())['monthly_fee'] === '7.99';
     });
 });
 
@@ -65,7 +69,7 @@ test('the new child email includes bank transfer details in html and text only',
         ->toContain('Account name:')
         ->toContain('Livingstones Ministry Limited')
         ->toContain('Sort code:')
-        ->toContain('04-32-51')
+        ->toContain('08-92-50')
         ->toContain('Account number:')
         ->toContain('63294905')
         ->toContain('Bank:')
@@ -73,7 +77,7 @@ test('the new child email includes bank transfer details in html and text only',
 
     expect($text)
         ->toContain('Account name: Livingstones Ministry Limited')
-        ->toContain('Sort code: 04-32-51')
+        ->toContain('Sort code: 08-92-50')
         ->toContain('Account number: 63294905')
         ->toContain('Bank: Co-operative bank')
         ->not->toContain('<table');
@@ -82,8 +86,10 @@ test('the new child email includes bank transfer details in html and text only',
         expect($content)
             ->toContain('Hello Grace Okafor,')
             ->toContain('Amara Okafor has been added')
+            ->toContain('Class: Not assigned yet.')
             ->toContain('Set up a Direct Debit')
             ->toContain('Please set up a Direct Debit through your bank using the details below while online payments are unavailable.')
+            ->toContain('confirm your child’s monthly fee')
             ->toContain(route('portal.children.index'));
     }
 
@@ -104,6 +110,27 @@ test('the new child email includes bank transfer details in html and text only',
         ->toContain('Ministry Staff added Amara Okafor')
         ->toContain('Set up a Direct Debit')
         ->toContain('63294905');
+});
+
+test('the child email and direct debit instructions include the assigned class and monthly fee in html and text', function () {
+    $parent = User::factory()->create();
+    $notification = new ChildAddedNotification('Amara Okafor', className: 'Teens', monthlyFee: '8.99');
+    $message = $notification->toMail($parent);
+    $markdown = app(Markdown::class);
+
+    foreach ([
+        (string) $markdown->render('notifications::email', $message->data()),
+        (string) $markdown->renderText('notifications::email', $message->data()),
+    ] as $content) {
+        expect($content)->toContain('Class: Teens')
+            ->toContain('Monthly fee: £8.99')
+            ->toContain('Set up a Direct Debit');
+        expect(substr_count($content, 'Monthly fee: £8.99'))->toBe(2);
+    }
+
+    expect($notification->toArray($parent))->not->toHaveKey('bankTransfer')
+        ->toHaveKey('class', 'Teens')
+        ->toHaveKey('monthly_fee', '8.99');
 });
 
 test('a parent is emailed when they remove a child in the portal', function () {

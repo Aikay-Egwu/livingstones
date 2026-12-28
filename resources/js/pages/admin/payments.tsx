@@ -236,10 +236,10 @@ function FeeCard({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Membership fee</CardTitle>
+                <CardTitle>Default monthly membership fee</CardTitle>
                 <CardDescription>
-                    What each family is charged per child. The total is this
-                    amount multiplied by the number of children.
+                    Used for children without an assigned class. Set each
+                    class&apos;s monthly fee from Classes.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -248,7 +248,9 @@ function FeeCard({
                     className="flex flex-wrap items-end gap-3"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="fee">Fee per child ({currency})</Label>
+                        <Label htmlFor="fee">
+                            Default fee per child ({currency})
+                        </Label>
                         <Input
                             id="fee"
                             type="number"

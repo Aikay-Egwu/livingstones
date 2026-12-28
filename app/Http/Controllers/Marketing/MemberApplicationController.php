@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Marketing;
 
+use App\Actions\RecordClassAssignment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Marketing\StoreEnrolmentChildRequest;
 use App\Http\Requests\Marketing\StoreMemberApplicationRequest;
@@ -103,7 +104,7 @@ class MemberApplicationController extends Controller
     /**
      * Step 2 submit: register a child, then finish or keep adding more.
      */
-    public function storeChild(StoreEnrolmentChildRequest $request): RedirectResponse
+    public function storeChild(StoreEnrolmentChildRequest $request, RecordClassAssignment $assignment): RedirectResponse
     {
         $data = $request->validated();
 
@@ -115,7 +116,13 @@ class MemberApplicationController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        $request->user()->notify(new ChildAddedNotification($child->fullName()));
+        $assignment->handle($child, assignWhenMissing: true);
+
+        $request->user()->notify(new ChildAddedNotification(
+            childName: $child->fullName(),
+            className: $child->classRoom?->name,
+            monthlyFee: $child->classRoom?->fees,
+        ));
 
         // "Add another" keeps the parent on this step; otherwise wrap up.
         if ($data['action'] === 'save_and_add') {

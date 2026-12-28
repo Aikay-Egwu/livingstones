@@ -46,12 +46,12 @@ class PaymentController extends Controller
     }
 
     /**
-     * Update the per-child membership fee used to calculate what families owe.
+     * Update the fallback monthly fee for children without an assigned class.
      */
     public function updateFee(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'fee' => ['required', 'numeric', 'min:0', 'max:100000'],
+            'fee' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:100000'],
         ]);
 
         // Store the fee in minor units so it matches payment amounts.

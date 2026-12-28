@@ -11,4 +11,4 @@ Raising Kings and Priests for Christ
 
 --
 47 – 49 Hylton Road, Sunderland, Tyne and Wear, SR4 7AF
-info@livingstoneministry.co.uk · 07925563838
+info@livingstoneministry.co.uk · 07752597317

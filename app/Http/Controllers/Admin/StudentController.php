@@ -37,7 +37,7 @@ class StudentController extends Controller
         $students = Child::query()
             ->with([
                 'user:id,name,email',
-                'classRoom:id,name',
+                'classRoom:id,name,fees',
                 'payments' => fn ($query) => $query
                     ->where('billing_month', $month->format('Y-m'))
                     ->with('recordedBy:id,name'),
@@ -96,7 +96,7 @@ class StudentController extends Controller
 
         $child->load([
             'user:id,name,email,phone,whatsapp',
-            'classRoom:id,name',
+            'classRoom:id,name,fees',
             'payments' => fn ($query) => $query
                 ->where('billing_month', $monthKey)
                 ->with('recordedBy:id,name'),
@@ -170,7 +170,7 @@ class StudentController extends Controller
             ],
             'payment' => StudentPayments::present($child, $month, $payment, $reminder),
             'paymentHistory' => array_reverse($paymentHistory),
-            'fee' => MembershipFees::money(MembershipFees::perChildCents()),
+            'fee' => MembershipFees::money(MembershipFees::forChild($child)),
             'currency' => strtoupper((string) config('services.stripe.currency', 'gbp')),
             'today' => CarbonImmutable::now()->toDateString(),
             'assignments' => $this->assignments($child),

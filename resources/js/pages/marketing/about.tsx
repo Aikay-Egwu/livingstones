@@ -8,14 +8,14 @@ import { ageGroups, pillars, site } from '@/lib/site';
 const statements = [
     {
         title: 'Our Vision',
-        body: 'To raise kings and priests for Christ — a generation of children who know God, love His word, and live with purpose.',
+        body: site.vision,
     },
     {
         title: 'Our Mission',
         body: site.purpose,
     },
     {
-        title: 'Primary Objective',
+        title: 'How We Serve',
         body: 'To teach, disciple, mentor, encourage, and intercede for every child entrusted to us, partnering with families across Sunderland.',
     },
 ];

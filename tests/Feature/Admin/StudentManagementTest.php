@@ -63,7 +63,7 @@ test('the student directory lists students and their selected-month payment stat
     CarbonImmutable::setTestNow('2026-12-15 10:00:00');
 
     $admin = User::factory()->admin()->create();
-    $class = ClassRoom::factory()->create(['name' => 'Seniors']);
+    $class = ClassRoom::factory()->create(['name' => 'Seniors', 'fees' => '7.99']);
     $parent = User::factory()->create(['name' => 'Parent One']);
 
     $amara = backdateStudent(
@@ -102,6 +102,7 @@ test('the student directory lists students and their selected-month payment stat
             ->where('students.total', 2)
             ->where('students.data.0.id', $amara->id)
             ->where('students.data.0.payment.status', 'unpaid')
+            ->where('students.data.0.payment.amount', '7.99')
             ->where('students.data.1.id', $zara->id)
             ->where('students.data.1.payment.status', 'paid')
         );
@@ -128,7 +129,7 @@ test('the student detail shows profile, assignments, habits, and payment history
         'name' => 'Parent One',
         'email' => 'parent.one@example.test',
     ]);
-    $class = ClassRoom::factory()->create(['name' => 'Seniors']);
+    $class = ClassRoom::factory()->create(['name' => 'Seniors', 'fees' => '7.99']);
     $child = backdateStudent(
         Child::factory()->for($parent)->create([
             'first_name' => 'Amara',
@@ -179,6 +180,8 @@ test('the student detail shows profile, assignments, habits, and payment history
             ->where('student.parent.email', 'parent.one@example.test')
             ->where('month.value', '2026-11')
             ->where('payment.status', 'expired')
+            ->where('payment.amount', '7.99')
+            ->where('fee', '7.99')
             ->has('paymentHistory', 6)
             ->has('assignments', 1)
             ->where('assignments.0.title', 'Faith in Action')

@@ -16,6 +16,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -38,7 +39,7 @@ class PaymentController extends Controller
 
         // Eager load payments so the list needs one extra query, not one per child.
         $children = $parent->children()
-            ->with(['payments' => fn ($query) => $query->latest()])
+            ->with(['classRoom', 'payments' => fn ($query) => $query->latest()])
             ->orderBy('first_name')
             ->get();
 
@@ -51,6 +52,7 @@ class PaymentController extends Controller
             'children' => $children->map(fn (Child $child) => [
                 'id' => $child->id,
                 'name' => $child->fullName(),
+                'monthly_fee' => $child->classRoom !== null ? $child->classRoom->fees : null,
                 'payments' => $child->payments->map(fn (ChildPayment $payment) => [
                     'id' => $payment->id,
                     'amount' => $payment->formattedAmount(),
@@ -89,9 +91,29 @@ class PaymentController extends Controller
         // Re-check ownership now that the child has been resolved.
         $this->authorize('view', $child);
 
+        $type = PaymentType::from($data['type']);
         $amountCents = (int) round(((float) $data['amount']) * 100);
 
-        $url = $start->handle($request->user(), $child, PaymentType::from($data['type']), $amountCents);
+        if ($type === PaymentType::Recurring && $child->classRoom !== null) {
+            $fee = MembershipFees::forChild($child);
+
+            if ($fee < 1 || $amountCents !== $fee) {
+                throw ValidationException::withMessages([
+                    'amount' => $fee < 1
+                        ? __('This class has no monthly fee set up for online payments. Please contact us.')
+                        : __('The monthly fee for this class is :currency :amount.', [
+                            'currency' => strtoupper((string) config('services.stripe.currency', 'gbp')),
+                            'amount' => MembershipFees::money($fee),
+                        ]),
+                ]);
+            }
+        } elseif ($amountCents < 100) {
+            throw ValidationException::withMessages([
+                'amount' => __('The amount must be at least 1.00.'),
+            ]);
+        }
+
+        $url = $start->handle($request->user(), $child, $type, $amountCents);
 
         // Without keys we cannot take payments yet.
         if ($url === null) {

@@ -17,6 +17,8 @@ class ChildAddedNotification extends Notification
     public function __construct(
         private readonly string $childName,
         private readonly ?string $actorName = null,
+        private readonly ?string $className = null,
+        private readonly ?string $monthlyFee = null,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ class ChildAddedNotification extends Notification
             'child' => $this->childName,
             'actor' => $this->actorName,
             'message' => $this->message(),
+            ...($this->className !== null ? ['class' => $this->className, 'monthly_fee' => $this->monthlyFee] : []),
         ];
     }
 
@@ -50,11 +53,22 @@ class ChildAddedNotification extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject(__('A child has been added to your account'))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
-            ->line($this->message())
-            ->line(__('You can review or update their profile in your parent portal.'))
+            ->line($this->message());
+
+        if ($this->className !== null) {
+            $mail->line(__('Class: :class', ['class' => $this->className]));
+        } else {
+            $mail->line(__('Class: Not assigned yet. Please contact us to confirm your child’s class and monthly fee.'));
+        }
+
+        if ($this->monthlyFee !== null) {
+            $mail->line(__('Monthly fee: £:fee', ['fee' => $this->monthlyFee]));
+        }
+
+        return $mail->line(__('You can review or update their profile in your parent portal.'))
             ->action(__('View your children'), route('portal.children.index'))
             ->markdown('notifications::email', [
                 'bankTransfer' => [
@@ -62,6 +76,7 @@ class ChildAddedNotification extends Notification
                     'sortCode' => '08-92-50',
                     'accountNumber' => '63294905',
                     'bank' => __('Co-operative bank'),
+                    'monthlyFee' => $this->monthlyFee,
                 ],
             ]);
     }

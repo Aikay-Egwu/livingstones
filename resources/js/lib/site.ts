@@ -6,11 +6,12 @@ export const site = {
     name: 'Living Stones Ministry',
     shortName: 'Living Stones',
     tagline: 'Raising Kings and Priests for Christ',
+    vision: 'The primary objective of LIVINGSTONES is to raise godly and wholesome children for the Kingdom agenda.',
     purpose:
-        'Shaping children into devoted followers of Christ through teaching, discipleship, mentoring, encouragement, and intercession.',
+        'To be a nurturing force that empowers toddlers and young children as well as teenagers through teaching, discipleship, mentoring, and intercession thereby providing guidance for them as they discover God early in life and unlock their divine purposes.',
     email: 'info@livingstoneministry.co.uk',
-    phone: '07925563838',
-    phoneHref: 'tel:+447925563838',
+    phone: '07752597317',
+    phoneHref: 'tel:+447752597317',
     address: {
         line1: '47 – 49 Hylton Road',
         city: 'Sunderland',

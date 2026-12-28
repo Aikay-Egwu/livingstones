@@ -32,11 +32,13 @@ class ChildController extends Controller
 
         $child = $member->children()->create($request->validated());
 
-        $assignment->handle($child);
+        $assignment->handle($child, assignWhenMissing: true);
 
         $member->notify(new ChildAddedNotification(
             childName: $child->fullName(),
             actorName: $this->actorName($request, $member),
+            className: $child->classRoom?->name,
+            monthlyFee: $child->classRoom?->fees,
         ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Child added.')]);

@@ -38,6 +38,7 @@ type ChildPayment = {
 type Child = {
     id: number;
     name: string;
+    monthly_fee: string | null;
     payments: ChildPayment[];
 };
 
@@ -54,6 +55,7 @@ type PaymentMethod = {
 type MembershipSummary = {
     children: number;
     per_child: string;
+    fees: { name: string; class: string | null; amount: string }[];
     total: string;
     paid: string;
     outstanding: string;
@@ -173,13 +175,21 @@ function MembershipBalanceCard({
             <CardContent>
                 <p className="text-sm text-muted-foreground">
                     {membership.children} child
-                    {membership.children === 1 ? '' : 'ren'} ×{' '}
-                    {membership.currency} {membership.per_child} ={' '}
-                    {membership.currency} {membership.total} total.
+                    {membership.children === 1 ? '' : 'ren'} ·{' '}
+                    {membership.currency} {membership.total} monthly total.
                     {membership.settled
                         ? ' You are all paid up.'
                         : ` ${membership.currency} ${membership.paid} received so far.`}
                 </p>
+                <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                    {membership.fees.map((fee) => (
+                        <li key={fee.name}>
+                            {fee.name}
+                            {fee.class ? ` · ${fee.class}` : ''}:{' '}
+                            {membership.currency} {fee.amount}
+                        </li>
+                    ))}
+                </ul>
             </CardContent>
         </Card>
     );
@@ -209,6 +219,33 @@ function MakePaymentCard({
     form: PaymentFormController;
     onSubmit: (event: React.FormEvent) => void;
 }) {
+    const selectedChild = children.find(
+        (child) => child.id === form.data.child_id,
+    );
+    const fixedFee =
+        form.data.type === 'recurring' ? selectedChild?.monthly_fee : null;
+
+    function selectChild(value: string) {
+        const child = children.find((item) => item.id === Number(value));
+        form.setData({
+            ...form.data,
+            child_id: Number(value),
+            amount:
+                form.data.type === 'recurring'
+                    ? (child?.monthly_fee ?? '')
+                    : form.data.amount,
+        });
+    }
+
+    function selectType(value: 'one_time' | 'recurring') {
+        form.setData({
+            ...form.data,
+            type: value,
+            amount:
+                value === 'recurring' ? (selectedChild?.monthly_fee ?? '') : '',
+        });
+    }
+
     return (
         <Card>
             <CardHeader>
@@ -223,9 +260,7 @@ function MakePaymentCard({
                         <Label htmlFor="child_id">Child</Label>
                         <Select
                             value={String(form.data.child_id)}
-                            onValueChange={(value) =>
-                                form.setData('child_id', Number(value))
-                            }
+                            onValueChange={selectChild}
                         >
                             <SelectTrigger id="child_id">
                                 <SelectValue />
@@ -254,8 +289,7 @@ function MakePaymentCard({
                             <Select
                                 value={form.data.type}
                                 onValueChange={(value) =>
-                                    form.setData(
-                                        'type',
+                                    selectType(
                                         value as 'one_time' | 'recurring',
                                     )
                                 }
@@ -285,11 +319,18 @@ function MakePaymentCard({
                             <Input
                                 id="amount"
                                 type="number"
-                                min="1"
+                                min={
+                                    fixedFee !== null && fixedFee !== undefined
+                                        ? '0'
+                                        : '1'
+                                }
                                 step="0.01"
-                                value={form.data.amount}
+                                value={fixedFee ?? form.data.amount}
                                 onChange={(e) =>
                                     form.setData('amount', e.target.value)
+                                }
+                                readOnly={
+                                    fixedFee !== null && fixedFee !== undefined
                                 }
                                 required
                             />

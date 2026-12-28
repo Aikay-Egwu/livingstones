@@ -4,18 +4,14 @@ import { BadgeCheck, CircleAlert, MailCheck } from 'lucide-react';
 import { EnrolmentSteps } from '@/components/marketing/enrolment-steps';
 import { PageHero } from '@/components/marketing/page-hero';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { send as resendVerification } from '@/routes/verification';
 
 /** Membership fee summary supplied by the enrolment controller. */
 type Summary = {
     children: number;
     per_child: string;
+    fees: { name: string; class: string | null; amount: string }[];
     total: string;
     paid: string;
     outstanding: string;
@@ -98,14 +94,14 @@ function VerificationStatus({
                 <p className="text-slate-ink">
                     {verified ? (
                         <>
-                            {email} is confirmed. You can log in to your
-                            parent portal at any time.
+                            {email} is confirmed. You can log in to your parent
+                            portal at any time.
                         </>
                     ) : (
                         <>
                             We sent a verification link to{' '}
-                            <span className="font-medium">{email}</span>
-                            . Confirm it to unlock your member portal.
+                            <span className="font-medium">{email}</span>.
+                            Confirm it to unlock your member portal.
                         </>
                     )}
                 </p>
@@ -140,21 +136,25 @@ function MembershipSummaryCard({ summary }: { summary: Summary }) {
             <CardContent className="space-y-4">
                 <dl className="space-y-2 text-sm">
                     <div className="flex items-center justify-between">
-                        <dt className="text-slate-ink">
-                            Children enrolled
-                        </dt>
+                        <dt className="text-slate-ink">Children enrolled</dt>
                         <dd className="font-medium text-ink">
                             {summary.children}
                         </dd>
                     </div>
-                    <div className="flex items-center justify-between">
-                        <dt className="text-slate-ink">
-                            Per child ({summary.currency})
-                        </dt>
-                        <dd className="font-medium text-ink">
-                            {summary.per_child}
-                        </dd>
-                    </div>
+                    {summary.fees.map((fee) => (
+                        <div
+                            key={fee.name}
+                            className="flex items-center justify-between gap-4"
+                        >
+                            <dt className="text-slate-ink">
+                                {fee.name}
+                                {fee.class ? ` · ${fee.class}` : ''}
+                            </dt>
+                            <dd className="font-medium text-ink">
+                                {summary.currency} {fee.amount} / month
+                            </dd>
+                        </div>
+                    ))}
                     <div className="flex items-center justify-between border-t border-border pt-2">
                         <dt className="font-medium text-ink">Total</dt>
                         <dd className="font-semibold text-ink">

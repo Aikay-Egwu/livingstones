@@ -21,6 +21,7 @@ class ClassRoomFactory extends Factory
             'name' => fake()->unique()->words(2, true),
             'min_age' => 5,
             'max_age' => 8,
+            'fees' => '6.99',
             'teacher_id' => null,
             'schedule' => [
                 ['day' => 'sunday', 'start_time' => '09:00', 'end_time' => '10:00'],

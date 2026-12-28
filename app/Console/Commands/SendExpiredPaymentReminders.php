@@ -41,7 +41,7 @@ class SendExpiredPaymentReminders extends Command
             ->where('created_at', '<', $currentMonth)
             ->whereDoesntHave('payments', fn ($query) => $query->where('billing_month', $monthKey))
             ->whereDoesntHave('paymentReminders', fn ($query) => $query->where('billing_month', $monthKey))
-            ->with('user')
+            ->with(['user', 'classRoom'])
             ->chunkById(100, function (Collection $children) use (&$sent, $expiredMonth, $monthKey): void {
                 foreach ($children as $child) {
                     $parent = $child->user;
@@ -53,7 +53,7 @@ class SendExpiredPaymentReminders extends Command
                     $parent->notify(new ExpiredPaymentReminderNotification(
                         $child->fullName(),
                         [$expiredMonth->format('F Y')],
-                        MembershipFees::money(MembershipFees::perChildCents()),
+                        MembershipFees::money(MembershipFees::forChild($child)),
                         strtoupper((string) config('services.stripe.currency', 'gbp')),
                     ));
 
