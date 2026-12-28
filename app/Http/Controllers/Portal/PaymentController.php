@@ -36,6 +36,7 @@ class PaymentController extends Controller
     public function index(Request $request): Response
     {
         $parent = $request->user();
+        $fallbackFee = MembershipFees::perChildCents();
 
         // Eager load payments so the list needs one extra query, not one per child.
         $children = $parent->children()
@@ -52,7 +53,9 @@ class PaymentController extends Controller
             'children' => $children->map(fn (Child $child) => [
                 'id' => $child->id,
                 'name' => $child->fullName(),
-                'monthly_fee' => $child->classRoom !== null ? $child->classRoom->fees : null,
+                'monthly_fee' => $child->classRoom !== null
+                    ? $child->classRoom->fees
+                    : ($fallbackFee > 0 ? MembershipFees::money($fallbackFee) : null),
                 'payments' => $child->payments->map(fn (ChildPayment $payment) => [
                     'id' => $payment->id,
                     'amount' => $payment->formattedAmount(),
@@ -93,15 +96,15 @@ class PaymentController extends Controller
 
         $type = PaymentType::from($data['type']);
         $amountCents = (int) round(((float) $data['amount']) * 100);
+        $fee = $type === PaymentType::Recurring ? MembershipFees::forChild($child) : 0;
 
-        if ($type === PaymentType::Recurring && $child->classRoom !== null) {
-            $fee = MembershipFees::forChild($child);
-
+        if ($type === PaymentType::Recurring && ($child->classRoom !== null || $fee > 0)) {
             if ($fee < 1 || $amountCents !== $fee) {
                 throw ValidationException::withMessages([
                     'amount' => $fee < 1
                         ? __('This class has no monthly fee set up for online payments. Please contact us.')
-                        : __('The monthly fee for this class is :currency :amount.', [
+                        : __('The monthly fee for this :scope is :currency :amount.', [
+                            'scope' => $child->classRoom !== null ? __('class') : __('child'),
                             'currency' => strtoupper((string) config('services.stripe.currency', 'gbp')),
                             'amount' => MembershipFees::money($fee),
                         ]),

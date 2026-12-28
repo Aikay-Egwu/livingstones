@@ -194,6 +194,26 @@ test('the student detail shows profile, assignments, habits, and payment history
         );
 });
 
+test('large class fees are returned without thousands separators for manual payment inputs', function () {
+    $admin = User::factory()->admin()->create();
+    $class = ClassRoom::factory()->create(['fees' => '1000.50']);
+    $child = Child::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($admin)->get(route('admin.students.show', $child))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('fee', '1000.50')
+            ->where('payment.amount', '1000.50'));
+
+    $this->actingAs($admin)->patch(route('admin.students.payment.update', $child), [
+        'billing_month' => now()->format('Y-m'),
+        'status' => 'paid',
+        'amount' => '1000.50',
+        'paid_at' => now()->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    expect($child->payments()->firstOrFail()->amount)->toBe(100050);
+});
+
 test('an administrator can record and update a manual monthly payment', function () {
     CarbonImmutable::setTestNow('2026-12-15 10:00:00');
 

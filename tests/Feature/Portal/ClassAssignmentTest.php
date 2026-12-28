@@ -4,6 +4,7 @@ use App\Models\AuditLog;
 use App\Models\Child;
 use App\Models\ClassRoom;
 use App\Models\User;
+use App\Notifications\ChildAddedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 
@@ -116,4 +117,44 @@ test('the admin member page exposes classes for overrides', function () {
         ->assertInertia(fn ($page) => $page
             ->component('admin/member-detail')
             ->has('classes', 1));
+});
+
+test('automatic registration leaves a child unassigned when the eligible class is full', function () {
+    Notification::fake();
+
+    $parent = User::factory()->create();
+    $class = ClassRoom::factory()->create(['min_age' => 5, 'max_age' => 8, 'capacity' => 1]);
+    Child::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($parent)->post(route('portal.children.store'), [
+        'first_name' => 'Ethan',
+        'last_name' => 'Moyo',
+        'date_of_birth' => now()->subYears(7)->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    $child = $parent->children()->firstOrFail();
+
+    expect($child->class_id)->toBeNull()
+        ->and($class->children()->count())->toBe(1)
+        ->and(AuditLog::query()->where('subject_type', $child->getMorphClass())
+            ->where('subject_id', $child->id)->where('action', 'class.assigned')->exists())->toBeFalse();
+
+    Notification::assertSentTo($parent, ChildAddedNotification::class, fn ($notification) => ! isset($notification->toArray($parent)['class']));
+});
+
+test('automatic registration assigns the last available place in an eligible class', function () {
+    $parent = User::factory()->create();
+    $class = ClassRoom::factory()->create(['min_age' => 5, 'max_age' => 8, 'capacity' => 2]);
+    Child::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($parent)->post(route('portal.children.store'), [
+        'first_name' => 'Ethan',
+        'last_name' => 'Moyo',
+        'date_of_birth' => now()->subYears(7)->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    $child = $parent->children()->firstOrFail();
+
+    expect($child->class_id)->toBe($class->id)
+        ->and($class->children()->count())->toBe(2);
 });

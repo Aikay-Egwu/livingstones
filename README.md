@@ -12,4 +12,6 @@ assigned class and its monthly fee, including in the Direct Debit instructions.
 Monthly fees are managed per class: ages 5–8 £6.99, ages 9–12 £7.99, and
 ages 13–16 £8.99. Run `php artisan migrate` and `php artisan db:seed --class=ClassRoomSeeder`
 to apply the class fees and seed the age groups. The global payment setting is
-only the fallback for children without an assigned class.
+only the fallback for children without an assigned class. Re-running the seeder
+adds missing classes without overwriting administrator edits. Automatic placement
+leaves a child unassigned if no eligible class has space.

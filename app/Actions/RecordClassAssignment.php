@@ -3,6 +3,8 @@
 namespace App\Actions;
 
 use App\Models\Child;
+use App\Models\ClassRoom;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Records why a child was placed into their class: the automatic age-based
@@ -24,10 +26,23 @@ class RecordClassAssignment
             return;
         }
 
-        $recommended = $this->eligible->recommended($child->date_of_birth);
+        $eligible = $this->eligible->handle($child->date_of_birth);
+        $recommended = $eligible->first();
 
-        if ($child->class_id === null && $assignWhenMissing && $recommended !== null) {
-            $child->update(['class_id' => $recommended->id]);
+        if ($child->class_id === null && $assignWhenMissing) {
+            $recommended = DB::transaction(function () use ($child, $eligible): ?ClassRoom {
+                foreach ($eligible as $candidate) {
+                    $class = ClassRoom::query()->whereKey($candidate->id)->lockForUpdate()->first();
+
+                    if ($class !== null && $class->children()->count() < $class->capacity) {
+                        $child->update(['class_id' => $class->id]);
+
+                        return $class;
+                    }
+                }
+
+                return null;
+            });
         }
 
         if ($child->class_id === null) {

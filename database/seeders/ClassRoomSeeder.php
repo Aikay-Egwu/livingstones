@@ -14,7 +14,7 @@ class ClassRoomSeeder extends Seeder
             ['name' => 'Seniors (9-12)', 'min_age' => 9, 'max_age' => 12, 'fees' => '7.99'],
             ['name' => 'Teens (13+)', 'min_age' => 13, 'max_age' => 16, 'fees' => '8.99'],
         ] as $class) {
-            ClassRoom::query()->updateOrCreate(
+            ClassRoom::query()->firstOrCreate(
                 ['name' => $class['name']],
                 array_diff_key($class, ['name' => true]),
             );

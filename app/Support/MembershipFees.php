@@ -87,6 +87,6 @@ class MembershipFees
      */
     public static function money(int $cents): string
     {
-        return number_format($cents / 100, 2);
+        return number_format($cents / 100, 2, '.', '');
     }
 }

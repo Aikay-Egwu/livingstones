@@ -253,3 +253,20 @@ test('the class seeder supplies the three distinct monthly fees', function () {
     expect(ClassRoom::query()->orderBy('min_age')->get()->map(fn (ClassRoom $class) => [$class->min_age, $class->max_age, $class->fees])->all())
         ->toBe([[5, 8, '6.99'], [9, 12, '7.99'], [13, 16, '8.99']]);
 });
+
+test('the class seeder does not reset existing administrator edits', function () {
+    $juniors = ClassRoom::factory()->create([
+        'name' => 'Juniors (5-8)',
+        'min_age' => 5,
+        'max_age' => 7,
+        'fees' => '10.00',
+    ]);
+
+    $this->seed(ClassRoomSeeder::class);
+    $this->seed(ClassRoomSeeder::class);
+
+    expect($juniors->fresh()->fees)->toBe('10.00')
+        ->and($juniors->fresh()->max_age)->toBe(7)
+        ->and(ClassRoom::query()->count())->toBe(3)
+        ->and(ClassRoom::query()->where('name', 'Seniors (9-12)')->firstOrFail()->fees)->toBe('7.99');
+});

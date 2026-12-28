@@ -5,6 +5,7 @@ use App\Models\Child;
 use App\Models\ChildPayment;
 use App\Models\ClassRoom;
 use App\Models\PaymentMethod;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\StripeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -174,4 +175,60 @@ test('monthly checkout accepts the class fee and passes it to Stripe', function 
     ])->assertRedirect();
 
     expect(ChildPayment::query()->firstOrFail()->amount)->toBe(699);
+});
+
+test('unassigned children use the configured fallback fee in the form and at checkout', function () {
+    Setting::put(Setting::MEMBERSHIP_CHILD_FEE, '2500');
+    $parent = User::factory()->create();
+    $child = Child::factory()->for($parent)->create(['class_id' => null]);
+
+    $this->actingAs($parent)->get(route('portal.payments.index'))
+        ->assertInertia(fn ($page) => $page->where('children.0.monthly_fee', '25.00'));
+
+    $this->actingAs($parent)->post(route('portal.payments.checkout'), [
+        'child_id' => $child->id,
+        'type' => 'recurring',
+        'amount' => '1.00',
+    ])->assertSessionHasErrors('amount');
+
+    expect(ChildPayment::query()->count())->toBe(0);
+
+    $stripe = Mockery::mock(StripeGateway::class);
+    $stripe->shouldReceive('isConfigured')->once()->andReturn(true);
+    $stripe->shouldReceive('createChildCheckout')->once()
+        ->withArgs(fn ($user, $description, $type, $amount) => $user->is($parent) && $type->value === 'recurring' && $amount === 2500)
+        ->andReturn('https://checkout.stripe.test/session');
+    $this->app->instance(StripeGateway::class, $stripe);
+
+    $this->actingAs($parent)->post(route('portal.payments.checkout'), [
+        'child_id' => $child->id,
+        'type' => 'recurring',
+        'amount' => '25.00',
+    ])->assertRedirect();
+
+    expect(ChildPayment::query()->firstOrFail()->amount)->toBe(2500);
+});
+
+test('an unassigned child can enter a monthly amount when no fallback is configured', function () {
+    Setting::put(Setting::MEMBERSHIP_CHILD_FEE, '0');
+    $parent = User::factory()->create();
+    $child = Child::factory()->for($parent)->create(['class_id' => null]);
+
+    $this->actingAs($parent)->get(route('portal.payments.index'))
+        ->assertInertia(fn ($page) => $page->where('children.0.monthly_fee', null));
+
+    $stripe = Mockery::mock(StripeGateway::class);
+    $stripe->shouldReceive('isConfigured')->once()->andReturn(true);
+    $stripe->shouldReceive('createChildCheckout')->once()
+        ->withArgs(fn ($user, $description, $type, $amount) => $amount === 1200)
+        ->andReturn('https://checkout.stripe.test/session');
+    $this->app->instance(StripeGateway::class, $stripe);
+
+    $this->actingAs($parent)->post(route('portal.payments.checkout'), [
+        'child_id' => $child->id,
+        'type' => 'recurring',
+        'amount' => '12.00',
+    ])->assertRedirect();
+
+    expect(ChildPayment::query()->firstOrFail()->amount)->toBe(1200);
 });
