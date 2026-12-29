@@ -13,10 +13,24 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->string('stripe_customer_id')->nullable()->unique();
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->string('gender')->nullable();
+            $table->string('role')->default('parent')->index();
+            $table->foreignId('invited_by_id')->nullable()
+                ->constrained('users')->nullOnDelete();
+            $table->timestamp('invited_at')->nullable();
+            $table->timestamp('deactivated_at')->nullable();
+            $table->timestamp('suspended_until')->nullable();
+            $table->text('two_factor_recovery_codes')->nullable(); 
+            $table->string('phone')->nullable();
+            $table->string('whatsapp')->nullable();
+            $table->string('location')->nullable();
+            $table->text('two_factor_secret')->nullable();
+            $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

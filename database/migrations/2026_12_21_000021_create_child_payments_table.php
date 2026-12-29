@@ -24,9 +24,16 @@ return new class extends Migration
             $table->string('stripe_subscription_id')->nullable()->index();
             $table->timestamp('paid_at')->nullable();
             $table->string('receipt_url')->nullable();
+             $table->string('billing_month', 7)->nullable();
+            $table->string('source', 20)->default('stripe');
+            $table->foreignId('recorded_by_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('note', 500)->nullable();
+
+            // One payment record per child per month; Stripe-only rows stay nullable.
             $table->timestamp('reminded_at')->nullable();
             $table->timestamps();
-
+            
+            $table->unique(['child_id', 'billing_month']);
             $table->index(['child_id', 'status']);
         });
     }

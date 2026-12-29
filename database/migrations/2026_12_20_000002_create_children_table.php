@@ -18,8 +18,13 @@ return new class extends Migration
             $table->string('last_name');
             $table->date('date_of_birth')->nullable();
             $table->string('age_group');
+            $table->foreignId('class_id')->nullable()
+                ->constrained('classes')->nullOnDelete();
             $table->string('whatsapp')->nullable();
             $table->text('notes')->nullable();
+            $table->string('username')->nullable()->unique()->after('last_name');
+            $table->string('password')->nullable()->after('username');
+            $table->rememberToken()->after('password');
             $table->timestamps();
             $table->softDeletes();
         });

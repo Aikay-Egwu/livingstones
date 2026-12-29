@@ -14,10 +14,14 @@ return new class extends Migration
         Schema::create('newsletter_campaigns', function (Blueprint $table) {
             $table->id();
             $table->string('subject');
+            $table->string('slug')->nullable()->unique();
+            $table->string('preview_text')->nullable();
             $table->longText('body');
             $table->string('status')->default('draft')->index();
+            $table->foreignId('segment_id')->nullable()->constrained('newsletter_segments')->nullOnDelete();
             $table->unsignedInteger('recipients_count')->default(0);
             $table->timestamp('sent_at')->nullable();
+            $table->timestamp('scheduled_at')->nullable();
             $table->timestamps();
         });
     }

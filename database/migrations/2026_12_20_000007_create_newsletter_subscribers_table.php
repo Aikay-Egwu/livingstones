@@ -15,10 +15,14 @@ return new class extends Migration
             $table->id();
             $table->string('email')->unique();
             $table->string('name')->nullable();
+            $table->json('tags')->nullable();
+            $table->string('source')->nullable();
             $table->string('status')->default('pending')->index();
             $table->string('confirmation_token')->nullable()->unique();
             $table->timestamp('confirmed_at')->nullable();
             $table->timestamp('unsubscribed_at')->nullable();
+            $table->timestamp('last_sent_at')->nullable();
+
             $table->timestamps();
         });
     }

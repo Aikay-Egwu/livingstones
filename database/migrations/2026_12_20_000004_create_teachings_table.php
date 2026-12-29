@@ -20,6 +20,7 @@ return new class extends Migration
             $table->text('summary');
             $table->longText('body');
             $table->string('video_url')->nullable();
+            $table->json('resources')->nullable();
             $table->timestamp('published_at')->nullable()->index();
             $table->boolean('is_featured')->default(false);
             $table->timestamps();
