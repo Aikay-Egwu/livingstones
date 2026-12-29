@@ -18,7 +18,12 @@ return new class extends Migration
             $table->string('preview_text')->nullable();
             $table->longText('body');
             $table->string('status')->default('draft')->index();
-            $table->foreignId('segment_id')->nullable()->constrained('newsletter_segments')->nullOnDelete();
+            $segmentId = $table->foreignId('segment_id')->nullable();
+
+            if (Schema::getConnection()->getDriverName() === 'sqlite') {
+                $segmentId->constrained('newsletter_segments')->nullOnDelete();
+            }
+
             $table->unsignedInteger('recipients_count')->default(0);
             $table->timestamp('sent_at')->nullable();
             $table->timestamp('scheduled_at')->nullable();

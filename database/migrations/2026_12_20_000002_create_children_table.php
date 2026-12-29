@@ -16,15 +16,20 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('first_name');
             $table->string('last_name');
+            $table->string('username')->nullable()->unique();
+            $table->string('password')->nullable();
+            $table->rememberToken();
             $table->date('date_of_birth')->nullable();
             $table->string('age_group');
-            $table->foreignId('class_id')->nullable()
-                ->constrained('classes')->nullOnDelete();
+            $classId = $table->foreignId('class_id')->nullable();
+
+            // SQLite permits forward references; other engines need the later constraint migration.
+            if (Schema::getConnection()->getDriverName() === 'sqlite') {
+                $classId->constrained('classes')->nullOnDelete();
+            }
+
             $table->string('whatsapp')->nullable();
             $table->text('notes')->nullable();
-            $table->string('username')->nullable()->unique()->after('last_name');
-            $table->string('password')->nullable()->after('username');
-            $table->rememberToken()->after('password');
             $table->timestamps();
             $table->softDeletes();
         });
