@@ -49,6 +49,7 @@ type VerificationNoticeProps = { email: string };
 type AddChildFormProps = {
     form: ChildFormController;
     ageHint: string | null;
+    dateBounds: { min: string; max: string };
     submit: (action: ChildForm['action']) => void;
 };
 
@@ -70,6 +71,9 @@ function ageGroupFor(dateOfBirth: string): string | null {
         return null;
     }
 
+    if (age <= 4) {
+        return 'Ages 3–4';
+    }
     if (age <= 8) {
         return 'Ages 5–8';
     }
@@ -84,7 +88,7 @@ function ageGroupFor(dateOfBirth: string): string | null {
  * finish, or submit and add another child.
  */
 export default function ApplyChildren() {
-    const { verified, email, children } = usePage<PageProps>().props;
+    const { verified, email, children, childDateBounds } = usePage<PageProps>().props;
 
     const form = useForm<ChildForm>({
         first_name: '',
@@ -126,6 +130,7 @@ export default function ApplyChildren() {
                 <AddChildForm
                     form={form}
                     ageHint={ageHint}
+                    dateBounds={childDateBounds}
                     submit={submit}
                 />
 
@@ -160,7 +165,7 @@ function VerificationNotice({ email }: VerificationNoticeProps) {
 }
 
 /** Add-child form with the finish and add-another submit actions. */
-function AddChildForm({ form, ageHint, submit }: AddChildFormProps) {
+function AddChildForm({ form, ageHint, dateBounds, submit }: AddChildFormProps) {
     return (
         <form
             onSubmit={(event) => {
@@ -238,6 +243,8 @@ function AddChildForm({ form, ageHint, submit }: AddChildFormProps) {
                     <Input
                         id="date_of_birth"
                         type="date"
+                        min={dateBounds.min}
+                        max={dateBounds.max}
                         value={form.data.date_of_birth}
                         onChange={(e) =>
                             form.setData(
@@ -250,6 +257,9 @@ function AddChildForm({ form, ageHint, submit }: AddChildFormProps) {
                             form.errors.date_of_birth,
                         )}
                     />
+                    <p className="text-xs text-slate-ink">
+                        Children must be at least 3 and no older than 16.
+                    </p>
                     {ageHint && (
                         <p className="text-xs text-slate-ink">
                             Age group: {ageHint}

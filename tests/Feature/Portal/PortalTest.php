@@ -71,7 +71,7 @@ test('registering a child outside the eligible age range is rejected', function 
         ->post(route('portal.children.store'), [
             'first_name' => 'Amara',
             'last_name' => 'Okafor',
-            'date_of_birth' => now()->subYears(4)->toDateString(),
+            'date_of_birth' => now()->subYears(2)->toDateString(),
         ])
         ->assertSessionHasErrors('date_of_birth');
 });

@@ -69,13 +69,13 @@ function HomeHero() {
             <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-14 text-center sm:px-6 lg:py-20">
                 <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-white px-4 py-1.5 font-mono text-xs tracking-wide text-gold-strong uppercase">
                     <Sparkles className="size-3.5" aria-hidden="true" />
-                    Ages 5 to 16 · Sunderland &amp; Beyond
+                    Ages 3 to 16 · Sunderland &amp; Beyond
                 </p>
                 <h1 className="mt-6 text-4xl leading-tight text-navy sm:text-5xl lg:text-6xl">
                     {site.tagline}
                 </h1>
                 <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-ink">
-                    A safe, joyful place where children aged 5–16 discover
+                    A safe, joyful place where children aged 3–16 discover
                     God&apos;s love through Bible stories, mentoring,
                     friendship, and prayer.
                 </p>
@@ -260,7 +260,7 @@ function ClosingCtaSection() {
                     </h2>
                     <p className="mt-3 leading-relaxed text-white/80">
                         Every prayer, every volunteer hour, and every family
-                        who joins helps children across Sunderland and 20+
+                        who joins helps children across the world and 20+
                         nations discover their divine purpose.
                     </p>
                 </div>

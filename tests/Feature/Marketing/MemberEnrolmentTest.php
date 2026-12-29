@@ -95,6 +95,28 @@ test('step 2 can add another child and stay on the page', function () {
     Notification::assertSentTo($parent, ChildAddedNotification::class);
 });
 
+test('step 2 applies the shared minimum entry age and exposes it to the picker', function () {
+    $this->travelTo(now()->setDate(2026, 6, 15));
+    $parent = User::factory()->unverified()->create();
+    $data = ['first_name' => 'Ethan', 'last_name' => 'Okafor', 'action' => 'save_and_add'];
+
+    $this->actingAs($parent)->get(route('apply.children'))
+        ->assertInertia(fn ($page) => $page
+            ->where('childDateBounds.min', '2009-06-16')
+            ->where('childDateBounds.max', '2022-12-31')
+        );
+
+    $this->actingAs($parent)->post(route('apply.children.store'), [...$data, 'date_of_birth' => '2023-01-01'])
+        ->assertSessionHasErrors('date_of_birth');
+
+    $this->actingAs($parent)->post(route('apply.children.store'), [...$data, 'date_of_birth' => '2022-12-31'])
+        ->assertSessionHasNoErrors();
+
+    expect($parent->children()->sole()->age_group)->toBe('3-4');
+
+    $this->travelBack();
+});
+
 test('the confirmation page shows the fee total based on the child count', function () {
     Setting::put(Setting::MEMBERSHIP_CHILD_FEE, '5000');
 

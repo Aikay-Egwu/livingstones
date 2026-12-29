@@ -43,6 +43,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'childDateBounds' => Child::dateOfBirthBounds(),
             'auth' => [
                 'user' => $user,
                 // Students sign in through the separate "child" guard.

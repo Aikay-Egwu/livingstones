@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -34,6 +34,7 @@ type Child = {
     date_of_birth: string | null;
     class_id: number | null;
     class_name: string | null;
+    class_whatsapp_group: string | null;
     whatsapp: string | null;
     notes: string | null;
 };
@@ -68,6 +69,7 @@ export default function PortalChildren({
     children: Child[];
     classes: ClassOption[];
 }) {
+    const { childDateBounds } = usePage().props;
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Child | null>(null);
 
@@ -143,6 +145,7 @@ export default function PortalChildren({
                 onOpenChange={setOpen}
                 editing={editing}
                 classes={classes}
+                dateBounds={childDateBounds}
                 form={form}
                 onSubmit={submit}
             />
@@ -230,6 +233,16 @@ function ChildCard({
                     {child.class_name ? ` · ${child.class_name}` : ''}
                     {child.whatsapp ? ` · WhatsApp ${child.whatsapp}` : ''}
                 </CardDescription>
+                {child.class_whatsapp_group && (
+                    <a
+                        href={child.class_whatsapp_group}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-primary underline underline-offset-4"
+                    >
+                        Class WhatsApp group
+                    </a>
+                )}
             </CardHeader>
             <CardContent className="flex items-center justify-between gap-2">
                 <span className="text-xs text-muted-foreground">
@@ -269,6 +282,7 @@ function ChildFormDialog({
     onOpenChange,
     editing,
     classes,
+    dateBounds,
     form,
     onSubmit,
 }: {
@@ -276,6 +290,7 @@ function ChildFormDialog({
     onOpenChange: (open: boolean) => void;
     editing: Child | null;
     classes: ClassOption[];
+    dateBounds: { min: string; max: string };
     form: ReturnType<typeof useForm<ChildForm>>;
     onSubmit: (event: React.FormEvent) => void;
 }) {
@@ -332,6 +347,8 @@ function ChildFormDialog({
                         <Input
                             id="date_of_birth"
                             type="date"
+                            min={dateBounds.min}
+                            max={dateBounds.max}
                             value={form.data.date_of_birth}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -348,7 +365,7 @@ function ChildFormDialog({
                         />
                         <p className="text-xs text-muted-foreground">
                             The age group is assigned automatically. Children
-                            must be 5 to 16 years old.
+                            must be at least 3 and no older than 16.
                         </p>
                         {form.errors.date_of_birth && (
                             <p className="text-sm text-destructive">

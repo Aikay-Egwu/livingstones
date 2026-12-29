@@ -22,7 +22,7 @@ export const site = {
     addressText:
         '47 – 49 Hylton Road, Sunderland, Tyne And Wear, United Kingdom, SR4 7AF',
     /** Ministry-eligible age range as stated by the organisation. */
-    ageRange: '5 to 16 years old',
+    ageRange: '3 to 16 years old',
     social: {
         youtube: 'https://www.youtube.com/@LivingstonesMinistry',
         instagram: 'https://www.instagram.com/livingstoneministry',
@@ -70,6 +70,7 @@ export const pillars = [
 
 /** Age groups used by the enrolment form and matching backend validation. */
 export const ageGroups = [
+    { value: '3-4', label: 'Ages 3–4' },
     { value: '5-8', label: 'Ages 5–8' },
     { value: '9-12', label: 'Ages 9–12' },
     { value: '13-16', label: 'Ages 13–16' },

@@ -1,4 +1,4 @@
-import { Head, router, useForm, type InertiaForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage, type InertiaForm } from '@inertiajs/react';
 import {
     ArrowRightLeft,
     Ban,
@@ -142,6 +142,7 @@ export default function AdminMemberDetail({
     activities: Activity[];
     moderationHistory: ModerationEntry[];
 }) {
+    const { childDateBounds } = usePage().props;
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Child | null>(null);
     const [moving, setMoving] = useState<Child | null>(null);
@@ -306,6 +307,7 @@ export default function AdminMemberDetail({
                 editing={editing}
                 member={member}
                 classes={classes}
+                dateBounds={childDateBounds}
                 form={form}
                 onSubmit={submit}
             />
@@ -614,6 +616,7 @@ function ChildFormDialog({
     editing,
     member,
     classes,
+    dateBounds,
     form,
     onSubmit,
 }: {
@@ -622,6 +625,7 @@ function ChildFormDialog({
     editing: Child | null;
     member: Member;
     classes: ClassOption[];
+    dateBounds: { min: string; max: string };
     form: InertiaForm<ChildForm>;
     onSubmit: (event: React.FormEvent) => void;
 }) {
@@ -679,6 +683,8 @@ function ChildFormDialog({
                         <Input
                             id="date_of_birth"
                             type="date"
+                            min={dateBounds.min}
+                            max={dateBounds.max}
                             value={form.data.date_of_birth}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -695,7 +701,7 @@ function ChildFormDialog({
                         />
                         <p className="text-xs text-muted-foreground">
                             The age group is assigned automatically. Children
-                            must be 5 to 16 years old.
+                            must be at least 3 and no older than 16.
                         </p>
                         {form.errors.date_of_birth && (
                             <p className="text-sm text-destructive">

@@ -31,6 +31,7 @@ type ChildSummary = {
     name: string;
     age_group: string;
     class_name: string | null;
+    class_whatsapp_group: string | null;
     username: string | null;
     has_login: boolean;
 };
@@ -121,6 +122,17 @@ function ChildPageHeader({ child }: { child: ChildSummary }) {
                 Ages {child.age_group}
                 {child.class_name ? ` · ${child.class_name}` : ''}
             </p>
+            {child.class_whatsapp_group && (
+                <a
+                    href={child.class_whatsapp_group}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 text-sm text-primary underline underline-offset-4"
+                >
+                    <ExternalLink className="size-4" />
+                    Class WhatsApp group
+                </a>
+            )}
         </div>
     );
 }

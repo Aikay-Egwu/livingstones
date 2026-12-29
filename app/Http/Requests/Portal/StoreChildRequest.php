@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Portal;
 
 use App\Actions\ResolveEligibleClasses;
+use App\Models\Child;
 use Carbon\CarbonImmutable;
 use Closure;
+use DateTimeImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,12 +31,12 @@ class StoreChildRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            // Date of birth is required and must fall within the 5–16 eligibility range.
+            // Date of birth is required and must fall within the entry age range.
             'date_of_birth' => [
                 'required',
-                'date',
-                'before_or_equal:'.now()->subYears(5)->toDateString(),
-                'after:'.now()->subYears(17)->toDateString(),
+                'date_format:Y-m-d',
+                'before_or_equal:'.Child::dateOfBirthBounds()['max'],
+                'after_or_equal:'.Child::dateOfBirthBounds()['min'],
             ],
             'class_id' => [
                 'nullable',
@@ -75,6 +77,12 @@ class StoreChildRequest extends FormRequest
     {
         $value = $this->input('date_of_birth');
 
-        return is_string($value) && $value !== '' ? CarbonImmutable::parse($value) : null;
+        if (! is_string($value) || $value === '') {
+            return null;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $date !== false && $date->format('Y-m-d') === $value ? CarbonImmutable::instance($date) : null;
     }
 }

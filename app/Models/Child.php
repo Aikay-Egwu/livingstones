@@ -37,8 +37,8 @@ class Child extends Authenticatable
     /** @use HasFactory<ChildFactory> */
     use Auditable, HasFactory, SoftDeletes;
 
-    /** Age groups supported by the ministry, aligned with the 5–16 eligibility range. */
-    public const AGE_GROUPS = ['5-8', '9-12', '13-16'];
+    /** Age groups supported by the ministry, aligned with the 3–16 eligibility range. */
+    public const AGE_GROUPS = ['3-4', '5-8', '9-12', '13-16'];
 
     /**
      * Cast date fields to Carbon instances.
@@ -73,10 +73,25 @@ class Child extends Authenticatable
         $age = $dateOfBirth->age;
 
         return match (true) {
+            $age <= 4 => '3-4',
             $age <= 8 => '5-8',
             $age <= 12 => '9-12',
             default => '13-16',
         };
+    }
+
+    /**
+     * The picker and validation share the same inclusive date bounds.
+     *
+     * @return array{min: string, max: string}
+     */
+    public static function dateOfBirthBounds(): array
+    {
+        return [
+            'min' => today()->subYears(17)->addDay()->toDateString(),
+            // Exclude the whole year three years back, not just dates after today.
+            'max' => today()->subYears(3)->startOfYear()->subDay()->toDateString(),
+        ];
     }
 
     /**

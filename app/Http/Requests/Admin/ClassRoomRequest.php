@@ -28,10 +28,10 @@ class ClassRoomRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            // Age bounds must sit inside the ministry 5–16 range and stay ordered.
-            'min_age' => ['required', 'integer', 'min:5', 'max:16', 'lte:max_age'],
-            'max_age' => ['required', 'integer', 'min:5', 'max:16', 'gte:min_age'],
+            'min_age' => ['required', 'integer', 'min:3', 'max:16', 'lte:max_age'],
+            'max_age' => ['required', 'integer', 'min:3', 'max:16', 'gte:min_age'],
             'fees' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
+            'whatsapp_group' => ['nullable', 'url:http,https', 'max:2048'],
             // A teacher must be an existing staff or administrator account.
             'teacher_id' => ['nullable', 'integer', Rule::exists('users', 'id')->whereIn('role', ['staff', 'admin'])],
             'schedule' => ['nullable', 'array'],

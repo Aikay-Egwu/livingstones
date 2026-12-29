@@ -36,7 +36,7 @@ class ChildController extends Controller
     {
         return Inertia::render('portal/children', [
             'children' => $request->user()->children()
-                ->with('classRoom:id,name')
+                ->with('classRoom:id,name,whatsapp_group')
                 ->orderBy('first_name')
                 ->get()
                 ->map(fn (Child $child) => [
@@ -47,6 +47,7 @@ class ChildController extends Controller
                     'date_of_birth' => $child->date_of_birth?->toDateString(),
                     'class_id' => $child->class_id,
                     'class_name' => $child->classRoom?->name,
+                    'class_whatsapp_group' => $child->classRoom?->whatsapp_group,
                     'whatsapp' => $child->whatsapp,
                     'notes' => $child->notes,
                 ]),
@@ -100,7 +101,7 @@ class ChildController extends Controller
     {
         $this->authorize('view', $child);
 
-        $child->load('classRoom:id,name');
+        $child->load('classRoom:id,name,whatsapp_group');
 
         // Only published teachings belonging to the child's class are shown.
         $teachings = $child->teachings()
@@ -123,6 +124,7 @@ class ChildController extends Controller
                 'name' => $child->fullName(),
                 'age_group' => $child->age_group,
                 'class_name' => $child->classRoom?->name,
+                'class_whatsapp_group' => $child->classRoom?->whatsapp_group,
                 'username' => $child->username,
                 'has_login' => $child->hasLogin(),
             ],

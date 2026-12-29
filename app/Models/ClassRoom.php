@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $min_age
  * @property int $max_age
  * @property string $fees
+ * @property string|null $whatsapp_group
  * @property int|null $teacher_id
  * @property array<int, array{day: string, start_time: string, end_time: string}>|null $schedule
  * @property int $capacity
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'min_age', 'max_age', 'fees', 'teacher_id', 'schedule', 'capacity', 'is_active'])]
+#[Fillable(['name', 'min_age', 'max_age', 'fees', 'whatsapp_group', 'teacher_id', 'schedule', 'capacity', 'is_active'])]
 class ClassRoom extends Model
 {
     /** @use HasFactory<ClassRoomFactory> */

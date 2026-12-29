@@ -11,7 +11,7 @@ uses(RefreshDatabase::class);
 
 test('the classes table and children.class_id column exist', function () {
     expect(Schema::hasTable('classes'))->toBeTrue()
-        ->and(Schema::hasColumns('classes', ['name', 'min_age', 'max_age', 'fees', 'teacher_id', 'schedule', 'capacity', 'is_active']))->toBeTrue()
+        ->and(Schema::hasColumns('classes', ['name', 'min_age', 'max_age', 'fees', 'whatsapp_group', 'teacher_id', 'schedule', 'capacity', 'is_active']))->toBeTrue()
         ->and(Schema::hasColumn('children', 'class_id'))->toBeTrue();
 });
 
@@ -69,6 +69,7 @@ test('an administrator can create, update, and delete a class', function () {
         'teacher_id' => $teacher->id,
         'capacity' => 25,
         'fees' => '6.99',
+        'whatsapp_group' => 'https://chat.whatsapp.com/first-group',
         'is_active' => true,
         'schedule' => [
             ['day' => 'sunday', 'start_time' => '09:00', 'end_time' => '10:00'],
@@ -80,8 +81,12 @@ test('an administrator can create, update, and delete a class', function () {
     expect($class->min_age)->toBe(5)
         ->and($class->teacher_id)->toBe($teacher->id)
         ->and($class->fees)->toBe('6.99')
+        ->and($class->whatsapp_group)->toBe('https://chat.whatsapp.com/first-group')
         ->and($class->feeCents())->toBe(699)
         ->and($class->schedule)->toHaveCount(1);
+
+    $this->actingAs($admin)->get(route('admin.classes.index'))
+        ->assertInertia(fn ($page) => $page->where('classes.data.0.whatsapp_group', 'https://chat.whatsapp.com/first-group'));
 
     $this->actingAs($admin)->patch(route('admin.classes.update', $class), [
         'name' => 'Little Lambs',
@@ -89,14 +94,39 @@ test('an administrator can create, update, and delete a class', function () {
         'max_age' => 9,
         'capacity' => 30,
         'fees' => '7.99',
+        'whatsapp_group' => 'https://chat.whatsapp.com/updated-group',
         'is_active' => true,
     ])->assertRedirect();
 
     expect($class->fresh()->max_age)->toBe(9)
-        ->and($class->fresh()->fees)->toBe('7.99');
+        ->and($class->fresh()->fees)->toBe('7.99')
+        ->and($class->fresh()->whatsapp_group)->toBe('https://chat.whatsapp.com/updated-group');
 
     $this->actingAs($admin)->get(route('admin.classes.index'))
         ->assertInertia(fn ($page) => $page->where('classes.data.0.fees', '7.99'));
+
+    $this->actingAs($admin)->patch(route('admin.classes.update', $class), [
+        'name' => $class->name,
+        'min_age' => 5,
+        'max_age' => 9,
+        'capacity' => 30,
+        'fees' => '7.99',
+        'is_active' => true,
+    ])->assertSessionHasNoErrors();
+
+    expect($class->fresh()->whatsapp_group)->toBe('https://chat.whatsapp.com/updated-group');
+
+    $this->actingAs($admin)->patch(route('admin.classes.update', $class), [
+        'name' => $class->name,
+        'min_age' => 5,
+        'max_age' => 9,
+        'capacity' => 30,
+        'fees' => '7.99',
+        'whatsapp_group' => '',
+        'is_active' => true,
+    ])->assertSessionHasNoErrors();
+
+    expect($class->fresh()->whatsapp_group)->toBeNull();
 
     $this->actingAs($admin)
         ->delete(route('admin.classes.destroy', $class))
@@ -201,11 +231,31 @@ test('the schedule shape and age bounds are validated', function () {
 
     $this->actingAs($admin)->post(route('admin.classes.store'), [
         'name' => 'Bad Ages',
-        'min_age' => 4,
+        'min_age' => 2,
         'max_age' => 20,
         'capacity' => 10,
         'fees' => '6.99',
     ])->assertSessionHasErrors(['min_age', 'max_age']);
+});
+
+test('class WhatsApp links must be web URLs and remain optional', function () {
+    $admin = User::factory()->admin()->create();
+    $payload = [
+        'name' => 'Young children',
+        'min_age' => 3,
+        'max_age' => 4,
+        'capacity' => 10,
+        'fees' => '6.99',
+    ];
+
+    foreach (['not-a-link', 'javascript:alert(1)', 'ftp://example.com/group', str_repeat('a', 2049)] as $link) {
+        $this->actingAs($admin)->post(route('admin.classes.store'), [...$payload, 'whatsapp_group' => $link])
+            ->assertSessionHasErrors('whatsapp_group');
+    }
+
+    $this->actingAs($admin)->post(route('admin.classes.store'), $payload)->assertSessionHasNoErrors();
+
+    expect(ClassRoom::where('name', 'Young children')->firstOrFail()->whatsapp_group)->toBeNull();
 });
 
 test('the teacher must be a staff member or administrator', function () {

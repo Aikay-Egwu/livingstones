@@ -30,6 +30,22 @@ test('staff can add a child to any parent and the parent is notified', function 
     Notification::assertSentTo($parent, ChildAddedNotification::class);
 });
 
+test('staff cannot register a child in the excluded years', function () {
+    $this->travelTo(now()->setDate(2026, 6, 15));
+    $staff = User::factory()->staff()->create();
+    $parent = User::factory()->create();
+
+    $this->actingAs($staff)->post(route('admin.members.children.store', $parent), [
+        'first_name' => 'Amara',
+        'last_name' => 'Okafor',
+        'date_of_birth' => '2023-01-01',
+    ])->assertSessionHasErrors('date_of_birth');
+
+    expect($parent->children()->exists())->toBeFalse();
+
+    $this->travelBack();
+});
+
 test('staff can update and remove a child on any parent', function () {
     Notification::fake();
 

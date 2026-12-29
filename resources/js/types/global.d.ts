@@ -10,6 +10,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            childDateBounds: { min: string; max: string };
             auth: Auth;
             can: {
                 manageContent: boolean;

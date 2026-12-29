@@ -34,6 +34,7 @@ class ClassRoomController extends Controller
                 'min_age' => $class->min_age,
                 'max_age' => $class->max_age,
                 'fees' => $class->fees,
+                'whatsapp_group' => $class->whatsapp_group,
                 'teacher_id' => $class->teacher_id,
                 'teacher_name' => $class->teacher?->name,
                 'schedule' => $class->schedule ?? [],
@@ -117,7 +118,7 @@ class ClassRoomController extends Controller
      */
     private function payload(ClassRoomRequest $request): array
     {
-        return [
+        $payload = [
             'name' => $request->validated('name'),
             'min_age' => (int) $request->validated('min_age'),
             'max_age' => (int) $request->validated('max_age'),
@@ -127,5 +128,11 @@ class ClassRoomController extends Controller
             'capacity' => (int) $request->validated('capacity'),
             'is_active' => $request->boolean('is_active'),
         ];
+
+        if ($request->exists('whatsapp_group')) {
+            $payload['whatsapp_group'] = $request->validated('whatsapp_group');
+        }
+
+        return $payload;
     }
 }

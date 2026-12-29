@@ -16,7 +16,7 @@ const statements = [
     },
     {
         title: 'How We Serve',
-        body: 'To teach, disciple, mentor, encourage, and intercede for every child entrusted to us, partnering with families across Sunderland.',
+        body: 'To teach, disciple, mentor, encourage, and intercede for every child entrusted to us, partnering with families across worldwide.',
     },
 ];
 

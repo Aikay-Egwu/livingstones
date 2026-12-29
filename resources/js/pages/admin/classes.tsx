@@ -42,6 +42,7 @@ type ClassRow = {
     min_age: number;
     max_age: number;
     fees: string;
+    whatsapp_group: string | null;
     teacher_id: number | null;
     teacher_name: string | null;
     schedule: ScheduleSession[];
@@ -59,6 +60,7 @@ type ClassForm = {
     min_age: string;
     max_age: string;
     fees: string;
+    whatsapp_group: string;
     teacher_id: string;
     capacity: string;
     is_active: boolean;
@@ -75,6 +77,7 @@ type PageProps = {
         min_age?: string;
         max_age?: string;
         fees?: string;
+        whatsapp_group?: string;
         teacher_id?: string;
         capacity?: string;
     };
@@ -86,6 +89,7 @@ const emptyClass: ClassForm = {
     min_age: '5',
     max_age: '8',
     fees: '',
+    whatsapp_group: '',
     teacher_id: 'none',
     capacity: '20',
     is_active: true,
@@ -117,6 +121,7 @@ export default function AdminClasses() {
             min_age: String(row.min_age),
             max_age: String(row.max_age),
             fees: row.fees,
+            whatsapp_group: row.whatsapp_group ?? '',
             teacher_id: row.teacher_id ? String(row.teacher_id) : 'none',
             capacity: String(row.capacity),
             is_active: row.is_active,
@@ -409,7 +414,7 @@ function ClassBasicFields({
                     <Input
                         id="min_age"
                         type="number"
-                        min={5}
+                        min={3}
                         max={16}
                         value={data.min_age}
                         onChange={(e) => setData('min_age', e.target.value)}
@@ -421,7 +426,7 @@ function ClassBasicFields({
                     <Input
                         id="max_age"
                         type="number"
-                        min={5}
+                        min={3}
                         max={16}
                         value={data.max_age}
                         onChange={(e) => setData('max_age', e.target.value)}
@@ -456,6 +461,26 @@ function ClassBasicFields({
                 {(errors.fees || pageErrors.fees) && (
                     <p className="text-sm text-destructive">
                         {errors.fees ?? pageErrors.fees}
+                    </p>
+                )}
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="whatsapp_group">WhatsApp group link</Label>
+                <Input
+                    id="whatsapp_group"
+                    type="url"
+                    maxLength={2048}
+                    placeholder="https://chat.whatsapp.com/..."
+                    value={data.whatsapp_group}
+                    onChange={(e) => setData('whatsapp_group', e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                    Optional. Parents can open this link from their child’s class details.
+                </p>
+                {(errors.whatsapp_group || pageErrors.whatsapp_group) && (
+                    <p className="text-sm text-destructive">
+                        {errors.whatsapp_group ?? pageErrors.whatsapp_group}
                     </p>
                 )}
             </div>
