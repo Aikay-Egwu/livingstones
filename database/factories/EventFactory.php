@@ -25,7 +25,7 @@ class EventFactory extends Factory
             'slug' => Str::slug($title).'-'.fake()->unique()->numberBetween(1, 9999),
             'description' => fake()->paragraph(),
             'happened_at' => fake()->dateTimeBetween('-1 year', 'now'),
-            'location' => fake()->randomElement(['Sunderland', 'Hylton Road Campus', 'Community Hall']),
+            'location' => fake()->randomElement(['Sunderland', 'Ryhope Sunderland', 'Community Hall']),
         ];
     }
 }

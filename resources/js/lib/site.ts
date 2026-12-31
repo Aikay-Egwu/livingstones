@@ -13,14 +13,14 @@ export const site = {
     phone: '07752597317',
     phoneHref: 'tel:+447752597317',
     address: {
-        line1: '47 – 49 Hylton Road',
-        city: 'Sunderland',
+        line1: 'No 2 Bury Close',
+        city: 'Ryhope Sunderland',
         region: 'Tyne And Wear',
         country: 'United Kingdom',
-        postcode: 'SR4 7AF',
+        postcode: 'SR2 0TJ',
     },
     addressText:
-        '47 – 49 Hylton Road, Sunderland, Tyne And Wear, United Kingdom, SR4 7AF',
+        'No 2 Bury Close, Ryhope Sunderland, SR2 0TJ, United Kingdom',
     /** Ministry-eligible age range as stated by the organisation. */
     ageRange: '3 to 16 years old',
     social: {

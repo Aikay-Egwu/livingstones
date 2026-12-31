@@ -14,6 +14,6 @@ You can unsubscribe at any time:
 If you didn’t request this, you can safely ignore this email. No further action is needed.
 
 --
-47 – 49 Hylton Road, Sunderland, Tyne and Wear, SR4 7AF
+No 2 Bury Close, Ryhope Sunderland, SR2 0TJ
 info@livingstoneministry.co.uk · 07752597317
 © {{ date('Y') }} Living Stones Ministry

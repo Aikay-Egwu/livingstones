@@ -12,7 +12,7 @@
             &middot;
             <a href="tel:+447752597317" style="color:#003c7c; text-decoration:none;">07752597317</a>
             <br>
-            47 &ndash; 49 Hylton Road, Sunderland, Tyne and Wear, SR4 7AF
+            No 2 Bury Close, Ryhope Sunderland, SR2 0TJ
         </p>
 
         @if (! empty($unsubscribeUrl))
